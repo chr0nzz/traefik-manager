@@ -13,20 +13,20 @@ const shape = () => { const set = new Set(); return { add: x => set.add(x), remo
 const nodes = new Map(), heard = {};
 const node = id => { if (!nodes.has(id)) nodes.set(id, { id, innerHTML: '', textContent: '', dataset: {}, classList: shape(), focus() { c.document.activeElement = this; }, contains: () => false, querySelector: () => null, querySelectorAll: () => [], setAttribute(k, v) { this[k] = v; } }); return nodes.get(id); };
 const calls = [], timers = new Map();
-let answers = [], redraws = 0, lost = false, comeBack = () => {}, server = '', clock = 1e6, tick = 0;
+let wide = false, dock = false, tabNow = 'tls', toasts = [], answers = [], redraws = 0, lost = false, comeBack = () => {}, server = '', clock = 1e6, tick = 0;
 const c = vm.createContext({
     Map, Set, Number, String, Array, Object, Math, Promise, JSON, URLSearchParams, setTimeout, Date: { now: () => clock }, setInterval: fn => { timers.set(++tick, fn); return tick; }, clearInterval: id => timers.delete(id),
     window: { TM_LOCALE: 'de' }, location: { hostname: 'tm.test', port: '' },
-    document: { activeElement: null, getElementById: id => (['pqTick', 'pqTitle', 'pqLeft', 'pqSaid', 'pqChecks'].includes(id) && !panel().includes(`id="${id}"`) ? null : node(id)), querySelector: q => (q === '#pqPanel .pqw-body' ? { set innerHTML(x) { node('pqPanel').innerHTML = x; } } : null), querySelectorAll: () => [], addEventListener: (k, fn) => { (heard[k] ||= []).push(fn); } },
-    _agentList: [{ id: 'a1', name: '<b>edge</b>' }], _tlsSrv: () => server, switchTab() {}, closeOtherPanels() {}, _csrfHeaders: () => ({ 'X-CSRF-Token': 'tok' }),
+    document: { activeElement: null, getElementById: id => (['pqTick', 'pqTitle', 'pqLeft', 'pqSaid', 'pqChecks', 'pqCardLeft'].includes(id) && !panel().includes(`id="${id}"`) ? null : node(id)), querySelector: q => (q === '#pqPanel .pqw-body' ? { set innerHTML(x) { node('pqPanel').innerHTML = x; } } : null), querySelectorAll: () => [], addEventListener: (k, fn) => { (heard[k] ||= []).push(fn); } },
+    _agentList: [{ id: 'a1', name: '<b>edge</b>' }], _tlsSrv: () => server, switchTab() {}, closeOtherPanels: () => {}, _initDetailPanelSizers() {}, _detailDockActive: () => wide, setDetailDockOpen: on => { dock = on; }, get _activeTab() { return tabNow; }, _csrfHeaders: () => ({ 'X-CSRF-Token': 'tok' }),
     t: (s, v) => fill(s, v, String), th: (s, v) => fill(s, v, esc), tc: (_c, s) => s, thc: (_c, s) => s, tn: (a, b, n, v) => fill(n === 1 ? a : b, v, String), thn: (a, b, n, v) => fill(n === 1 ? a : b, v, esc), tmHtml: html => ({ html }),
     localStorage: { setItem() {} }, _tmWayMinutes: () => 'about 3 minutes', _tmWayAgain: () => (lost ? new Promise(done => { comeBack = done; }) : Promise.resolve()),
-    tmNumber: String, tmDate: String, pctText: (a, b) => Math.round(100 * a / b) + '%', _esc: esc, refreshTlsOptionsTab: async () => { redraws++; }, _errText: async r => r.text, _netErrText: (_e, s) => s, showToast() {},
+    tmNumber: String, tmDate: String, pctText: (a, b) => Math.round(100 * a / b) + '%', _esc: esc, refreshTlsOptionsTab: async () => { redraws++; }, _errText: async r => r.text, _netErrText: (_e, s) => s, showToast: x => toasts.push(x),
     fetch: async (url, init) => { calls.push({ url, ...(init || {}), sent: init && init.body ? JSON.parse(init.body) : null }); const next = answers.shift(); if (next === undefined) throw new Error('nobody'); return { ok: !next.code, json: async () => next }; },
 });
 const panel = () => nodes.get('pqPanel')?.innerHTML || '';
 const from = src.indexOf('const _pq = {');
-vm.runInContext(src.slice(from) + '\n_pq.wait = 0; globalThis.x = { _pq, _pqActs, _pqCardHtml, pqReadyReset, pqReadyOpen, pqClose, _pqLoad, _pqAnswer };', c);
+vm.runInContext(src.slice(from) + '\n_pq.wait = 0; globalThis.x = { _pq, _pqActs, _pqCardHtml, pqReadyReset, pqReadyOpen, pqClose, _pqLoad, _pqAnswer, pqAside };', c);
 const { x } = c, act = what => x._pqActs[what]();
 const row = (name, more = {}) => ({ id: name + '@file', name, hosts: [name + '.test'], state: 'default', can: true, keep: false, listed: false, signIn: false, why: '', label: '', profile: 'default', seen: [], ...more });
 const card = (more = {}) => ({ ok: true, state: 'off', left: 0, more: false, wait: false, went: '', late: false, strict: 3, open: 0, rows: [row('zebra', { keep: true, listed: true, seen: [{ device: 'TV <x>', home: true, ago: 0 }] }), row('yak'), row('ox', { can: false, why: 'From <i>Docker</i>', label: 'traefik.x=1', listed: true, signIn: true })],
@@ -96,7 +96,8 @@ const run = async () => {
     await act('keep');
     check(calls[0].sent.do === 'confirm' && x._pq.said.text.startsWith('Saved') && !node('pqPanel').classList.contains('open') && redraws === 1, 'keep it', x._pq.said);
 
-    x._pq.card = card({ state: 'on', left: 2, more: true });
+    answers = [card({ state: 'on', left: 2, more: true })];
+    await x._pqLoad();
     answers = [{ ok: true, mark: 'x' }, { ok: true, after: { errors: [] } }];
     x._pqAnswer();
     await settle();
@@ -107,7 +108,8 @@ const run = async () => {
     await settle();
     check(x._pq.said.text.includes('went back by itself') && !node('pqPanel').classList.contains('open'), 'nobody answered', x._pq.said);
 
-    x._pq.card = card({ state: 'on', left: 30, prove: true, tm: { state: 'blocked', hosts: [], routes: [], why: 'w', label: '' } });
+    answers = [card({ state: 'on', left: 30, prove: true, tm: { state: 'blocked', hosts: [], routes: [], why: 'w', label: '' } })];
+    await x._pqLoad();
     answers = [{ ok: true, mark: 'b'.repeat(32) }, { ok: true, after: { errors: [] } }, { ok: true }, { ok: true, browser: 'classic' }];
     x._pqAnswer();
     await settle();
@@ -144,6 +146,54 @@ const run = async () => {
     calls.length = 0;
     await act('offnow');
     check(calls[0].sent.do === 'off' && calls[0].sent.force === true, 'turn off', calls[0]);
+
+    wide = true;
+    x._pq.card = card();
+    act('start');
+    check(dock === true && node('pqPanel').classList.contains('open'), 'in fluid width the page slides over', dock);
+    x.pqAside();
+    check(dock === false && !x._pq.step && !node('pqPanel').classList.contains('open'), 'another panel closes the first step', x._pq.step);
+    act('start');
+    answers = [look()];
+    await act('two');
+    toasts.length = calls.length = 0;
+    answers = [{ ok: true, next: true }, {}, { ok: true }, card({ state: 'on', left: 60 }), { ok: true, mark: 'd'.repeat(32) }, { ok: true, after: { errors: [] } }, { ok: true }, { ok: true, browser: 'pq' }];
+    lost = true;
+    const aside = act('run');
+    await settle();
+    x.pqAside();
+    check(dock === false && !node('pqPanel').classList.contains('open') && x._pq.step === 'run' && node('pqCard').innerHTML.includes('Working on it') && node('pqCard').innerHTML.includes('data-pq="show"'), 'it works on behind another panel, the card says so', node('pqCard').innerHTML);
+    lost = false;
+    comeBack();
+    await aside;
+    await settle();
+    check(!node('pqPanel').classList.contains('open') && toasts.join() === 'It is on. Does everything work?' && node('pqCard').innerHTML.includes('pqCardLeft') && node('pqCard').innerHTML.includes('data-pq="answer"'), 'the question does not cover the other panel, a message and the card tell', [toasts, node('pqCard').innerHTML]);
+    clock += 10000;
+    timers.forEach(f => f());
+    check(node('pqLeft').textContent === '50', 'the countdown goes on', node('pqLeft').textContent);
+    const way = { dataset: { pq: 'answer' }, disabled: false, closest: () => true };
+    heard.click.forEach(f => f({ target: { closest: q => (q === '[data-pq]' ? way : null) } }));
+    check(dock === true && node('pqPanel').classList.contains('open') && panel().includes('data-pq="keep"') && x._pq.step === 'answer', 'the card leads back to the question', x._pq.step);
+    answers = [{ ok: true }, card({ state: 'on' })];
+    await act('keep');
+    check(dock === false && !node('pqPanel').classList.contains('open'), 'afterwards the page has its full width', dock);
+
+    act('start');
+    answers = [look()];
+    await act('two');
+    answers = [{ ok: true, next: true }, {}];
+    lost = true;
+    calls.length = 0;
+    const left = act('run');
+    await settle();
+    server = 'a1';
+    x.pqReadyReset();
+    lost = false;
+    comeBack();
+    await left;
+    await settle();
+    check(calls.length === 2 && calls[0].sent.server === '' && dock === false && !x._pq.step, 'another server is chosen meanwhile: nothing is sent to it', calls);
+    wide = false;
 
     server = 'a1';
     answers = [];

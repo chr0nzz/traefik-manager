@@ -184,7 +184,7 @@ const MODAL_CLOSERS = {
     detailPanel:     'closeRouteDetail',
     settingsModal:   'closeSettingsModal',
     tlsOptionsModal: 'closeTlsOptionModal',
-    pqPanel:         'pqClose',
+    pqPanel:         'pqAside',
     ipDiagModal:     'closeIpDiagModal',
     csBanModal:      'closeCsBanModal',
     trustedIpsModal: 'closeTrustedIpsModal',
@@ -268,12 +268,22 @@ function _initDetailPanelSizers() {
     });
 }
 
-function setDetailDockOpen(on) {
+let _detailDockWanted = false;
+
+function syncDetailDock() {
     const active = _detailDockActive();
-    if (on && customizeOpen()) toggleCustomize(false);
-    document.documentElement.classList.toggle('tm-detail-open', on && active);
+    document.documentElement.classList.toggle('tm-detail-open', _detailDockWanted && active);
+    document.getElementById('pqPanel')?.setAttribute('aria-modal', String(!active));
     return active;
 }
+
+function setDetailDockOpen(on) {
+    if (on && customizeOpen()) toggleCustomize(false);
+    _detailDockWanted = on;
+    return syncDetailDock();
+}
+
+window.matchMedia?.('(min-width: 1440px)').addEventListener?.('change', syncDetailDock);
 
 let _sideNavSyncTimer = null;
 function watchTabBarForSideNav() {
@@ -459,6 +469,7 @@ function openRoute(ref, pool = routePool()) {
 }
 
 function switchTab(tab) {
+    if (tab !== 'tls') window.pqAside?.();
     document.documentElement.classList.toggle('tm-tab-dashboard', tab === 'dashboard');
     document.documentElement.classList.toggle('tm-stats-here', _statTabSet().has(tab));
     _activeTab = tab;

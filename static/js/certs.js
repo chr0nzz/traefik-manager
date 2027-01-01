@@ -841,7 +841,7 @@ async function deleteTlsOption(name, configFile, force) {
     } catch(e) { showToast(_netErrText(e, t('Delete failed')), 'error'); }
 }
 
-const _pq = { seq: 0, card: null, error: '', said: null, step: '', draft: null, look: null, failed: null, before: [], left: 0, timer: null, proof: null };
+const _pq = { seq: 0, card: null, error: '', said: null, step: '', draft: null, look: null, failed: null, before: [], end: 0, timer: null, proof: null, aside: false, title: '', turn: null, run: null, over: null, load: null };
 
 function _pqWhere() {
     const id = _tlsSrv(), list = typeof _agentList !== 'undefined' && Array.isArray(_agentList) ? _agentList : [];
@@ -850,9 +850,10 @@ function _pqWhere() {
 
 function pqReadyReset() {
     _pq.seq++;
-    Object.assign(_pq, { card: null, error: '', said: null });
-    if (_pq.step) { _pq.step = ''; pqClose(); }
-    _pqPaint();
+    if (_pqHeld()) showToast(_pq.step === 'answer' || _pq.run?.sent ? t('Post-quantum only is on and waits for your answer') : t('Not finished. The sites that stay open are ready, and nothing is strict yet.'), 'error');
+    clearInterval(_pq.timer);
+    Object.assign(_pq, { card: null, error: '', said: null, step: '', run: null, over: null, load: null });
+    pqClose();
 }
 
 function pqReadyDraw() { return _pqLoad(); }
@@ -864,14 +865,21 @@ async function _pqAsk(more, body) {
     return res.ok && data.ok ? data : { ok: false, ...data, error: data.message || data.error || t('The server answered with an error') };
 }
 
-async function _pqLoad() {
+function _pqLoad() { return _pq.load = _pqFetch(); }
+
+async function _pqFetch() {
     const seq = ++_pq.seq;
     let data;
     try { data = await _pqAsk({}); } catch (e) { data = { ok: false, error: _netErrText(e, t('Could not load this part')) }; }
-    if (seq !== _pq.seq) return null;
+    if (seq !== _pq.seq) return _pq.load;
     _pq.card = data.ok && Array.isArray(data.rows) ? data : null;
     _pq.error = _pq.card ? '' : String(data.error || t('Could not load this part'));
-    if (_pq.card) localStorage.setItem('tmWayIdle', String(data.idle));
+    if (_pq.card) {
+        localStorage.setItem('tmWayIdle', String(data.idle));
+        clearInterval(_pq.timer);
+        _pq.end = data.left ? Date.now() + data.left * 1000 : 0;
+        if (data.left && !data.late) _pq.timer = setInterval(_pqTick, 1000);
+    }
     _pqPaint();
     return _pq.card;
 }
@@ -889,11 +897,12 @@ function _pqHead(pill, text, buttons, on) {
 
 function _pqCardHtml() {
     const c = _pq.card;
+    if (_pq.aside && _pq.step !== 'answer') return _pqHead('…', _esc(_pq.title), _pqButton('show', tc('button', 'Open'), 'btn-primary'));
     if (_pq.error) return _pqHead('?', _esc(_pq.error), _pqButton('reload', t('Try again')));
     if (!c) return _pqHead('…', th('Checking…'), '');
     const tm = ['open', 'none'].includes(c.tm.state), on = c.state !== 'off', share = c.counted;
     let out;
-    if (c.left > 0) out = _pqHead(tc('state', 'On'), th('It waits for your answer. Without one, Traefik Manager goes back by itself.'), _pqButton('answer', t('Answer'), 'btn-primary'), true);
+    if (c.left > 0) out = _pqHead(tc('state', 'On'), '<b id="pqCardLeft" class="pqw-left" aria-hidden="true"></b> ' + th('It waits for your answer. Without one, Traefik Manager goes back by itself.'), _pqButton('answer', t('Answer'), 'btn-primary'), true);
     else if (on) out = _pqHead(tc('state', 'On'), thn('{n} site refuses older devices.', '{n} sites refuse older devices.', c.strict, { n: tmNumber(c.strict) }) + ' '
         + (tm ? c.open ? th('{sites} and Traefik Manager stay open to all.', { sites: _pqSites(c.open) }) : th('Only Traefik Manager stays open to all.') : c.open ? th('{sites} stay open to all.', { sites: _pqSites(c.open) }) : ''),
         (c.offer ? _pqButton('start', t('Change')) : '') + _pqButton('off', t('Turn off')), true);
@@ -913,6 +922,7 @@ function _pqPlaces() {
     if (!tab || document.getElementById('pqPanel')) return;
     tab.insertAdjacentHTML('afterbegin', '<div id="pqCard"></div>');
     document.getElementById('tlsOptionsModal').insertAdjacentHTML('afterend', '<div class="detail-backdrop" id="pqPanelBackdrop" onclick="pqClose()"></div><div class="detail-panel detail-panel-form pqw" id="pqPanel" role="dialog" aria-modal="true" aria-labelledby="pqTitle"></div>');
+    _initDetailPanelSizers();
 }
 
 function _pqPaint() {
@@ -922,39 +932,84 @@ function _pqPaint() {
     const held = box.contains(document.activeElement) ? document.activeElement.dataset?.pq : '';
     box.innerHTML = _pqCardHtml();
     if (held) (box.querySelector(`[data-pq="${held}"]`) || box.querySelector('.pqw-btns [data-pq]'))?.focus();
+    _pqClock();
+}
+
+function _pqClock() {
+    const left = Math.max(0, Math.ceil((_pq.end - Date.now()) / 1000));
+    for (const id of ['pqLeft', 'pqCardLeft']) {
+        const box = document.getElementById(id);
+        if (box) box.textContent = left > 99 ? t('{n} min', { n: tmNumber(Math.ceil(left / 60)) }) : tmNumber(left);
+    }
+    return left;
+}
+
+function _pqTick() {
+    if (_pqClock()) return;
+    clearInterval(_pq.timer);
+    _pqOver();
+}
+
+function _pqOut() {
+    _pq.aside = false;
+    closeOtherPanels('pqPanel');
+    document.getElementById('pqPanel').classList.add('open');
+    document.getElementById('pqPanelBackdrop').classList.add('open');
+    setDetailDockOpen(true);
 }
 
 function _pqShow(step, title, body, foot, bars) {
     _pqPlaces();
-    const panel = document.getElementById('pqPanel'), fresh = !panel.classList.contains('open');
-    _pq.step = step;
-    clearInterval(_pq.timer);
+    const panel = document.getElementById('pqPanel'), grip = panel.querySelector('.detail-panel-sizer'), at = document.activeElement;
+    const open = panel.classList.contains('open'), mine = !open || !_detailDockActive() || !at || at === document.body || panel.contains(at);
+    if (_pq.aside && step !== 'run') showToast(title, step === 'answer' ? 'success' : 'error');
+    Object.assign(_pq, { step, title, turn: {} });
     panel.innerHTML = `<div class="pqw-top"><b>${th('Post-quantum only')} · ${_esc(_pqWhere())}</b>${_pqHeld() ? '' : `<button type="button" class="btn-icon" data-pq="close" aria-label="${_esc(tc('button', 'Close'))}"><i class="ph-bold ph-x text-base"></i></button>`}</div>`
         + (bars ? `<div class="pqw-steps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= bars ? 'on' : ''}"></i>`).join('')}</div>` : '')
         + `<div class="pqw-body"><h2 id="pqTitle" tabindex="-1">${_esc(title)}</h2>${body}</div>${foot ? `<div class="pqw-foot">${foot}</div>` : ''}`;
-    if (fresh) {
-        closeOtherPanels('pqPanel');
-        panel.classList.add('open');
-        document.getElementById('pqPanelBackdrop').classList.add('open');
-    }
-    panel.scrollTop = 0;
-    document.getElementById('pqTitle').focus({ preventScroll: true });
+    if (grip) panel.append(grip);
+    if (_pq.aside) { _pqPaint(); return; }
+    if (!open) _pqOut();
+    if (mine) document.getElementById('pqTitle').focus({ preventScroll: true });
 }
 
 function _pqHeld() { return _pq.step === 'run' || _pq.step === 'answer'; }
 
 function pqClose() {
     if (_pqHeld()) return;
-    clearInterval(_pq.timer);
-    _pq.step = '';
-    document.getElementById('pqPanel')?.classList.remove('open');
-    document.getElementById('pqPanelBackdrop')?.classList.remove('open');
+    Object.assign(_pq, { step: '', aside: false, turn: null });
+    const inside = _pqHide();
     _pqPaint();
-    document.querySelector('#pqCard .pqw-btns [data-pq]')?.focus();
+    if (inside) document.querySelector('#pqCard .pqw-btns [data-pq]')?.focus();
+}
+
+function _pqHide() {
+    const panel = document.getElementById('pqPanel');
+    if (!panel?.classList.contains('open')) return false;
+    const at = document.activeElement, inside = !at || at === document.body || panel.contains(at);
+    panel.classList.remove('open');
+    document.getElementById('pqPanelBackdrop').classList.remove('open');
+    setDetailDockOpen(false);
+    return inside;
+}
+
+function pqAside() {
+    if (!_pqHeld()) { if (_pq.step && !_pq.aside) pqClose(); return; }
+    if (_pq.aside) return;
+    _pq.aside = true;
+    _pqHide();
+    _pqPaint();
+}
+
+function _pqBack() {
+    _pqOut();
+    _pqPaint();
+    document.getElementById('pqTitle')?.focus({ preventScroll: true });
 }
 
 async function pqReadyOpen() {
     switchTab('tls');
+    if (_pq.aside) { _pqBack(); return; }
     const c = await _pqLoad();
     if (c && c.left > 0) _pqAnswer();
     else if (c && c.offer) _pqStart();
@@ -997,11 +1052,12 @@ function _pqOne() {
 function _pqOpen() { return _pq.draft.filter(r => r.can && r.keep).map(r => r.id); }
 
 async function _pqTwo() {
-    const seq = _pq.seq, c = _pq.card;
+    const c = _pq.card;
     _pqShow('wait', t('One moment…'), _pqSpin(t('Checking…')), '', 2);
+    const turn = _pq.turn;
     let look;
     try { look = await _pqAsk({}, { do: 'look', open: _pqOpen() }); } catch (e) { look = { error: _netErrText(e, t('The change could not be loaded')) }; }
-    if (seq !== _pq.seq || _pq.step !== 'wait') return;
+    if (turn !== _pq.turn) return;
     if (!look.ok) { _pqWrong(look.error); return; }
     _pq.look = look;
     const tm = c.tm.state === 'blocked' ? 0 : 1, names = [...(tm ? ['Traefik Manager'] : []), ...c.rows.filter(r => look.open.includes(r.id)).map(r => r.name)];
@@ -1034,28 +1090,34 @@ function _pqTodo(done) {
 }
 
 async function _pqRun(anyway) {
-    const look = _pq.look, body = { open: _pqOpen(), seen: look.seen, lockout: !!look.tick, anyway: !!anyway };
+    const look = _pq.look, run = {}, body = { server: _tlsSrv(), open: _pqOpen(), seen: look.seen, lockout: !!look.tick, anyway: !!anyway };
     if (look.tick && !anyway && !document.getElementById('pqTick')?.checked) { document.getElementById('pqTick')?.focus(); return; }
+    _pq.run = run;
+    const gone = () => _pq.run !== run;
     const over = error => { _pq.step = ''; _pqWrong(error); _pqLoad(); };
     const ask = async what => { try { return await _pqAsk({}, { do: what, ...body }); } catch (e) { return { ok: false, error: _netErrText(e, t('No answer. Look again to see whether it was saved')) }; } };
     if (!anyway) {
         _pqTodo(0);
         const ready = await ask('prepare');
+        if (gone()) return;
         if (!ready.ok) { over(ready.error); return; }
         if (typeof _dropTlsOptionsCache === 'function') _dropTlsOptionsCache();
         _pqTodo(1);
         await new Promise(r => setTimeout(r, _pq.wait ?? 4000));
         try { await fetch('/api/way/' + '0'.repeat(32), { cache: 'no-store' }); } catch (e) {}
         await _tmWayAgain();
+        if (gone()) return;
         if (!ready.next) { _pqDone(t('Saved.')); return; }
     }
     _pqTodo(2);
     _pq.before = _pq.card ? _pq.card.errors : [];
+    run.sent = true;
     const on = await ask('on');
+    if (gone()) return;
     if (on.code === 'test_failed') { _pqFailed(on.failed || []); return; }
     if (!on.ok) { over(on.error); return; }
     await _pqLoad();
-    _pqAnswer();
+    if (!gone()) _pqAnswer();
 }
 
 function _pqFailed(failed) {
@@ -1065,6 +1127,7 @@ function _pqFailed(failed) {
 }
 
 async function _pqDone(text, kind) {
+    if (_activeTab !== 'tls') showToast(text, kind === undefined || kind === 'good' ? 'success' : 'error');
     _pq.step = '';
     _pq.said = { text, kind: kind || 'good' };
     pqClose();
@@ -1075,22 +1138,16 @@ async function _pqDone(text, kind) {
 async function _pqAnswer() {
     const c = _pq.card;
     if (!c || !c.left) { _pq.step = ''; pqClose(); return; }
-    const end = Date.now() + c.left * 1000, seq = _pq.seq;
     _pqShow('answer', t('It is on. Does everything work?'), `<p>${th('Open a few of your sites, also on your phone or TV.')}</p><ul class="pqw-todo" id="pqChecks" role="status"></ul>`
         + `<div class="pqw-clock"><b id="pqLeft" aria-hidden="true"></b><span>${th('Without an answer, Traefik Manager goes back by itself. So you cannot lock yourself out.')}</span></div>`
         + (c.more ? '' : `<p><button type="button" class="pqw-link" data-pq="more">${th('I need more time (5 minutes)')}</button></p>`) + '<p id="pqSaid" role="alert"></p>',
         _pqButton('back', tc('button', 'Go back')) + _pqButton('keep', t('Keep it'), 'btn-primary'), 3);
-    const show = () => {
-        const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), box = document.getElementById('pqLeft');
-        if (box) box.textContent = left > 99 ? t('{n} min', { n: tmNumber(Math.ceil(left / 60)) }) : tmNumber(left);
-        if (left === 0) { clearInterval(_pq.timer); _pqOver(); }
-    };
-    show();
-    _pq.timer = setInterval(show, 1000);
+    const turn = _pq.turn;
+    _pqClock();
     const list = [[c.tm.state !== 'blocked', t('Traefik Manager stays open to every device'), t('Traefik Manager is strict here too')]];
     _pqChecks(list);
     const [browser, after] = await Promise.all([_pqBrowser(), _pqAsk({ after: '1' }).catch(() => ({}))]);
-    if (seq !== _pq.seq || _pq.step !== 'answer') return;
+    if (turn !== _pq.turn) return;
     const old = new Set(_pq.before.map(e => e.router + ' ' + e.error)), errors = ((after.after || {}).errors || []).filter(e => !old.has(e.router + ' ' + e.error));
     if (browser === 'pq') list.push([true, t('This browser can do post-quantum encryption')]);
     else if (browser === 'classic') list.push([false, '', t('This browser cannot do post-quantum encryption. It reaches only what stays open')]);
@@ -1114,11 +1171,14 @@ async function _pqBrowser() {
 }
 
 async function _pqOver() {
-    const box = document.getElementById('pqSaid');
+    if (_pq.over) return;
+    const turn = _pq.over = {}, box = document.getElementById('pqSaid');
     if (box) box.textContent = t('Going back…');
-    while (_pq.step === 'answer') {
+    while (_pq.over === turn) {
         await new Promise(r => setTimeout(r, _pq.wait ?? 2000));
         const c = await _pqLoad();
+        if (_pq.over !== turn) return;
+        if (c && (c.late || !c.left)) _pq.over = null;
         if (c && !c.left) { await _pqDone(c.went === 'auto' ? t('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.') : t('This was answered already. The card shows how it is now'), c.went === 'auto' ? '' : 'good'); return; }
         if (c && c.late) { _pqDone(t('Traefik Manager could not go back yet. It tries again.'), 'bad'); return; }
     }
@@ -1148,22 +1208,23 @@ function _pqOff() {
 }
 
 async function _pqDetails() {
-    const c = _pq.card, seq = _pq.seq;
+    const c = _pq.card;
     _pq.sure = false;
     _pqShow('details', t('Details'), _pqSpin(t('Checking…')), _pqButton('close', tc('button', 'Close')));
+    const turn = _pq.turn;
     let html;
     try {
         const res = await fetch('/api/readiness?' + new URLSearchParams({ lang: window.TM_LOCALE || 'en', ...(_tlsSrv() ? { server: _tlsSrv() } : {}) }));
         const data = res.ok ? await res.json() : null;
         html = data && data.ok && Array.isArray(data.reasons) ? _pqrHtml(data) : `<p role="alert">${_esc(res.ok ? t('The check failed') : await _errText(res, t('The check failed')))}</p>`;
     } catch (e) { html = `<p role="alert">${_esc(_netErrText(e, t('The check failed')))}</p>`; }
-    if (seq !== _pq.seq || _pq.step !== 'details') return;
+    if (turn !== _pq.turn) return;
     const clean = c && c.state === 'off' && c.profiles ? `<h3>${th('Clean up')}</h3><p>${th('The sites that stayed open still have the TLS profile {name}. It does no harm.', { name: tmHtml('<code>tm-compatible</code>') })}</p><p>${_pqButton('unkeep', t('Remove the profiles'))}</p><p id="pqSaid" role="alert"></p>` : '';
     document.querySelector('#pqPanel .pqw-body').innerHTML = `<h2 id="pqTitle" tabindex="-1">${th('Details')}</h2>${c && c.link ? _pqHint(th('Traefik Manager reaches this agent through the same Traefik, at {host}. It could lose the agent when that address becomes strict.', { host: c.link }), 'bad') : ''}${html}${clean}`;
 }
 
 const _pqActs = {
-    reload: () => { _pq.error = ''; _pq.card = null; _pqPaint(); _pqLoad(); }, start: _pqStart, answer: _pqAnswer, details: _pqDetails, close: pqClose, off: _pqOff, one: _pqOne, two: _pqTwo,
+    reload: () => { _pq.error = ''; _pq.card = null; _pqPaint(); _pqLoad(); }, start: _pqStart, answer: _pqAnswer, details: _pqDetails, show: _pqBack, close: pqClose, off: _pqOff, one: _pqOne, two: _pqTwo,
     run: () => _pqRun(false), anyway: () => _pqRun(true),
     again: async () => { _pqShow('wait', t('One moment…'), _pqSpin(t('Checking…')), '', 1); const c = await _pqLoad(); if (c && c.offer && !c.left) _pqStart(); else { _pq.step = ''; pqClose(); } },
     drop: async () => { if (await _pqSend('off')) { _pq.said = null; await refreshTlsOptionsTab(); } },
@@ -1176,6 +1237,7 @@ const _pqActs = {
 
 document.addEventListener('click', e => {
     const act = e.target.closest?.('[data-pq]'), row = e.target.closest?.('[data-pq-row]');
+    if (act && _pqHeld() && act.closest('#pqCard')) { _pqBack(); return; }
     if (act && !act.disabled) { _pqActs[act.dataset.pq]?.(); return; }
     if (!row) return;
     const r = _pq.draft[Number(row.dataset.pqRow)];
@@ -1195,7 +1257,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
     const panel = document.getElementById('pqPanel');
-    if (e.key !== 'Tab' || !panel?.classList.contains('open') || document.getElementById('tmWayLost')) return;
+    if (e.key !== 'Tab' || !panel?.classList.contains('open') || _detailDockActive() || document.getElementById('tmWayLost')) return;
     const all = [...panel.querySelectorAll('button:not([disabled]), select, input, summary, pre[tabindex]')].filter(x => x.offsetParent), at = document.activeElement;
     if (!all.length) { e.preventDefault(); return; }
     if (!panel.contains(at) || e.shiftKey && (at === all[0] || at.id === 'pqTitle')) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); } else if (!e.shiftKey && at === all[all.length - 1]) { e.preventDefault(); all[0].focus(); }

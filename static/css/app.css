@@ -1618,6 +1618,7 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqw-text h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); }
 .pqw-text p { margin: 3px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
 .pqw-pill { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border: 1px solid currentColor; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pqw-left { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; color: var(--text); }
 .pqw-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .pqw-link { padding: 0; border: 0; background: none; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .pqw-link:hover { color: var(--text); }
@@ -1626,12 +1627,12 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqw-note { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--border); border-inline-start: 3px solid var(--yellow, #d4a017); border-radius: 8px; background: var(--card); font-size: 13px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
 .pqw-good { border-inline-start-color: var(--green); }
 .pqw-bad { border-inline-start-color: var(--red); }
-#pqPanel { display: flex; flex-direction: column; max-width: 560px; }
+.pqw { max-width: 560px; }
 .pqw-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 57px; padding: 10px 22px; border-bottom: 1px solid var(--border); background: var(--card); font-size: 13.5px; color: var(--text); }
 #pqPanel .pqw-steps { flex: none; display: flex; gap: 6px; padding: 14px 22px 0; }
 .pqw-steps i { flex: 1; height: 3px; border-radius: 9px; background: var(--border); }
 .pqw-steps .on { background: var(--accent); }
-.pqw-body { flex: 1; padding: 16px 22px 24px; font-size: 13.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+#pqPanel .pqw-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 24px; font-size: 13.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
 .pqw-body > h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .pqw-body > h2:focus { outline: none; }
 .pqw-body > h3 { margin: 18px 0 0; font-size: 14px; font-weight: 600; }

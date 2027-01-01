@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 12:05-0500\n"
+"POT-Creation-Date: 2027-01-01 14:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -9991,6 +9991,7 @@ msgstr ""
 "Kun post-kvante kunne ikke gå helt tilbage, fordi nogen har ændret "
 "konfigurationsfilerne imens. Se på det i TLS-indstillinger"
 
+#. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Kun post-kvante er slået til og venter på dit svar"
 

@@ -2056,6 +2056,7 @@ function applyUiPrefs() {
     html.classList.toggle('tm-stats-here', !!_act && _statTabSet().has(_act.id.replace(/^tab-/, '')));
     const _pref = tmPref('layoutMode');
     html.classList.toggle('tm-fixed', _pref === 'fixed' || _pref === 'classic');
+    syncDetailDock();
     buildSideNav();
     placeStatCards();
     const statsPanelEl = document.getElementById('statsPanel');

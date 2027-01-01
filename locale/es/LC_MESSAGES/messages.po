@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 12:05-0500\n"
+"POT-Creation-Date: 2027-01-01 14:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -10130,6 +10130,7 @@ msgstr ""
 "Solo poscuántico no pudo volver atrás del todo, porque alguien cambió "
 "mientras tanto los archivos de configuración. Míralo en Opciones TLS"
 
+#. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Solo poscuántico está activado y espera tu respuesta"
 
