@@ -260,3 +260,14 @@ func TestAVisitOfAScannerIsNoRealUse(t *testing.T) {
 		t.Errorf("%+v", r.Away)
 	}
 }
+
+func TestABotIsAWholeWord(t *testing.T) {
+	for agent, bot := range map[string]bool{
+		"Mozilla/5.0 (Linux; Android 10; CUBOT_X19) Chrome/109.0 Mobile Safari/537.36": false, "Mozilla/5.0 (Linux; Android 9; CUBOT NOTE 7 Build/PPR1)": false, "Scandit/6.2 (iPhone)": false, "ProbeTech Camera 2": false, "Abbott/1.0": false, "Talbots App/3": false, "Robotics Lab/1": false,
+		"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)": true, "Googlebot-Image/1.0": true, "AhrefsBot/7.0": true, "Mozilla/5.0 (compatible; Bytespider; x)": true, "Slackbot 1.0 (+https://api.slack.com/robots)": true, "python scan": true, "my-scanner/1": true, "Nmap Scripting Engine": true, "a bot": true, "zgrab/0.x": true, "SomeCrawler": true, "": false,
+	} {
+		if got := isScanner([]byte(agent)); got != bot {
+			t.Errorf("%q: %v", agent, got)
+		}
+	}
+}

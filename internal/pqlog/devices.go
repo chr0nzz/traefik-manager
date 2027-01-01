@@ -54,7 +54,9 @@ var systems = []device{
 
 var withSystem = map[string]bool{"immich": true, "nextcloud": true, "homeassistant": true, "edge": true, "opera": true, "firefox": true, "chrome": true, "safari": true, "player": true}
 
-var scanners = []string{"censys", "shodan", "zgrab", "masscan", "nmap", "nuclei", "nikto", "sqlmap", "leakix", "expanse", "internet-measurement", "internetmeasurement", "internettl", "netcraft", "projectdiscovery", "bot", "spider", "crawl", "scan", "probe", "gobuster", "dirbuster", "wpscan"}
+var scanners = []string{"censys", "shodan", "zgrab", "masscan", "nuclei", "nikto", "sqlmap", "leakix", "internet-measurement", "internetmeasurement", "internettl", "netcraft", "projectdiscovery", "gobuster", "dirbuster", "wpscan", "+http"}
+
+var scannerWords = map[string]bool{"bot": true, "bots": true, "spider": true, "crawl": true, "crawler": true, "crawling": true, "scan": true, "scans": true, "scanner": true, "scanning": true, "probe": true, "probes": true, "nmap": true, "expanse": true}
 
 func first(list []device, agent string) string {
 	for _, d := range list {
@@ -85,6 +87,17 @@ func isScanner(raw []byte) bool {
 	agent := bytes.ToLower(raw[:min(len(raw), 512)])
 	for _, s := range scanners {
 		if bytes.Contains(agent, []byte(s)) {
+			return true
+		}
+	}
+	for start, i := 0, 0; i <= len(agent); i++ {
+		if i < len(agent) && (agent[i] >= 'a' && agent[i] <= 'z' || agent[i] >= '0' && agent[i] <= '9') {
+			continue
+		}
+		word := string(agent[start:i])
+		start = i + 1
+		named := i < len(agent) && (agent[i] == '/' || agent[i] == '-')
+		if scannerWords[word] || strings.HasSuffix(word, "spider") || strings.HasSuffix(word, "crawler") || named && strings.HasSuffix(word, "bot") {
 			return true
 		}
 	}
