@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-31 15:41-0500\n"
+"POT-Creation-Date: 2027-01-01 12:05-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -73,6 +73,10 @@ msgstr "%(child)s 仍被 %(users)s 使用，且仍是 %(parents)s 的后端"
 #, python-format
 msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s 已属于 %(claimed2)s。选择其他名称"
+
+#, python-format
+msgid "%(device)s on %(system)s"
+msgstr "%(system)s 上的 %(device)s"
 
 #, python-format
 msgid "%(field)s must be a list of names"
@@ -372,6 +376,12 @@ msgid ""
 msgstr ""
 "%(name)s 没有固定的主机名，也可能响应 %(host)s。如果只有其中一个使用配置文"
 "件，Traefik 会拒绝请求"
+
+#, python-format
+msgid ""
+"%(name)s has the TLS profile %(profile)s, which Traefik Manager does not "
+"change"
+msgstr "%(name)s 使用 TLS 配置文件 %(profile)s，Traefik Manager 不会更改它"
 
 #, python-format
 msgid ""
@@ -1083,6 +1093,10 @@ msgid ""
 msgstr "acme.json 的副本会先保存到备份中，可在设置 - 备份 - 证书中恢复。"
 
 #. Used in the browser
+msgid "A device that was not used in these days is not in this list."
+msgstr "这几天没有使用过的设备不在此列表中。"
+
+#. Used in the browser
 msgid "A forwardAuth middleware is in use, so this is high priority."
 msgstr "正在使用 forwardAuth 中间件，因此优先级较高。"
 
@@ -1527,6 +1541,10 @@ msgid "Add service"
 msgstr "添加服务"
 
 #. Used in the browser
+msgid "Add this label to the container:"
+msgstr "将此标签添加到容器："
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Add this volume to the {traefik_manager} service in your "
@@ -1565,6 +1583,10 @@ msgid ""
 "manual depending on its version"
 msgstr ""
 "手动添加，来自此界面或 CLI。CrowdSec 会根据版本将其标记为 cscli 或 manual"
+
+#. Used in the browser
+msgid "Added by you"
+msgstr "由您添加"
 
 #. Used in the browser
 #, python-brace-format
@@ -1837,10 +1859,6 @@ msgstr "所有证书状态正常"
 msgid "All clean"
 msgstr "一切正常"
 
-#, python-format
-msgid "All devices are allowed again in %(file)s"
-msgstr "%(file)s 中已重新允许所有设备"
-
 #. Used in the browser
 msgid "All domains"
 msgstr "所有域名"
@@ -1860,10 +1878,6 @@ msgstr "全部来自订阅，没有一个来自对此主机的攻击"
 #. Used in the browser
 msgid "All plugins current"
 msgstr "所有插件均为最新"
-
-#. Used in the browser
-msgid "Allow all devices again"
-msgstr "重新允许所有设备"
 
 msgid "Allow any authenticated account"
 msgstr "允许任何已认证账户"
@@ -1951,6 +1965,10 @@ msgid_plural ""
 msgstr[0] "同时移除其 {n} 个证书，并重启 Traefik 使更改生效"
 
 #. Used in the browser
+msgid "Always stays open, so you can get back in"
+msgstr "始终保持开放，这样您可以重新进入"
+
+#. Used in the browser
 msgid ""
 "An NTLM or Negotiate Authorization header pins a backend transport that is "
 "never released, so unauthenticated clients can exhaust memory and connections"
@@ -1968,6 +1986,9 @@ msgstr ""
 msgid "An entry point named %(name)s already exists"
 msgstr "名为 %(name)s 的入口点已存在"
 
+msgid "An older device is refused"
+msgstr "较旧的设备被拒绝"
+
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
 "requests reach each service."
@@ -1983,6 +2004,10 @@ msgid ""
 msgstr ""
 "同一主机上的另一个路由器使用了不同的 TLS 配置文件，因此 Traefik 对两者都使用"
 "默认配置文件。"
+
+#. Used in the browser
+msgid "Answer"
+msgstr "回答"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -2200,6 +2225,7 @@ msgid ""
 "selection."
 msgstr "整个获取时间窗口内的平均请求速率，而非当前选区的平均值。"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Back"
 msgstr "返回"
@@ -2691,6 +2717,10 @@ msgid "Cannot read the config file"
 msgstr "无法读取配置文件"
 
 #. Used in the browser
+msgid "Cannot stay open here."
+msgstr "无法在此保持开放。"
+
+#. Used in the browser
 msgid "Cannot tell"
 msgstr "无法判断"
 
@@ -2846,6 +2876,10 @@ msgstr "证书"
 msgid "Challenge type"
 msgstr "质询类型"
 
+#. Used in the browser
+msgid "Change"
+msgstr "更改"
+
 msgid "Change Password - Traefik Manager"
 msgstr "修改密码 - Traefik Manager"
 
@@ -2882,14 +2916,6 @@ msgstr "渠道"
 #. Used in the browser
 msgid "Chat ID"
 msgstr "Chat ID"
-
-#. Used in the browser
-msgid "Check"
-msgstr "检查"
-
-#. Used in the browser
-msgid "Check again"
-msgstr "重新检查"
 
 #. Used in the browser
 msgid "Check for new Traefik versions"
@@ -2935,12 +2961,6 @@ msgstr "检查中…"
 msgctxt "tooltip"
 msgid "Checking…"
 msgstr "检查中…"
-
-#. Used in the browser
-msgid ""
-"Checks who would be locked out if a server accepted only post-quantum "
-"encryption. The check changes nothing."
-msgstr "检查如果服务器只接受后量子加密，谁会无法访问。检查不会更改任何内容。"
 
 msgid "Choose a domain, or write a rule"
 msgstr "选择一个域名，或编写规则"
@@ -3543,6 +3563,10 @@ msgstr "无法加载服务"
 #. Used in the browser
 msgid "Could not load templates"
 msgstr "无法加载模板"
+
+#. Used in the browser
+msgid "Could not load this part"
+msgstr "无法加载此部分"
 
 #. Used in the browser
 msgid "Could not reach repository"
@@ -4255,6 +4279,10 @@ msgid "Destination"
 msgstr "目标"
 
 #. Used in the browser
+msgid "Details"
+msgstr "详细信息"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Details"
 msgstr "详情"
@@ -4283,6 +4311,12 @@ msgstr "设备端点"
 
 msgid "Device name"
 msgstr "设备名称"
+
+#. Used in the browser
+msgid ""
+"Devices on the sites that change can see an error until their old connection "
+"ends."
+msgstr "在发生更改的网站上，设备可能会看到错误，直到其旧连接结束。"
 
 msgid "Dial timeout"
 msgstr "连接超时"
@@ -4457,24 +4491,6 @@ msgstr "此卡片不可点击"
 
 msgid "Do not show it anywhere"
 msgstr "不在任何位置显示"
-
-#. Used in the browser
-msgid ""
-"Do other sites behind this Traefik use the same wildcard certificate? Then "
-"close their tabs first, or the whole browser afterwards. Otherwise they can "
-"keep the old connection busy, and this page stays without contact."
-msgstr ""
-"此 Traefik 后面的其他网站是否使用同一张通配符证书？如果是，请先关闭它们的标签"
-"页，或之后关闭整个浏览器。否则它们可能一直占用旧连接，此页面会保持失联。"
-
-#. Used in the browser
-msgid ""
-"Do you sign in through another app first, for example Authentik or Authelia? "
-"That app is not kept open. Older devices can no longer sign in there if it "
-"is behind this Traefik."
-msgstr ""
-"您是否先通过其他应用登录，例如 Authentik 或 Authelia？该应用不会保持开放。如"
-"果它在此 Traefik 后面，较旧的设备将无法再在那里登录。"
 
 #. Used in the browser
 msgid "Docker / Podman / Unraid:"
@@ -5081,14 +5097,17 @@ msgid "Every card is scoped to provider {sdScope}. Click to clear."
 msgstr "所有卡片已限定为提供者 {sdScope}。点击清除。"
 
 #. Used in the browser
-msgid ""
-"Every client that cannot do it is refused. It sees a connection error, not a "
-"page."
-msgstr "所有不支持的客户端都会被拒绝。它们看到的是连接错误，而不是页面。"
-
-#. Used in the browser
 msgid "Every client that reaches Traefik"
 msgstr "所有访问 Traefik 的客户端"
+
+#. Used in the browser
+msgid ""
+"Every device can connect to all sites again. Your open pages keep working."
+msgstr "所有设备都可以再次连接所有网站。您已打开的页面会继续工作。"
+
+#. Used in the browser
+msgid "Every device can connect."
+msgstr "所有设备都可以连接。"
 
 #. Used in the browser
 #, python-brace-format
@@ -5833,6 +5852,10 @@ msgstr "开始使用"
 msgid "Get the agent compose"
 msgstr "获取 Agent 的 compose 文件"
 
+#. Used in the browser
+msgid "Get the sites ready that stay open"
+msgstr "准备保持开放的网站"
+
 msgctxt "button"
 msgid "Git"
 msgstr "Git"
@@ -5916,13 +5939,30 @@ msgstr ""
 "器，请跳过此步。"
 
 #. Used in the browser
+msgctxt "button"
+msgid "Go back"
+msgstr "还原"
+
+#. Used in the browser
 msgid "Go back to the attack evidence, the primary view"
 msgstr "返回攻击证据，即主视图"
+
+#. Used in the browser
+msgid "Go on"
+msgstr "继续"
+
+#. Used in the browser
+msgid "Go on anyway"
+msgstr "仍然继续"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Go to {sec}"
 msgstr "转到 {sec}"
+
+#. Used in the browser
+msgid "Going back…"
+msgstr "正在还原…"
 
 #. Used in the browser
 msgid "Gone"
@@ -6209,6 +6249,10 @@ msgid ""
 "compose service name and port."
 msgstr "Traefik 在网络内部如何访问此容器。通常是 compose 服务名和端口。"
 
+#. Used in the browser
+msgid "How do I undo this without Traefik Manager?"
+msgstr "没有 Traefik Manager 时如何撤销？"
+
 #, python-format
 msgid ""
 "How many of the most recent alerts to read, 0 to 100000. Blank uses "
@@ -6227,12 +6271,8 @@ msgid "I am a teapot"
 msgstr "我是茶壶"
 
 #. Used in the browser
-msgid "I have looked at the change."
-msgstr "我已查看更改。"
-
-#. Used in the browser
-msgid "I know how to undo this on the server."
-msgstr "我知道如何在服务器上撤销此操作。"
+msgid "I need more time (5 minutes)"
+msgstr "我需要更多时间（5 分钟）"
 
 #. Used in the browser
 msgid "I understand"
@@ -6291,6 +6331,14 @@ msgstr ""
 "如果前面有反向代理（Cloudflare、另一个 Traefik、nginx），该列表必须从 "
 "%(x_forwarded_for)s 读取真实客户端 IP，而不是代理的连接 IP，否则所有请求看起"
 "来都来自该代理。"
+
+#. Used in the browser
+msgid ""
+"If you go on, older devices may not reach them. Traefik Manager still goes "
+"back by itself when you do not answer."
+msgstr ""
+"如果继续，较旧的设备可能无法访问它们。如果您不回答，Traefik Manager 仍会自动"
+"还原。"
 
 msgid ""
 "If you run CrowdSec, Traefik Manager can read its local API and show who is "
@@ -6561,6 +6609,29 @@ msgid "It already offers it to every client by default."
 msgstr "它已默认向每个客户端提供。"
 
 #. Used in the browser
+msgid "It cannot be switched on here."
+msgstr "无法在此开启。"
+
+msgid "It cannot be tested, because Traefik asks for a client certificate"
+msgstr "无法测试，因为 Traefik 要求客户端证书"
+
+msgid ""
+"It could not be tested, Traefik Manager got no connection to this address"
+msgstr "无法测试，Traefik Manager 无法连接到此地址"
+
+#, python-format
+msgid "It could not be tested, the answer was HTTP %(status)s"
+msgstr "无法测试，响应为 HTTP %(status)s"
+
+#. Used in the browser
+msgid ""
+"It could not go back completely, because somebody changed the config files "
+"meanwhile. Look at the sites and press Change, or turn it off."
+msgstr ""
+"无法完全还原，因为期间有人更改了配置文件。请查看网站并点击“更改”，或将其关"
+"闭。"
+
+#. Used in the browser
 msgid "It does not offer it to clients."
 msgstr "它不向客户端提供。"
 
@@ -6579,10 +6650,33 @@ msgid ""
 "It is also removed from {names}, which is deleted if nothing is left in it."
 msgstr "它也会从 {names} 中移除，如果其中不再剩余任何内容，则会被删除。"
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads %(file)s, which holds the TLS profile "
+"default. Move the profile to a file with one of your routes"
+msgstr ""
+"不确定 Traefik 是否读取 %(file)s，其中包含 TLS 配置文件 default。请将该配置文"
+"件移到包含您某个路由的文件中"
+
 msgid ""
 "It is not certain that you can still reach Traefik Manager afterwards. "
 "Confirm that you know the way back"
 msgstr "无法确定之后您是否仍能访问 Traefik Manager。请确认您知道如何恢复"
+
+#. Used in the browser
+msgid ""
+"It is not known which sites an older device uses. Keep those open that you "
+"use with one."
+msgstr "不知道较旧的设备使用哪些网站。请让您用这类设备访问的网站保持开放。"
+
+#. Used in the browser
+msgid "It is on. Does everything work?"
+msgstr "已开启。一切正常吗？"
+
+#. Used in the browser
+msgid ""
+"It waits for your answer. Without one, Traefik Manager goes back by itself."
+msgstr "正在等待您的回答。如果没有回答，Traefik Manager 会自动还原。"
 
 msgid "It will not be shown again."
 msgstr "它不会再次显示。"
@@ -6609,8 +6703,16 @@ msgid "Keep - allow aliased headers"
 msgstr "保留 - 允许别名标头"
 
 #. Used in the browser
-msgid "Keep Traefik Manager reachable (recommended)"
-msgstr "保持 Traefik Manager 可访问（推荐）"
+msgid "Keep another site open"
+msgstr "让另一个网站保持开放"
+
+#. Used in the browser
+msgid "Keep another site open…"
+msgstr "让另一个网站保持开放…"
+
+#. Used in the browser
+msgid "Keep it"
+msgstr "保留"
 
 msgid "Keep last N backups per file"
 msgstr "每个文件保留最近 N 个备份"
@@ -6626,10 +6728,6 @@ msgstr ""
 #, python-format
 msgid "Keep the name to %(max)d characters or fewer"
 msgstr "名称不能超过 %(max)d 个字符"
-
-#. Used in the browser
-msgid "Keep these reachable too"
-msgstr "同时保持这些可访问"
 
 msgid "Keep-alive interval"
 msgstr "Keep-alive 间隔"
@@ -6802,6 +6900,10 @@ msgid "Leave empty if not required"
 msgstr "不需要时留空"
 
 #. Used in the browser
+msgid "Leave it off"
+msgstr "保持关闭"
+
+#. Used in the browser
 msgid "Leave the URL blank to skip"
 msgstr "URL 留空即可跳过"
 
@@ -6812,6 +6914,12 @@ msgstr "字段留空即可跳过"
 #. Used in the browser
 msgid "Leave the hostname blank to skip"
 msgstr "主机名留空即可跳过"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Left out: {n} request from bots and scanners."
+msgid_plural "Left out: {n} requests from bots and scanners."
+msgstr[0] "未计入：来自机器人和扫描程序的 {n} 个请求。"
 
 #. Used in the browser
 msgid "Length Required"
@@ -7366,6 +7474,9 @@ msgctxt "setting"
 msgid "Module"
 msgstr "模块"
 
+msgid "Monitoring"
+msgstr "监控"
+
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -7612,6 +7723,11 @@ msgstr "新入口点需要在您的系统上开放端口"
 msgid "New entrypoints require additional steps after saving"
 msgstr "新入口点在保存后需要额外步骤"
 
+#. Used in the browser
+#, python-brace-format
+msgid "New errors: {names}"
+msgstr "新错误：{names}"
+
 msgid "New group name…"
 msgstr "新分组名称…"
 
@@ -7638,6 +7754,10 @@ msgstr "新密码必须至少 8 个字符，且不超过 72 字节。"
 #. Used in the browser
 msgid "New password must be at least 8 characters."
 msgstr "新密码必须至少 8 个字符。"
+
+#. Used in the browser
+msgid "Next"
+msgstr "下一步"
 
 msgid "Next server"
 msgstr "下一个服务器"
@@ -7777,8 +7897,8 @@ msgid "No agents configured"
 msgstr "未配置 Agent"
 
 #. Used in the browser
-msgid "No answer. Look at the change again to see whether it was saved"
-msgstr "没有响应。请再次查看更改，确认是否已保存"
+msgid "No answer. Look again to see whether it was saved"
+msgstr "没有响应。请再次查看是否已保存"
 
 msgid "No authentication is active"
 msgstr "未启用任何认证"
@@ -7955,6 +8075,10 @@ msgid ""
 msgstr "以下对象没有对象列表：{objects}。状态条和提供者计数不完整。"
 
 #. Used in the browser
+msgid "No old device seen"
+msgstr "未发现旧设备"
+
+#. Used in the browser
 msgid "No one has tripped a scenario"
 msgstr "没有人触发场景"
 
@@ -8054,6 +8178,10 @@ msgid "No route currently reports status {apiStatusFilter}."
 msgstr "当前没有路由报告状态 {apiStatusFilter}。"
 
 #. Used in the browser
+msgid "No route has a new error"
+msgstr "没有路由出现新错误"
+
+#. Used in the browser
 msgid ""
 "No routes are managed here and the Traefik API reported none. Add one from "
 "the Routes tab, or point traefik-manager at a config file that already has "
@@ -8122,6 +8250,31 @@ msgstr "NoClientCert"
 msgid "Nobody can say yet who would be locked out:"
 msgstr "目前还无法判断谁会无法访问："
 
+msgid ""
+"Nobody confirmed post-quantum only, but Traefik Manager could not go back "
+"yet. It tries again"
+msgstr "没有人确认“仅后量子”，但 Traefik Manager 尚未能还原。它会再次尝试"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The same devices can connect as before"
+msgstr ""
+"没有人确认“仅后量子”，因此 Traefik Manager 已自动还原。可以连接的设备与之前相"
+"同"
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
+"every few seconds."
+msgstr "没有人确认，但 Traefik Manager 尚未能还原。它每隔几秒会再次尝试。"
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so Traefik Manager went back by itself. The same devices "
+"can connect as before."
+msgstr ""
+"没有人确认，因此 Traefik Manager 已自动还原。可以连接的设备与之前相同。"
+
 #, python-format
 msgid "Nobody used these routes on a further entry point yet: %(names)s"
 msgstr "这些路由在另一个入口点上还没有人使用：%(names)s"
@@ -8174,14 +8327,6 @@ msgid "Not accepted"
 msgstr "不接受"
 
 #. Used in the browser
-msgid "Not affected, encrypted by the app itself"
-msgstr "不受影响，由应用自身加密"
-
-#. Used in the browser
-msgid "Not affected, they have a profile of their own"
-msgstr "不受影响，它们有单独的配置文件"
-
-#. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "不允许此操作。会话可能已过期。"
 
@@ -8197,6 +8342,11 @@ msgstr "未认证"
 #. Used in the browser
 msgid "Not downloaded"
 msgstr "未下载"
+
+#. Used in the browser
+msgid ""
+"Not finished. The sites that stay open are ready, and nothing is strict yet."
+msgstr "未完成。保持开放的网站已准备好，目前还没有任何网站是严格的。"
 
 msgid "Not found"
 msgstr "未找到"
@@ -8270,9 +8420,17 @@ msgid "Nothing configured"
 msgstr "未配置任何内容"
 
 #. Used in the browser
+msgid "Nothing could be counted."
+msgstr "无法统计任何内容。"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Nothing from {sdScope}"
 msgstr "{sdScope} 无数据"
+
+#. Used in the browser
+msgid "Nothing has to be written."
+msgstr "无需写入任何内容。"
 
 #. Used in the browser
 #, python-brace-format
@@ -8286,6 +8444,12 @@ msgstr "未封锁任何内容"
 #. Used in the browser
 msgid "Nothing is hidden. Use the pencil on a card to hide it."
 msgstr "没有隐藏任何内容。使用卡片上的铅笔图标可将其隐藏。"
+
+#. Used in the browser
+msgid ""
+"Nothing is strict yet. These addresses did not pass the test with an older "
+"device:"
+msgstr "目前还没有任何网站是严格的。这些地址未通过较旧设备的测试："
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -8325,10 +8489,6 @@ msgstr "无内容可显示"
 #. Used in the browser
 msgid "Nothing tripped a scenario"
 msgstr "没有触发任何场景"
-
-#. Used in the browser
-msgid "Nothing was changed"
-msgstr "未更改任何内容"
 
 #. Used in the browser
 msgid "Nothing was read"
@@ -8462,6 +8622,11 @@ msgctxt "button"
 msgid "Off"
 msgstr "关闭"
 
+#. Used in the browser
+msgctxt "state"
+msgid "Off"
+msgstr "关闭"
+
 msgid ""
 "Off by default. Only needed when the provider URL uses https, but the "
 "provider itself names http addresses. The client secret is then sent "
@@ -8492,24 +8657,8 @@ msgstr ""
 "较旧的 .bak 文件会被自动清理。0 = 全部保留。同时适用于动态配置和静态配置。"
 
 #. Used in the browser
-msgid "Older devices are refused."
-msgstr "较旧的设备会被拒绝。"
-
-#. Used in the browser
 msgid "Older lines were not read."
 msgstr "未读取更早的日志行。"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Older phones, TVs and browsers would no longer reach {hosts}. To prevent "
-"that, {routes} gets a TLS profile of its own with the settings of today."
-msgid_plural ""
-"Older phones, TVs and browsers would no longer reach {hosts}. To prevent "
-"that, {routes} get a TLS profile of their own with the settings of today."
-msgstr[0] ""
-"较旧的手机、电视和浏览器将无法再访问 {hosts}。为避免这种情况，{routes} 会获得"
-"单独的 TLS 配置文件，设置与当前相同。"
 
 #. Used in the browser
 msgid ""
@@ -8536,6 +8685,11 @@ msgid "Olive"
 msgstr "橄榄绿"
 
 #. Used in the browser
+msgctxt "state"
+msgid "On"
+msgstr "开启"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "On the server, open {file} {folder}. Remove {one} and {two} from the profile "
@@ -8551,6 +8705,10 @@ msgid ""
 msgstr ""
 "在远程主机上运行一条命令。它会询问您要使用 Docker、带 Traefik 的 Docker 还是 "
 "systemd 二进制文件，然后安装并启动 Agent。Traefik Manager 会为您生成密钥。"
+
+#. Used in the browser
+msgid "One moment…"
+msgstr "请稍候…"
 
 #. Used in the browser
 msgid ""
@@ -8606,6 +8764,10 @@ msgid ""
 "Only TLS 1.3 with a post-quantum key exchange. Clients or backends without "
 "it are refused."
 msgstr "仅限使用后量子密钥交换的 TLS 1.3。不支持的客户端或后端会被拒绝。"
+
+#. Used in the browser
+msgid "Only Traefik Manager stays open to all."
+msgstr "只有 Traefik Manager 对所有设备开放。"
 
 msgid "Only after it is switched on by hand"
 msgstr "仅在手动开启后支持"
@@ -8731,6 +8893,10 @@ msgstr "打开路由"
 #. Used in the browser
 msgid "Open Settings, System Monitoring, CrowdSec"
 msgstr "打开设置、系统监控、CrowdSec"
+
+#. Used in the browser
+msgid "Open a few of your sites, also on your phone or TV."
+msgstr "打开几个您的网站，也请在手机或电视上试试。"
 
 #. Used in the browser
 msgid "Open middleware"
@@ -8894,16 +9060,6 @@ msgstr "PROXY 协议版本必须为 1 或 2，收到的是 %(value)s"
 #. Used in the browser
 msgid "PUT or DELETE present"
 msgstr "存在 PUT 或 DELETE"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Pages of Traefik Manager that are open now may lose contact for {time}, also "
-"in other tabs. They come back by themselves. Your other sites are not "
-"affected."
-msgstr ""
-"当前打开的 Traefik Manager 页面可能会失去连接 {time}，其他标签页也是如此。它"
-"们会自动恢复。您的其他网站不受影响。"
 
 #. Used in the browser
 msgid ""
@@ -9318,13 +9474,23 @@ msgstr "Traefik {version} 接受的后量子名称：{names}"
 msgid "Post-quantum only"
 msgstr "仅后量子"
 
-#, python-format
-msgid "Post-quantum only switched on in %(file)s"
-msgstr "已在 %(file)s 中开启仅后量子"
+msgid ""
+"Post-quantum only could not go back completely, because somebody changed the "
+"config files meanwhile. Look at it in TLS Options"
+msgstr ""
+"“仅后量子”无法完全还原，因为期间有人更改了配置文件。请在 TLS 选项中查看"
 
-#. Used in the browser
-msgid "Post-quantum only: who would be locked out?"
-msgstr "仅后量子：谁会无法访问？"
+msgid "Post-quantum only is on and waits for your answer"
+msgstr "“仅后量子”已开启，正在等待您的回答"
+
+msgid "Post-quantum only was confirmed"
+msgstr "“仅后量子”已确认"
+
+msgid "Post-quantum only was turned off"
+msgstr "“仅后量子”已关闭"
+
+msgid "Post-quantum only went back. The same devices can connect as before"
+msgstr "“仅后量子”已还原。可以连接的设备与之前相同"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
@@ -9743,6 +9909,10 @@ msgstr "就绪"
 msgid "Ready - {date}"
 msgstr "就绪 - {date}"
 
+#. Used in the browser
+msgid "Ready to switch on?"
+msgstr "准备好开启了吗？"
+
 #, python-format
 msgid "Realm %(optional)s"
 msgstr "Realm %(optional)s"
@@ -10001,12 +10171,8 @@ msgid "Remove plugin \"{name}\"?"
 msgstr "移除插件“{name}”？"
 
 #. Used in the browser
-msgid "Remove the note"
-msgstr "删除记录"
-
-#. Used in the browser
-msgid "Remove the profile again"
-msgstr "重新移除配置文件"
+msgid "Remove the profiles"
+msgstr "移除配置文件"
 
 #. Used in the browser
 msgid "Remove the saved CrowdSec LAPI URL and API key?"
@@ -10792,15 +10958,6 @@ msgstr "检查无法看到的路由"
 msgid "Routes with clients that would be locked out"
 msgstr "有客户端将无法访问的路由"
 
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Routes with different profiles on one host use the profile default, so they "
-"are affected too: {hosts}"
-msgstr ""
-"同一主机上使用不同配置文件的路由会使用 default 配置文件，因此也会受影响："
-"{hosts}"
-
 msgid "Routes, middlewares, services"
 msgstr "路由、中间件、服务"
 
@@ -10997,6 +11154,10 @@ msgstr "保存失败：{error}"
 msgid "Save route"
 msgstr "保存路由"
 
+#. Used in the browser
+msgid "Save the change?"
+msgstr "保存更改？"
+
 msgid "Save this API key - it will not be shown again."
 msgstr "保存此 API 密钥：之后不会再显示。"
 
@@ -11029,32 +11190,13 @@ msgstr ""
 "钮设置。"
 
 #. Used in the browser
-msgid "Saved, but not checked. Open one of your sites to test it."
-msgstr "已保存，但未经检查。请打开您的某个网站进行测试。"
+msgid "Saved."
+msgstr "已保存。"
 
 #. Used in the browser
-msgid "Saved, but the way to Traefik Manager could not be tested."
-msgstr "已保存，但无法测试通往 Traefik Manager 的路径。"
-
-#. Used in the browser
-msgid "Saved, but the way to Traefik Manager is not open for every device."
-msgstr "已保存，但通往 Traefik Manager 的路径并未对所有设备开放。"
-
-#. Used in the browser
-msgid "Saved. Looking whether Traefik takes the change…"
-msgstr "已保存。正在查看 Traefik 是否应用了更改…"
-
-#. Used in the browser
-msgid "Saved. Testing the way like an older device would…"
-msgstr "已保存。正在以较旧设备的方式测试路径…"
-
-#. Used in the browser
-msgid "Saved. The way to Traefik Manager has a profile of its own now."
-msgstr "已保存。通往 Traefik Manager 的路径现在有单独的配置文件。"
-
-#. Used in the browser
-msgid "Saved. The way to Traefik Manager uses the profile default again."
-msgstr "已保存。通往 Traefik Manager 的路径重新使用 default 配置文件。"
+msgid ""
+"Saved. If a device has trouble later, press Change and keep its site open."
+msgstr "已保存。如果以后某个设备出现问题，请点击“更改”并让其网站保持开放。"
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -11115,6 +11257,9 @@ msgstr "将所有卡片限定为 {p}"
 #, python-format
 msgid "Scopes %(one_per_line)s"
 msgstr "作用域 %(one_per_line)s"
+
+msgid "Script or program"
+msgstr "脚本或程序"
 
 #. Used in the browser
 msgid "Scroll left"
@@ -11550,6 +11695,10 @@ msgstr "在编辑中设置一个"
 msgid "Set password"
 msgstr "设置密码"
 
+#. Used in the browser
+msgid "Set up"
+msgstr "设置"
+
 msgid "Set your password"
 msgstr "设置密码"
 
@@ -11763,10 +11912,6 @@ msgid "Show stat cards"
 msgstr "显示统计卡片"
 
 #. Used in the browser
-msgid "Show what post-quantum only would change"
-msgstr "显示仅后量子会更改什么"
-
-#. Used in the browser
 #, python-brace-format
 msgid "Show {name} on the dashboard again"
 msgstr "在仪表盘上重新显示 {name}"
@@ -11935,10 +12080,6 @@ msgid "Skip backend TLS verification {insecure}"
 msgstr "跳过后端 TLS 验证 {insecure}"
 
 #. Used in the browser
-msgid "Skip step 1. I know how to undo this on the server."
-msgstr "跳过第 1 步。我知道如何在服务器上撤销此操作。"
-
-#. Used in the browser
 #, python-brace-format
 msgid "Skipped {n} invalid entry:"
 msgid_plural "Skipped {n} invalid entries:"
@@ -11968,24 +12109,8 @@ msgid "Socket peer"
 msgstr "Socket 对端"
 
 #. Used in the browser
-msgid "Some routes were not used yet"
-msgstr "部分路由尚未使用过"
-
-#. Used in the browser
-msgid "Somebody changed the profile default after Traefik Manager wrote it."
-msgstr "在 Traefik Manager 写入后，有人更改了 default 配置文件。"
-
-#. Used in the browser
 msgid "Something has to change first:"
 msgstr "需要先做出更改："
-
-#. Used in the browser
-msgid "Something is wrong since the change. Allow all devices again."
-msgstr "更改后出现问题。请重新允许所有设备。"
-
-#. Used in the browser
-msgid "Something is wrong since the change. Look at the routes below."
-msgstr "更改后出现问题。请查看下面的路由。"
 
 #. Used in the browser
 msgid "Source"
@@ -12120,26 +12245,23 @@ msgstr "状态：%(status)s"
 msgid "Status: {entry}"
 msgstr "状态：{entry}"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Stay open: {names}"
+msgstr "保持开放：{names}"
+
+#. Used in the browser
+msgid "Stays open"
+msgstr "保持开放"
+
 #, python-format
 msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
 msgstr "第 1 步：粘贴来自 %(traefik_plugin_page)s 的静态配置片段"
 
-#. Used in the browser
-msgid "Step 1 did not work here. Take it back, then everything is as before."
-msgstr "第 1 步在这里没有生效。撤销它，一切就会恢复原状。"
-
-#. Used in the browser
-msgid "Step 1: Keep Traefik Manager reachable"
-msgstr "第 1 步：保持 Traefik Manager 可访问"
-
 msgid ""
 "Step 2 - Paste the middleware snippet and edit the settings for your needs"
 msgstr "第 2 步：粘贴中间件片段，并根据需要编辑设置"
-
-#. Used in the browser
-msgid "Step 2: Switch"
-msgstr "第 2 步：切换"
 
 msgid "Step 3 - Choose which config file the middleware is written to"
 msgstr "第 3 步：选择中间件写入的配置文件"
@@ -12231,6 +12353,11 @@ msgid "Stream the request body to the mirrors"
 msgstr "将请求正文流式传输到镜像"
 
 #. Used in the browser
+msgctxt "state"
+msgid "Strict"
+msgstr "严格"
+
+#. Used in the browser
 msgid "Strict HTTP servers transports"
 msgstr "严格的 HTTP 服务器传输"
 
@@ -12289,17 +12416,16 @@ msgid "Surface held"
 msgstr "防线稳固"
 
 #. Used in the browser
+msgid "Switch on"
+msgstr "开启"
+
+#. Used in the browser
 msgid "Switch server"
 msgstr "切换服务器"
 
 #. Used in the browser
-msgid "Switch to post-quantum only"
-msgstr "切换为仅后量子"
-
-#. Used in the browser
-#, python-brace-format
-msgid "Switch {name} to post-quantum only"
-msgstr "将 {name} 切换为仅后量子"
+msgid "Switch the other sites"
+msgstr "切换其他网站"
 
 #. Used in the browser
 msgid "Switched off, so Traefik does not serve it."
@@ -12517,10 +12643,6 @@ msgctxt "heading"
 msgid "Tabs"
 msgstr "标签页"
 
-#. Used in the browser
-msgid "Take step 1 back"
-msgstr "撤销第 1 步"
-
 msgid ""
 "Taken automatically before Traefik Manager removes a certificate from "
 "acme.json. Retention is one setting for both kinds of backup, change it "
@@ -12615,10 +12737,6 @@ msgctxt "label"
 msgid "Test"
 msgstr "测试"
 
-#. Used in the browser
-msgid "Test again"
-msgstr "重新测试"
-
 msgid "Test connection"
 msgstr "测试连接"
 
@@ -12642,8 +12760,8 @@ msgid "Test repository"
 msgstr "测试仓库"
 
 #. Used in the browser
-msgid "Testing the way like an older device would…"
-msgstr "正在以较旧设备的方式测试路径…"
+msgid "Test them like an older device"
+msgstr "像较旧的设备一样测试它们"
 
 #. Used in the browser
 msgctxt "label"
@@ -12656,6 +12774,10 @@ msgstr "文本（默认）"
 
 msgid "That block defines several middlewares - paste one at a time"
 msgstr "该块定义了多个中间件：请一次粘贴一个"
+
+#. Used in the browser
+msgid "That did not work"
+msgstr "操作未成功"
 
 #, python-format
 msgid ""
@@ -12786,6 +12908,9 @@ msgid ""
 "you go back"
 msgstr "TLS 配置文件 default 与 Traefik Manager 写入的不同。恢复前请先查看"
 
+msgid "The TLS profile tm-compatible was removed from your routes"
+msgstr "已从您的路由中移除 TLS 配置文件 tm-compatible"
+
 #, python-format
 msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
@@ -12819,10 +12944,6 @@ msgid "The access log cannot be read, so nobody knows which clients connect"
 msgstr "无法读取访问日志，因此无人知道有哪些客户端连接"
 
 #. Used in the browser
-msgid "The access log cannot be read."
-msgstr "无法读取访问日志。"
-
-#. Used in the browser
 msgid "The access log cannot be read. Check its permissions."
 msgstr "无法读取访问日志。请检查其权限。"
 
@@ -12831,10 +12952,6 @@ msgstr "无法统计访问日志"
 
 msgid "The access log does not contain the key exchange"
 msgstr "访问日志不包含密钥交换"
-
-#. Used in the browser
-msgid "The access log does not contain the key exchange."
-msgstr "访问日志不包含密钥交换。"
 
 msgid "The access log does not contain the names of the routes"
 msgstr "访问日志不包含路由的名称"
@@ -12845,10 +12962,6 @@ msgid ""
 "Devices that connect rarely are not in it yet"
 msgstr ""
 "访问日志中有加密请求的日子不到 %(days)s 天。很少连接的设备尚未出现在其中"
-
-#. Used in the browser
-msgid "The access log is not JSON."
-msgstr "访问日志不是 JSON。"
 
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
@@ -12864,6 +12977,10 @@ msgstr ""
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "访问日志仍在读取中。请稍后重新检查"
+
+#. Used in the browser
+msgid "The access log is still being read. Look again in a minute."
+msgstr "仍在读取访问日志。请一分钟后再查看。"
 
 msgid ""
 "The access log is too large, only its newest part was read. Requests in the "
@@ -12968,17 +13085,9 @@ msgstr "要提交到的分支，以及令牌所属的账户。"
 msgid "The change could not be loaded"
 msgstr "无法加载更改"
 
-msgid "The check did not say Ready. Confirm that you have read what it found"
-msgstr "检查结果不是就绪。请确认您已阅读检查发现的内容"
-
 #. Used in the browser
 msgid "The check failed"
 msgstr "检查失败"
-
-#. Used in the browser
-#, python-brace-format
-msgid "The check says: {result}. I have read what it found and switch anyway."
-msgstr "检查结果：{result}。我已阅读检查发现的内容，仍要切换。"
 
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
@@ -13033,9 +13142,9 @@ msgid "The config changed since you looked. Look at the change again"
 msgstr "自您查看后配置已更改。请再次查看更改"
 
 msgid ""
-"The config files cannot be changed safely here. Copy the lines below into "
-"one of them yourself"
-msgstr "配置文件无法在此安全修改。请自行将下面的行复制到其中一个文件"
+"The config files cannot be changed safely here, for example because of a "
+"YAML anchor or a template"
+msgstr "无法在此安全地更改配置文件，例如因为存在 YAML 锚点或模板"
 
 msgid "The config files cannot be read"
 msgstr "无法读取配置文件"
@@ -13173,12 +13282,22 @@ msgstr "密钥通过环境变量传递，因此不会出现在 %(ps)s 输出中�
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "该密钥仍然有效，无法将其删除：%(detail)s"
 
+msgid "The last change still waits for an answer"
+msgstr "上一次更改仍在等待回答"
+
 msgid "The last encrypted request in the access log is more than two days old"
 msgstr "访问日志中的最后一个加密请求已超过两天"
 
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr "无法读取此请求中的后端列表，因此未保存任何内容"
+
+#. Used in the browser
+msgid ""
+"The log does not say which device it was. To see it, keep only this header "
+"in the static config of Traefik:"
+msgstr ""
+"日志没有说明是哪个设备。要查看设备，请在 Traefik 的静态配置中仅保留此请求头："
 
 #. Used in the browser
 msgid "The log names more routers than are counted one by one."
@@ -13286,18 +13405,17 @@ msgid "The primary view"
 msgstr "主视图"
 
 #. Used in the browser
-msgid ""
-"The profile default is post-quantum only already. Traefik Manager did not "
-"write it."
-msgstr "default 配置文件已经是仅后量子。它不是由 Traefik Manager 写入的。"
-
-#. Used in the browser
 #, python-brace-format
 msgid ""
-"The profile {name} is no longer needed when no server takes only post-"
-"quantum encryption. It does no harm if it stays."
+"The profile {name} is not as Traefik Manager wrote it. Turning it off "
+"removes {one} and {two} from it, everything else stays."
 msgstr ""
-"当没有服务器只接受后量子加密时，不再需要配置文件 {name}。保留它也没有影响。"
+"配置文件 {name} 与 Traefik Manager 写入的内容不同。关闭时会从中移除 {one} 和 "
+"{two}，其他内容保持不变。"
+
+#. Used in the browser
+msgid "The profiles were removed."
+msgstr "已移除配置文件。"
 
 #, python-format
 msgid ""
@@ -13406,10 +13524,6 @@ msgstr "请求超出 Agent 接受的大小（%(limit)s MB，TMA_MAX_BODY_MB）"
 msgid "The request is too large"
 msgstr "请求过大"
 
-#. Used in the browser
-msgid "The request of this browser is not in the access log."
-msgstr "访问日志中没有此浏览器的请求。"
-
 msgid "The request was cut off before it was complete. Try again."
 msgstr "请求在传输完整之前被截断。请重试。"
 
@@ -13476,10 +13590,6 @@ msgid ""
 "the certificate resolver to the route first"
 msgstr ""
 "路由 %(name)s 的 TLS 设置来自其入口点。请先为该路由添加带证书解析器的 tls"
-
-#, python-format
-msgid "The route %(name)s has a TLS profile of its own"
-msgstr "路由 %(name)s 有单独的 TLS 配置文件"
 
 #, python-format
 msgid ""
@@ -13563,6 +13673,10 @@ msgid "The selected routes are already enabled."
 msgstr "所选路由已处于启用状态。"
 
 #. Used in the browser
+msgid "The server answered with an error"
+msgstr "服务器返回了错误"
+
+#. Used in the browser
 msgid "The server changed, reload the list and select again"
 msgstr "服务器已变更，重新加载列表后再次选择"
 
@@ -13596,6 +13710,16 @@ msgstr "提供错误页面的服务。它必须已存在于此配置中。"
 msgid "The settings cannot be read"
 msgstr "无法读取设置"
 
+msgid "The sites that stay open have their TLS profile"
+msgstr "保持开放的网站已有其 TLS 配置文件"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"The sites that stayed open still have the TLS profile {name}. It does no "
+"harm."
+msgstr "之前保持开放的网站仍有 TLS 配置文件 {name}。它没有影响。"
+
 #, python-format
 msgid ""
 "The static config cannot be read, so it is not known whether an entry point "
@@ -13612,6 +13736,16 @@ msgid ""
 "nothing was saved"
 msgstr "Agent 的静态配置已更改或无法再次读取，因此未保存任何内容"
 
+#. Used in the browser
+msgid "The test did not work everywhere"
+msgstr "并非所有测试都成功"
+
+msgid "The test did not work for every site"
+msgstr "并非所有网站都测试成功"
+
+msgid "The time is over. Traefik Manager goes back"
+msgstr "时间已到。Traefik Manager 正在还原"
+
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "%(field)s 的值无效"
@@ -13619,28 +13753,6 @@ msgstr "%(field)s 的值无效"
 #. Used in the browser
 msgid "The version of Traefik is not known"
 msgstr "Traefik 版本未知"
-
-#. Used in the browser
-msgid "The way back without this page:"
-msgstr "不使用此页面的恢复方法："
-
-#. Used in the browser
-msgid "The way to Traefik Manager"
-msgstr "通往 Traefik Manager 的路径"
-
-#. Used in the browser
-msgid "The way to Traefik Manager cannot be kept open here."
-msgstr "通往 Traefik Manager 的路径无法在此保持开放。"
-
-#. Used in the browser
-msgid "The way to Traefik Manager could not be tested. There was no result."
-msgstr "无法测试通往 Traefik Manager 的路径。没有结果。"
-
-msgid "The way to Traefik Manager is kept open for every device"
-msgstr "通往 Traefik Manager 的路径对所有设备保持开放"
-
-msgid "The way to Traefik Manager is no longer kept open"
-msgstr "通往 Traefik Manager 的路径不再保持开放"
 
 #. Used in the browser
 #, python-brace-format
@@ -13683,32 +13795,11 @@ msgid ""
 "There is a TLS profile named %(name)s already. Rename or delete it first"
 msgstr "已存在名为 %(name)s 的 TLS 配置文件。请先重命名或删除它"
 
-#. Used in the browser
-msgid ""
-"There is a proxy in front of Traefik, for example Cloudflare. Traefik only "
-"sees the proxy, not your browser."
-msgstr ""
-"Traefik 前面有代理，例如 Cloudflare。Traefik 只能看到代理，看不到您的浏览器。"
-
-msgid "There is no config file to write to"
-msgstr "没有可写入的配置文件"
-
 msgid "There is no encrypted request in the access log yet"
 msgstr "访问日志中还没有加密请求"
 
 msgid "There is no request in the access log yet"
 msgstr "访问日志中还没有请求"
-
-msgid "There is no route to give the profile to"
-msgstr "没有可以设置该配置文件的路由"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"These addresses did not answer in time, so Traefik Manager does not know "
-"whether they lead here too: {hosts}"
-msgstr ""
-"这些地址没有及时响应，因此 Traefik Manager 不知道它们是否也通往这里：{hosts}"
 
 #. Used in the browser
 msgid ""
@@ -13898,10 +13989,6 @@ msgid ""
 msgstr "以下路由没有自己的 TLS 配置档，使用的是 %(name)s：%(routes)s"
 
 #. Used in the browser
-msgid "These routes will refuse older devices"
-msgstr "这些路由将拒绝较旧的设备"
-
-#. Used in the browser
 #, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
@@ -13914,6 +14001,14 @@ msgid ""
 "These settings change how this app appears on the dashboard. They do not "
 "touch the route itself."
 msgstr "这些设置改变此应用在仪表盘上的显示方式。它们不会改动路由本身。"
+
+#. Used in the browser
+msgid ""
+"These sites were used by a device that cannot do post-quantum encryption, or "
+"are open already. Keep them open, or that device is refused."
+msgstr ""
+"这些网站曾被不支持后量子加密的设备使用，或已经开放。请让它们保持开放，否则该"
+"设备会被拒绝。"
 
 #. Used in the browser
 msgid ""
@@ -13951,17 +14046,6 @@ msgid ""
 "Traefik Manager writes"
 msgstr ""
 "此 Traefik 没有 file 提供程序，因此不会读取 Traefik Manager 写入的配置文件"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"This Traefik has no route to {host}, the address you use now, so this way "
-"stays. If you also open Traefik Manager through this Traefik under another "
-"name, that way takes only post-quantum encryption afterwards."
-msgstr ""
-"此 Traefik 没有通往 {host}（您当前使用的地址）的路由，因此该路径保持不变。如"
-"果您也通过此 Traefik 以其他名称打开 Traefik Manager，那条路径之后将只接受后量"
-"子加密。"
 
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
@@ -14023,31 +14107,19 @@ msgid "This backup is not valid JSON, nothing was restored"
 msgstr "此备份不是有效的 JSON，未恢复任何内容"
 
 #. Used in the browser
-msgid "This browser can do post-quantum encryption."
-msgstr "此浏览器支持后量子加密。"
+msgid "This browser can do post-quantum encryption"
+msgstr "此浏览器支持后量子加密"
 
 #. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. After the switch it no "
-"longer reaches Traefik Manager."
-msgstr "此浏览器不支持后量子加密。切换后它将无法再访问 Traefik Manager。"
+"This browser cannot do post-quantum encryption. It reaches only what stays "
+"open"
+msgstr "此浏览器不支持后量子加密。它只能访问保持开放的网站"
 
-#. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. It still reaches Traefik "
-"Manager, but not the routes that change."
-msgstr ""
-"此浏览器不支持后量子加密。它仍可访问 Traefik Manager，但无法访问发生更改的路"
-"由。"
-
-#. Used in the browser
-msgid ""
-"This browser cannot do post-quantum encryption. It works only until you "
-"close it. Then you are locked out. Go back now, or be sure that another "
-"device gets in."
-msgstr ""
-"此浏览器不支持后量子加密。它只能工作到您关闭它为止，之后您将无法访问。请立即"
-"恢复，或确保其他设备可以进入。"
+"This browser did not show that it can do post-quantum encryption. Confirm "
+"from another browser or device, or go back"
+msgstr "此浏览器未能证明它支持后量子加密。请使用其他浏览器或设备确认，或者还原"
 
 #. Used in the browser
 msgid "This browser does not support desktop notifications."
@@ -14114,6 +14186,11 @@ msgstr ""
 "稍后在设置中更改密码、添加双因素认证或切换到身份提供者。"
 
 #. Used in the browser
+#, python-brace-format
+msgid "This is what changes on {name}."
+msgstr "以下是 {name} 上的更改。"
+
+#. Used in the browser
 msgid ""
 "This looks like a rename, but the definition it came from lives in another "
 "file and saving here does not rename it there. To rename it everywhere, "
@@ -14130,12 +14207,14 @@ msgstr ""
 "这会创建名为 %(to)s 的副本，并将 %(from)s 保留在 %(file)s 中。请确认以保存。"
 
 #. Used in the browser
+#, python-brace-format
 msgid ""
-"This page no longer reaches Traefik Manager. Your browser may be refused "
-"now. Use a newer browser, or go back on the server:"
+"This page may pause for {time} while your browser reconnects. Leave it open, "
+"it comes back by itself. If other sites use the same wildcard certificate, "
+"close their tabs first."
 msgstr ""
-"此页面无法再连接到 Traefik Manager。您的浏览器现在可能被拒绝。请使用更新的浏"
-"览器，或在服务器上恢复："
+"浏览器重新连接期间，此页面可能暂停 {time}。请让它保持打开，它会自动恢复。如果"
+"其他网站使用同一个通配符证书，请先关闭它们的标签页。"
 
 msgid "This page will reconnect automatically."
 msgstr "此页面将自动重新连接。"
@@ -14185,13 +14264,6 @@ msgstr ""
 "此路由的原始规则不符合简单表单。在简单模式下保存会将其替换为由这些字段构建的"
 "规则。切换回高级规则可保持原样。"
 
-msgid ""
-"This server takes only post-quantum encryption. Without the profile the way "
-"to Traefik Manager does too. Confirm that you know the way back"
-msgstr ""
-"此服务器只接受后量子加密。没有该配置文件，通往 Traefik Manager 的路径也是如"
-"此。请确认您知道如何恢复"
-
 #. Used in the browser
 msgid ""
 "This service is not managed by Traefik Manager, so routes using it are read "
@@ -14224,6 +14296,10 @@ msgid ""
 msgstr ""
 "此传输还包含在 Traefik Manager 之外设置的客户端证书、CA 文件或 SPIFFE。它们会"
 "被保留。"
+
+#. Used in the browser
+msgid "This was answered already. The card shows how it is now"
+msgstr "此问题已有人回答。卡片显示当前状态"
 
 msgid ""
 "This was saved, but it closes the way to Traefik Manager on this server, and "
@@ -14277,23 +14353,6 @@ msgstr "超时"
 
 msgid "Timeouts"
 msgstr "超时"
-
-#. Used in the browser
-msgid ""
-"To do it by hand, add these lines to the profile default Traefik already "
-"uses. Make a new one only if there is none anywhere, two of them can stop "
-"every route:"
-msgstr ""
-"要手动操作，请将这些行添加到 Traefik 已在使用的 default 配置文件中。只有在任"
-"何地方都没有时才新建，两个同名配置文件可能导致所有路由停止："
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"To keep it open, first add a TLS profile named {name}, then this label to "
-"the container:"
-msgstr ""
-"要保持开放，请先添加名为 {name} 的 TLS 配置文件，然后为容器添加此标签："
 
 #. Used in the browser
 #, python-brace-format
@@ -14397,6 +14456,31 @@ msgid ""
 msgstr ""
 "Traefik %(version)s 不接受 %(names)s 作为曲线偏好，因此未保存任何内容。所有使"
 "用它的内容都会停止响应。此版本不接受任何后量子名称"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference. "
+"Everything in the restored files that uses it stops answering"
+msgstr ""
+"Traefik %(version)s 不接受 %(names)s 作为曲线。恢复的文件中使用它的所有内容都"
+"会停止响应"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport "
+"and does not read a file that has them, so nothing was saved. Traefik "
+"3.7.22, 3.8.2 and newer know them"
+msgstr ""
+"Traefik %(version)s 不支持 servers transport 中的曲线，也不会读取包含曲线的文"
+"件，因此未保存任何内容。Traefik 3.7.22、3.8.2 及更高版本支持"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport. "
+"It does not read a restored file that has them"
+msgstr ""
+"Traefik %(version)s 不支持 servers transport 中的曲线。它不会读取包含曲线的已"
+"恢复文件"
 
 #, python-format
 msgid ""
@@ -14564,6 +14648,14 @@ msgstr[0] ""
 "义。在您从那里移除该中间件之前，相关路由器将无法正常工作。"
 
 msgid ""
+"Traefik Manager cannot keep its own address open here, and the access log "
+"does not show which encryption a browser uses. So nobody could confirm the "
+"switch safely"
+msgstr ""
+"Traefik Manager 无法在此让自己的地址保持开放，访问日志也没有显示浏览器使用哪"
+"种加密。因此没有人能安全地确认切换"
+
+msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
 "whether this is a new install. Setup is disabled until the file is fixed or "
 "restored from a backup. See the container log for the path and the reason."
@@ -14583,6 +14675,11 @@ msgstr ""
 msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
 msgstr "Traefik Manager 无法看到 TLS 配置文件 %(profile)s 允许什么"
 
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot stay open here. I know how to undo this on the server."
+msgstr "Traefik Manager 无法在此保持开放。我知道如何在服务器上撤销。"
+
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -14592,6 +14689,10 @@ msgstr ""
 
 msgid "Traefik Manager could not finish this request right now. Try again"
 msgstr "Traefik Manager 目前无法完成此请求。请重试"
+
+#. Used in the browser
+msgid "Traefik Manager could not go back yet. It tries again."
+msgstr "Traefik Manager 尚未能还原。它会再次尝试。"
 
 msgid "Traefik Manager documentation."
 msgstr "Traefik Manager 文档。"
@@ -14610,19 +14711,12 @@ msgid ""
 "{names}"
 msgstr "Traefik Manager 不认识这些密钥交换，因此不计入任何一类：{names}"
 
-#. Used in the browser
 msgid ""
-"Traefik Manager has a note that this server takes only post-quantum "
-"encryption, but the file says otherwise. You took the change back by hand, "
-"or it never arrived."
+"Traefik Manager found no config file that Traefik surely reads. A profile in "
+"a file that is not read would stop the routes that use it"
 msgstr ""
-"Traefik Manager 有记录表明此服务器只接受后量子加密，但文件内容不同。您已手动"
-"撤销更改，或更改从未送达。"
-
-#. Used in the browser
-msgid ""
-"Traefik Manager has no note that it made all of this. I have looked at it."
-msgstr "Traefik Manager 没有记录表明这些都是由它创建的。我已查看。"
+"Traefik Manager 没有找到 Traefik 确定会读取的配置文件。如果将配置文件放在不会"
+"被读取的文件中，使用它的路由会停止工作"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "
@@ -14632,6 +14726,10 @@ msgstr "Traefik Manager 没有记录表明这些都是由它创建的。请在�
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager 已安装为应用。"
+
+#. Used in the browser
+msgid "Traefik Manager is strict here too"
+msgstr "Traefik Manager 在此也是严格的"
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -14657,22 +14755,11 @@ msgstr "Traefik Manager 现在管理 {name}"
 #. Used in the browser
 #, python-brace-format
 msgid ""
-"Traefik Manager reaches this agent through the same Traefik, at {host}, and "
-"could not show that its own connection can do post-quantum encryption. It "
-"may lose this agent, and with it the way back from this page."
+"Traefik Manager reaches this agent through the same Traefik, at {host}. It "
+"could lose the agent when that address becomes strict."
 msgstr ""
-"Traefik Manager 通过同一个 Traefik 在 {host} 连接此代理，且无法证明自身的连接"
-"支持后量子加密。它可能会失去此代理，也会失去从此页面恢复的途径。"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"Traefik Manager reaches this agent through the same Traefik, at {host}. Its "
-"own connection can do post-quantum encryption. Another Traefik Manager that "
-"uses this agent, for example version 1.17, may no longer reach it."
-msgstr ""
-"Traefik Manager 通过同一个 Traefik 在 {host} 连接此代理。自身的连接支持后量子"
-"加密。使用此代理的其他 Traefik Manager（例如 1.17 版本）可能无法再连接到它。"
+"Traefik Manager 通过同一个 Traefik 以 {host} 访问此 Agent。当该地址变为严格"
+"时，可能会失去与 Agent 的连接。"
 
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
@@ -14689,10 +14776,18 @@ msgstr ""
 "空，直到您重新启用并重启 Traefik。"
 
 #. Used in the browser
+msgid "Traefik Manager remembers which sites you kept open."
+msgstr "Traefik Manager 会记住您让哪些网站保持开放。"
+
+#. Used in the browser
 #, python-brace-format
 msgid "Traefik Manager removes it from {n} route in your config files."
 msgid_plural "Traefik Manager removes it from {n} routes in your config files."
 msgstr[0] "Traefik Manager 会将其从配置文件中的 {n} 个路由中移除。"
+
+#. Used in the browser
+msgid "Traefik Manager stays open to every device"
+msgstr "Traefik Manager 对所有设备保持开放"
 
 msgid "Traefik Manager update available"
 msgstr "Traefik Manager 有可用更新"
@@ -14763,12 +14858,6 @@ msgid ""
 msgstr ""
 "Traefik 没有说明它提供哪些路由，因此不能确定通往 Traefik Manager 的路径会保持"
 "开放。请查看 TLS 选项中的仅后量子"
-
-#. Used in the browser
-msgid ""
-"Traefik did not take the change. Check whether it reads this file and "
-"watches it for changes."
-msgstr "Traefik 未应用更改。请检查它是否读取此文件并监视其更改。"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -14876,6 +14965,9 @@ msgstr ""
 "Traefik 会在每台服务器上轮询此路径，并停止向失败的服务器发送流量。没有它，"
 "Traefik 会将所有服务器报告为可用，导致已宕机的服务器仍会接收请求。"
 
+msgid "Traefik refuses the request (421)"
+msgstr "Traefik 拒绝该请求 (421)"
+
 #. Used in the browser
 msgid "Traefik rejected this router"
 msgstr "Traefik 拒绝了此路由器"
@@ -14950,14 +15042,6 @@ msgstr ""
 #, python-brace-format
 msgid "Traefik then uses the profile {name} for all of them."
 msgstr "此时 Traefik 对它们全部使用 {name} 配置文件。"
-
-#. Used in the browser
-msgid "Traefik took the change. Every client can connect again."
-msgstr "Traefik 已应用更改。所有客户端都可以重新连接。"
-
-#. Used in the browser
-msgid "Traefik took the change. It now takes only post-quantum encryption."
-msgstr "Traefik 已应用更改。现在它只接受后量子加密。"
 
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
@@ -15128,9 +15212,28 @@ msgid "Trusted hops"
 msgstr "受信任跳数"
 
 #. Used in the browser
+msgid "Try again"
+msgstr "重试"
+
+#. Used in the browser
 msgctxt "button"
 msgid "Try again"
 msgstr "重试"
+
+#. Used in the browser
+msgid "Turn it off?"
+msgstr "要关闭吗？"
+
+#. Used in the browser
+msgid "Turn off"
+msgstr "关闭"
+
+msgid "Turn post-quantum only off first"
+msgstr "请先关闭“仅后量子”"
+
+#. Used in the browser
+msgid "Turned off. Every device can connect again."
+msgstr "已关闭。所有设备都可以再次连接。"
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -15247,6 +15350,9 @@ msgstr "未知的 RESTART_METHOD：%(method)s"
 #, python-format
 msgid "Unknown client auth type: %(value)s"
 msgstr "未知的客户端认证类型：%(value)s"
+
+msgid "Unknown device"
+msgstr "未知设备"
 
 msgid "Unknown language"
 msgstr "未知语言"
@@ -15504,6 +15610,9 @@ msgstr "133 及更新版本支持"
 msgid "Version 2"
 msgstr "版本 2"
 
+msgid "Video player"
+msgstr "视频播放器"
+
 #. Used in the browser
 msgid "View Details"
 msgstr "查看详情"
@@ -15551,6 +15660,10 @@ msgid ""
 "WASM plugin mounts follow symbolic links and give the plugin access to the "
 "host filesystem"
 msgstr "WASM 插件挂载会跟随符号链接，使插件可以访问主机文件系统"
+
+#. Used in the browser
+msgid "Wait until this page is back in contact"
+msgstr "等待此页面恢复连接"
 
 #. Used in the browser
 msgid "Waiting for a new connection"
@@ -15625,8 +15738,12 @@ msgid "Welcome to Traefik Manager"
 msgstr "欢迎使用 Traefik Manager"
 
 #. Used in the browser
-msgid "What is written"
-msgstr "写入的内容"
+msgid "Went back. The same devices can connect as before."
+msgstr "已还原。可以连接的设备与之前相同。"
+
+#. Used in the browser
+msgid "What is written?"
+msgstr "会写入什么？"
 
 #. Used in the browser
 msgid "What this does not prove:"
@@ -15640,6 +15757,10 @@ msgid ""
 msgstr ""
 "此实例当前看到的您自己的请求。用它检查真实客户端 IP 是否在进入日志、CrowdSec "
 "和 %(ipallowlist)s 之前到达应用。"
+
+#. Used in the browser
+msgid "What was counted?"
+msgstr "统计了什么？"
 
 #. Used in the browser
 msgid "Where it fails"
@@ -15679,10 +15800,6 @@ msgstr ""
 "%(api)s。"
 
 #. Used in the browser
-msgid "Whether this browser can do post-quantum encryption is not known."
-msgstr "尚不清楚此浏览器是否支持后量子加密。"
-
-#. Used in the browser
 msgid "Which apps and devices can do it"
 msgstr "哪些应用和设备支持"
 
@@ -15705,6 +15822,10 @@ msgstr ""
 "谁可以进入，以及如何进入。内置密码、双重验证、供移动应用和脚本使用的 API 密"
 "钥，以及 OIDC 单点登录。如果 Traefik Manager 前面已有 forward-auth 提供者，可"
 "以关闭内置登录并确认横幅。"
+
+#. Used in the browser
+msgid "Who still needs the old way?"
+msgstr "谁还需要旧方式？"
 
 #. Used in the browser
 msgid "Who would be locked out by post-quantum only?"
@@ -15744,6 +15865,12 @@ msgstr ""
 "使用 mTLS 时，证书路径在 %(inside_the_agent)s解析，因此也需要将证书挂载到那"
 "里。客户端证书将取代 API 密钥和机器登录。"
 
+#. Used in the browser
+msgid ""
+"Without an answer, Traefik Manager goes back by itself. So you cannot lock "
+"yourself out."
+msgstr "如果没有回答，Traefik Manager 会自动还原。因此您不会把自己锁在外面。"
+
 #, python-format
 msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
 msgstr "没有它，以下路由将失去登录或允许列表保护：%(routes)s"
@@ -15759,6 +15886,10 @@ msgid "Wizard"
 msgstr "向导"
 
 #. Used in the browser
+msgid "Working on it…"
+msgstr "正在处理…"
+
+#. Used in the browser
 msgctxt "button"
 msgid "Worst"
 msgstr "最差"
@@ -15766,10 +15897,6 @@ msgstr "最差"
 #, python-format
 msgid "Write failed: %(detail)s"
 msgstr "写入失败：%(detail)s"
-
-#. Used in the browser
-msgid "Write to"
-msgstr "写入"
 
 msgid "Writes all OIDC settings above without changing the enabled state."
 msgstr "写入上方所有 OIDC 设置，不更改启用状态。"
@@ -15798,14 +15925,12 @@ msgid "Yes"
 msgstr "是"
 
 #. Used in the browser
-#, python-brace-format
-msgid ""
-"You can sign in through {host}, which is behind this Traefik too and takes "
-"only post-quantum encryption afterwards. Make sure that you can also sign in "
-"with the password."
-msgstr ""
-"您可以通过 {host} 登录，它也在此 Traefik 后面，之后只接受后量子加密。请确保您"
-"也可以使用密码登录。"
+msgid "You do not have to do anything."
+msgstr "您无需执行任何操作。"
+
+#. Used in the browser
+msgid "You do not use it through this Traefik, so that way stays"
+msgstr "您不是通过此 Traefik 使用它，因此该访问方式保持不变"
 
 msgid "You have stated that an external provider protects this instance."
 msgstr "您已声明此实例由外部提供者保护。"
@@ -15872,6 +15997,10 @@ msgstr ""
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "登录已过期。请再次输入密码。"
+
+#. Used in the browser
+msgid "Your sign-in page"
+msgstr "您的登录页面"
 
 msgid ""
 "Your traefik.yml: entry points, certificate resolvers, providers and "
@@ -18101,6 +18230,11 @@ msgid "since {date}"
 msgstr "自 {date} 起"
 
 #. Used in the browser
+msgid "site refuses older devices"
+msgid_plural "sites refuse older devices"
+msgstr[0] "个网站拒绝较旧的设备"
+
+#. Used in the browser
 msgctxt "label"
 msgid "source"
 msgstr "来源"
@@ -18127,6 +18261,11 @@ msgstr "静态"
 #, python-brace-format
 msgid "status {codes}"
 msgstr "状态 {codes}"
+
+#. Used in the browser
+msgid "stays open to all devices"
+msgid_plural "stay open to all devices"
+msgstr[0] "个对所有设备保持开放"
 
 #. Used in the browser
 msgid "sticky"
@@ -18312,6 +18451,10 @@ msgstr "tm CLI 文档"
 msgctxt "time range"
 msgid "to"
 msgstr "至"
+
+#. Used in the browser
+msgid "today"
+msgstr "今天"
 
 #. Used in the browser
 msgid "tool"
@@ -19278,6 +19421,16 @@ msgstr "{decErr} 显示零将是凭空捏造，因此这里不显示任何内容
 
 #. Used in the browser
 #, python-brace-format
+msgid "{device} at home, {when}"
+msgstr "家中的 {device}，{when}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{device} on the internet, {when}"
+msgstr "互联网上的 {device}，{when}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{digest} digest"
 msgstr "{digest} 摘要汇总"
 
@@ -19431,48 +19584,6 @@ msgstr[0] "第 {from}-{to} 个，共 {total} 个决策"
 #, python-brace-format
 msgid "{hiddenCount} hidden"
 msgstr "{hiddenCount} 个已隐藏"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{host}: Traefik refuses the request (421). The way is closed."
-msgstr "{host}：Traefik 拒绝请求 (421)。路径已关闭。"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{host}: an older device gets through. Something in front of Traefik Manager "
-"answered, for example a sign-in page."
-msgstr ""
-"{host}：较旧的设备可以通过。Traefik Manager 前面的某个服务作出了响应，例如登"
-"录页面。"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{host}: an older device is refused. The way is closed."
-msgstr "{host}：较旧的设备被拒绝。路径已关闭。"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{host}: an older device reaches Traefik Manager."
-msgstr "{host}：较旧的设备可以访问 Traefik Manager。"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{host}: cannot be tested, because Traefik asks for a client certificate."
-msgstr "{host}：无法测试，因为 Traefik 要求客户端证书。"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{host}: could not be tested, Traefik Manager got no connection to this "
-"address."
-msgstr "{host}：无法测试，Traefik Manager 无法连接到此地址。"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{host}: could not be tested, the answer was HTTP {status}."
-msgstr "{host}：无法测试，响应为 HTTP {status}。"
 
 #. Used in the browser
 #, python-brace-format
@@ -19734,16 +19845,6 @@ msgstr[0] "{name}，定义于 {file}，被 {count} 个路由使用：{routes}"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{name}: post-quantum only cannot be switched on here"
-msgstr "{name}：无法在此开启仅后量子"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{name}: post-quantum only is on"
-msgstr "{name}：仅后量子已开启"
-
-#. Used in the browser
-#, python-brace-format
 msgid "{name}: {count} of {n} TLS request used a classic key exchange."
 msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
 msgstr[0] "{name}：{n} 个 TLS 请求中有 {count} 个使用了传统密钥交换。"
@@ -19919,6 +20020,12 @@ msgstr[0] "{n} 个组合服务"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} 天前"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} degraded"
 msgid_plural "{n} degraded"
 msgstr[0] "{n} 个降级"
@@ -19928,6 +20035,11 @@ msgstr[0] "{n} 个降级"
 msgid "{n} down"
 msgid_plural "{n} down"
 msgstr[0] "{n} 个不可用"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} encrypted requests in the last {days} days, {share} post-quantum."
+msgstr "最近 {days} 天有 {n} 个加密请求，{share} 为后量子。"
 
 #. Used in the browser
 #, python-brace-format
@@ -20012,6 +20124,11 @@ msgstr[0] "{n} 个中间件：{details}"
 msgid "{n} middleware: {names}"
 msgid_plural "{n} middlewares: {names}"
 msgstr[0] "{n} 个中间件：{names}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} min"
+msgstr "{n} 分钟"
 
 #. Used in the browser
 #, python-brace-format
@@ -20102,12 +20219,6 @@ msgstr[0] "{n} 次重定向"
 msgid "{n} request"
 msgid_plural "{n} requests"
 msgstr[0] "{n} 个请求"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{n} request came without post-quantum encryption"
-msgid_plural "{n} requests came without post-quantum encryption"
-msgstr[0] "{n} 个请求未使用后量子加密"
 
 #. Used in the browser
 #, python-brace-format
@@ -20320,6 +20431,18 @@ msgstr[0] "{n} 条服务警告"
 msgid "{n} service: {details}"
 msgid_plural "{n} services: {details}"
 msgstr[0] "{n} 个服务：{details}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site"
+msgid_plural "{n} sites"
+msgstr[0] "{n} 个网站"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site refuses older devices."
+msgid_plural "{n} sites refuse older devices."
+msgstr[0] "{n} 个网站拒绝较旧的设备。"
 
 #. Used in the browser
 #, python-brace-format
@@ -20577,28 +20700,6 @@ msgstr[0] "{retries} 次上游重试。客户端没有看到这些，但有后�
 
 #. Used in the browser
 #, python-brace-format
-msgid ""
-"{routes} has a TLS profile of its own. {hosts} stays open for every device."
-msgid_plural ""
-"{routes} have a TLS profile of their own. {hosts} stays open for every "
-"device."
-msgstr[0] "{routes} 有单独的 TLS 配置文件。{hosts} 对所有设备保持开放。"
-
-#. Used in the browser
-#, python-brace-format
-msgid "{routes} leads to Traefik Manager too and cannot be kept open:"
-msgid_plural "{routes} lead to Traefik Manager too and cannot be kept open:"
-msgstr[0] "{routes} 也通往 Traefik Manager，且无法保持开放："
-
-#. Used in the browser
-#, python-brace-format
-msgid "{routes} leads to Traefik Manager too and has no such profile yet."
-msgid_plural ""
-"{routes} lead to Traefik Manager too and have no such profile yet."
-msgstr[0] "{routes} 也通往 Traefik Manager，但还没有这样的配置文件。"
-
-#. Used in the browser
-#, python-brace-format
 msgid "{s4} client error. Click to filter the log list."
 msgid_plural "{s4} client errors. Click to filter the log list."
 msgstr[0] "{s4} 个客户端错误。点击以筛选日志列表。"
@@ -20653,6 +20754,21 @@ msgstr[0] "{setting}: {n} 个范围"
 #, python-brace-format
 msgid "{severity} and above"
 msgstr "{severity} 及以上"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{share} of the encrypted requests were post-quantum."
+msgstr "加密请求中 {share} 为后量子。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{sites} and Traefik Manager stay open to all."
+msgstr "{sites}和 Traefik Manager 对所有设备保持开放。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{sites} stay open to all."
+msgstr "{sites}对所有设备保持开放。"
 
 #. Used in the browser
 #, python-brace-format
