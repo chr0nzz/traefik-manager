@@ -3,14 +3,12 @@ package gate
 import (
 	"context"
 	"net/http"
+	"net/url"
 )
 
 func (g *Gate) Background(ctx context.Context, run func(c *Call)) {
-	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1/", nil)
-	if err != nil {
-		return
-	}
-	c := &Call{q: g.prepare(r)}
+	here := &http.Request{Method: http.MethodGet, URL: &url.URL{Scheme: "http", Host: "127.0.0.1", Path: "/"}, Host: "127.0.0.1", Header: http.Header{}, Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1, Body: http.NoBody}
+	c := &Call{q: g.prepare(here.WithContext(ctx))}
 	defer c.runDone()
 	run(c)
 }
