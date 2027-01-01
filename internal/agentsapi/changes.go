@@ -5,6 +5,8 @@ import (
 	"crypto/hmac"
 	"encoding/hex"
 	"errors"
+	"github.com/chr0nzz/traefik-manager/internal/reach"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"strings"
 	"time"
 
@@ -230,7 +232,39 @@ func (a *API) rotateKey(c *gate.Call, b body) gate.Reply {
 	return withKey(*target, key)
 }
 
+func (a *API) countdown(c *gate.Call, id string, b body) *gate.Reply {
+	s := a.Settings.Load()
+	if s == nil {
+		return nil
+	}
+	v, _ := s.Get("managed_middlewares")
+	ledger, _ := v.(yamlrt.Map)
+	until := routes.Waiting(ledger)[id]
+	ag := a.find(id)
+	if until == 0 || ag == nil {
+		return nil
+	}
+	resp, err := a.Reach.Send(c.Request().Context(), &reach.Request{Method: "GET", URL: ag.URL + "/health", Timeout: healthTimeout, Open: true, NoBody: true})
+	away := err != nil || resp.Status != 200
+	d, _ := b.value().(yamlrt.Map)
+	if force, _ := d.Get("force"); away && force == true {
+		return nil
+	}
+	left := max(1, until-c.Now().Unix())
+	text := tr(c, "A change to post-quantum only still waits for an answer on this agent, %(seconds)s seconds at most. Answer it in TLS Options, or remove the agent afterwards", p("seconds", left))
+	if away {
+		text = tr(c, "A change to post-quantum only still waits for an answer on this agent, and the agent does not answer. If you remove it now, Traefik Manager cannot take the change back, and older devices may stay refused there")
+	}
+	r := answer(409, map[string]any{"ok": false, "code": "pq_waiting", "error": text, "message": text, "seconds": left, "may_force": away})
+	return &r
+}
+
 func (a *API) remove(c *gate.Call, b body) gate.Reply {
+	if id, ok := pathID(c, ""); ok {
+		if no := a.countdown(c, id, b); no != nil {
+			return *no
+		}
+	}
 	if refusal := a.Confirm.Confirm(c, "agent_delete", b.conf); refusal != nil {
 		return *refusal
 	}
