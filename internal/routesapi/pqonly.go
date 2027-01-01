@@ -317,7 +317,11 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 	word := func(k string) string { s, _ := d.Get(k, "").(string); return settings.PyStrip(s) }
 	is := func(k string) bool { return d.Get(k, false) == true }
 	ask := pqAsk{server: word("server"), hostname: word("hostname"), port: word("port"), seen: word("seen"), do: word("do"), mark: word("mark"), force: is("force"), lockout: is("lockout"), anyway: is("anyway"), tm: is("tmStrict")}
-	if open, _ := d.Get("open", nil).([]any); open != nil {
+	if v := d.Get("open", nil); v != nil {
+		open, isList := v.([]any)
+		if !isList {
+			return badBody(c), true
+		}
 		for _, id := range open {
 			name, isText := id.(string)
 			if !isText {
@@ -452,7 +456,7 @@ func (a *API) pqRun(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick, note fun
 		}
 		if res.Status == 200 {
 			res.Body["did"], res.Body["file"], res.Body["next"], res.Body["changed"] = ask.do, plan.File, plan.Next, plan.Changed
-			res.Body["moved"] = plan.Moved
+			res.Body["moved"], res.Body["tmStays"] = plan.Moved, plan.TmOpen
 		}
 		return res, nil
 	}, func(res *routes.EditResult) (string, *i18n.Spec) {
@@ -489,8 +493,13 @@ func backNote(ask pqAsk, plan *routes.PQOnlyPlan) *i18n.Spec {
 	switch {
 	case plan.Changed:
 		return why("Post-quantum only could not go back completely, because somebody changed the config files meanwhile. Look at it in TLS Options")
+	case ask.auto && plan.TmOpen:
+		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. The sites are as before, but Traefik Manager now accepts older devices")
 	case ask.auto:
 		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. The same devices can connect as before")
+	}
+	if plan.TmOpen {
+		return why("Post-quantum only went back. The sites are as before, but Traefik Manager now accepts older devices")
 	}
 	return why("Post-quantum only went back. The same devices can connect as before")
 }
@@ -593,7 +602,7 @@ func (a *API) pqCard(c *gate.Call, ask pqAsk, p *pqSetting, plan *routes.PQOnlyP
 	if p.note.Until > 0 && !p.note.Wait {
 		left = max(1, p.note.Until-writeMargin-a.now().Unix())
 	}
-	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "undo": p.note.Undo && p.note.Wait, "profile": p.way.Name(), "defined": p.way.HasOpen(), "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
+	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "undo": p.note.Undo && p.note.Wait, "tmStays": p.note.TmOpen && p.note.Until == 0, "profile": p.way.Name(), "defined": p.way.HasOpen(), "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
 		"strict": len(rows) - open, "open": open, "rows": rows, "tm": p.tmShown(plan.State, t), "here": p.here, "prove": p.needsProof(), "offer": len(reasons) == 0, "reasons": reasons,
 		"names": list(p.support.Strict()), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers), "counted": a.pqCounted(c, ask.server, p), "idle": idleSeconds(p.points, p.own.Points), "profiles": p.note.Chosen || p.own.State == routes.WayOpen}
 	raw, err := json.Marshal(body)
