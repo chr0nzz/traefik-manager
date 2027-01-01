@@ -864,8 +864,9 @@ The state of one server and its sites. Changes nothing.
 | `wait` | The sites that stay open are ready, nothing is strict yet |
 | `went` | How the last switch ended: empty, `auto` (nobody confirmed) or `changed` (could not go back completely) |
 | `strict`, `open` | Number of sites |
-| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: proposed to stay open. `listed`: shown in the first step. `signIn`: a sign-in page. `seen`: devices without post-quantum encryption, `ago` in days |
-| `tm` | The way to TM: `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none` |
+| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: the switch: what is in place or was chosen, a proposal only before the first choice. `listed`: shown in the first step. `signIn`: a sign-in page. `seen`: devices without post-quantum encryption, `ago` in days |
+| `tm` | The way to TM: `state` is `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none`. `strict`: TM refuses older devices, or that was chosen before it was turned off. `can`: this can be changed, else see `no` |
+| `reopened` | With `wait`: all sites are open until `on`, or until TM goes back by itself |
 | `prove` | Confirming needs a mark from a browser with post-quantum encryption |
 | `offer`, `reasons` | Whether it can be switched, and why not |
 | `counted` | What the daily counts hold. `names` is `false` while the log leaves the `User-Agent` out |
@@ -881,7 +882,7 @@ Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `c
 
 | `do` | |
 |---|---|
-| `look` | What would be written when the sites in `open` stay open and all others are strict. Answers with `changes` and `seen`. Changes nothing |
+| `look` | What would be written when the sites in `open` stay open and all others are strict. Answers with `opens`, `closes` (names of the sites that change), `changes` and `seen`. Changes nothing |
 | `prepare` | Gives the sites in `open` and TM their TLS profile. `next` is `false` when nothing has to become strict afterwards |
 | `on` | Tests the sites in `open`, then switches all others. TM goes back after 60 seconds without `confirm` |
 | `confirm` | It stays on |
@@ -895,6 +896,7 @@ Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `c
 | `open` | Ids from `rows`, for `look`, `prepare` and `on` |
 | `seen` | From `look`, for `prepare` and `on` |
 | `lockout` | `true`: for `on` when TM cannot be kept open |
+| `tmStrict` | `true`: TM refuses older devices too, for `look`, `prepare` and `on`. Without it TM stays open or opens again. `on` then needs `mark` |
 | `anyway` | `true`: for `on`, skips the test of the sites |
 | `mark` | For `confirm` when `prove` is `true`: a mark this browser used |
 | `force` | `true`: for `off` from `changed` or `by_hand` |
@@ -906,6 +908,7 @@ Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `c
 | `waiting` | A switch waits for its answer, confirm or go back first |
 | `too_late` | The time is over, or somebody answered already |
 | `not_proven`, `needs_lockout`, `needs_confirm`, `still_on` | A confirmation or a step before is missing |
+| `tm_open`, `link` | TM cannot become strict: see the text, or it would lose the agent |
 | `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `no_proof`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `raw_...` | Not possible, nothing was changed |
 
 While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, when an agent saved it and TM could not put it right, or when the routes of Traefik or the files of the agent could not be read.

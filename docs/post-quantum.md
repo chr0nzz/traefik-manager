@@ -138,9 +138,11 @@ Nothing is switched by an install or an update.
 
 The window lists the sites that were used by a device without post-quantum encryption in the last 14 days, the sites that are open already, and your sign-in page. Every switch that stays on keeps that site open to every device. **Keep another site open** adds one that is not in the list.
 
+Only the very first time TM proposes which sites stay open. From then on, every switch shows what is really in place, or what you chose before you turned it off. A device that was seen since then is a hint in the row, the switch does not move by itself.
+
 | Row | |
 |---|---|
-| Traefik Manager | Always stays open, so you can get back in |
+| Traefik Manager | Stays open, so you can get back in. You can switch it off, see [Traefik Manager itself](#traefik-manager-itself) |
 | Your sign-in page | Found through the OIDC setting and the `forwardAuth` middlewares of your routes. Older devices need it on every site that asks for a sign-in |
 | A site without a switch | It cannot be changed by TM. The row says why, and for a Docker route which label to set |
 | Sites on the same host | One row. Traefik allows one TLS profile per host |
@@ -155,7 +157,7 @@ A device that was not used in these days is not in the list. TVs, old phones and
 | Kept | Requests per route and day, and the kind of device, for 14 days, in `pq_counts.json` next to `manager.yml`. The Host keeps the counts of its agents |
 | Never kept | Addresses, user agents, paths |
 | Left out | Bots, requests that matched no route, requests that were not encrypted |
-| At home | The address is in a private network. Behind a tunnel or some Docker setups every visitor looks like that, so the list can show too many sites. Devices from outside are listed only when they got past the sign-in and opened more than the first page |
+| At home | The address is in a private network. Behind a tunnel or some Docker setups every visitor looks like that, so the list can show too many sites. Devices from outside are listed only after at least 20 answered requests on one day. The front page, sign-in pages, redirects, scripts and styles do not count, so scanners stay out |
 | No log that can be read | The list starts empty and says why. Add the sites by hand |
 | Agents before 2.0.0-beta.4 | Cannot count days. Update the agent or add the sites by hand |
 
@@ -174,7 +176,7 @@ Do not use `defaultMode: keep` for this: it writes cookies and passwords into th
 
 ### 2. Look at the change
 
-The next step shows how many sites become strict, which stay open and every line that is written.
+The next step names the sites that open and the sites that become strict, and shows every line that is written. When nothing changes, it says so and nothing is saved.
 
 | Written | |
 |---|---|
@@ -190,11 +192,11 @@ The next step shows how many sites become strict, which stay open and every line
 | Tests the sites that stay open | Over a new connection, like an older device. A site that fails is named before anything is strict: **Back** or **Go on anyway**. A site that only asks for a sign-in has passed |
 | Switches the other sites | Now the 60 seconds start |
 
-Then open a few of your sites, also on your phone or TV.
+Then open a few of your sites, also on your phone or TV. An app on a device that is too old often reports [a wrong certificate](#an-app-says-the-certificate-is-wrong) instead of the real cause.
 
 | | |
 |---|---|
-| **Keep it** | It stays on. When TM itself is not open, only a browser that shows post-quantum encryption over a new connection can confirm |
+| **Keep it** | It stays on. When TM itself is strict, only a browser that shows post-quantum encryption over a new connection can confirm |
 | **Go back** | The same devices can connect as before. Sites that stayed open keep their profile, so your open pages keep working |
 | **I need more time** | 5 minutes, once |
 | No answer, closed browser, lost connection | TM goes back by itself. It takes up to 15 seconds longer on an agent |
@@ -206,11 +208,39 @@ Then open a few of your sites, also on your phone or TV.
 If TM is stopped within the 60 seconds and never started again, nothing goes back. The same is true for an agent that never comes back. Take it back [by hand](#back-in-without-the-page).
 :::
 
+### Traefik Manager itself
+
+TM stays open to every device unless you switch it off in step 1. One switch covers all its addresses. Afterwards older devices cannot open TM any more, and the way back without it is [the file on the server](#back-in-without-the-page).
+
+| | |
+|---|---|
+| Needed | You opened TM through this Traefik, and the access log shows which encryption a browser uses. Otherwise the row says why it is not offered |
+| Before it becomes strict | Your browser has to show post-quantum encryption. If it cannot, nothing becomes strict |
+| The order | TM's route first moves to the profile `default` while that is open. Only then `default` becomes strict, and the 60 seconds start with it |
+| It was on already | `default` opens for that time, so all sites are open until your page is back in contact. If you do not go on, TM goes back by itself after about 13 minutes |
+| Confirming | Only from a browser that shows post-quantum encryption |
+| No answer | TM is open again, the other sites are strict as before |
+| Later changes | TM's own way in is not guarded while it is strict |
+
 ### Change and turn off
 
 **Change** opens the same window. Taking a site out gives it back its old profile, putting it back in keeps it open again. The 60 seconds run again.
 
 **Turn off** lets every device in again. TM remembers which sites you kept open. Their profile stays, it does no harm. **Details - Clean up** removes it.
+
+### An app says the certificate is wrong
+
+"Couldn't verify the server's certificate", "connection failed", "SSL error" or "server unreachable" in an app, while the same site opens in your browser: most likely the certificate is fine and the device is too old. Traefik refuses it before any page is sent, and many apps call that a certificate problem. TM cannot show it, because a refused device is never in the access log.
+
+Press **Change** and keep that site open, or give its route an open TLS profile. Then try the app again.
+
+| Example | |
+|---|---|
+| Bitwarden on Android 15 | "We couldn't verify the server's certificate", while the certificate of Vaultwarden was valid |
+| Browsers and apps on one device | Firefox and Chrome bring their own encryption, other apps use the one of the system. So the browser can work while an app is refused |
+| Android | Seen with post-quantum encryption: Android 17. Seen without: Android 15 |
+
+A route that you give an open TLS profile by hand while post-quantum only is on counts as open, and its switch stands on **Stays open**.
 
 ### Pages that lose contact
 

@@ -2717,6 +2717,7 @@ paths:
                   late: { type: boolean, description: "The time is over, and Traefik Manager could not go back yet." }
                   wait: { type: boolean, description: "The sites that stay open are ready, nothing is strict yet." }
                   went: { type: string, enum: ["", auto, changed] }
+                  reopened: { type: boolean, description: "With `wait`: all sites are open until the next step, or until Traefik Manager goes back by itself." }
                   strict: { type: integer }
                   open: { type: integer }
                   rows:
@@ -2729,7 +2730,7 @@ paths:
                         hosts: { type: array, items: { type: string } }
                         state: { type: string, enum: [open, default, strict] }
                         can: { type: boolean, description: Traefik Manager can change this site. }
-                        keep: { type: boolean, description: Proposed to stay open. }
+                        keep: { type: boolean, description: "What is in place or was chosen, a proposal only before the first choice." }
                         listed: { type: boolean }
                         signIn: { type: boolean }
                         why: { type: string }
@@ -2744,6 +2745,9 @@ paths:
                       routes: { type: array, items: { type: string } }
                       label: { type: string }
                       why: { type: string }
+                      strict: { type: boolean }
+                      can: { type: boolean }
+                      no: { type: string, description: Why this cannot be changed. }
                   here: { type: boolean, description: The address in use is served by this Traefik. }
                   prove: { type: boolean, description: Confirming needs a mark from a browser with post-quantum encryption. }
                   offer: { type: boolean }
@@ -2800,6 +2804,7 @@ paths:
                 mark: { type: string, description: "For `confirm` when `prove` is true" }
                 lockout: { type: boolean, description: "Traefik Manager cannot be kept open, and that is accepted." }
                 anyway: { type: boolean, description: Do not test the sites first. }
+                tmStrict: { type: boolean, description: "Traefik Manager refuses older devices too. `on` then needs `mark`." }
                 force: { type: boolean, description: Turn off although the profile was not written by Traefik Manager. }
       responses:
         "200":
@@ -2820,6 +2825,10 @@ paths:
                   open: { type: array, items: { type: string } }
                   "on": { type: boolean }
                   tick: { type: boolean, description: "`lockout` is needed." }
+                  opens: { type: array, items: { type: string }, description: Names of the sites that open. }
+                  closes: { type: array, items: { type: string }, description: Names of the sites that become strict. }
+                  reopens: { type: boolean, description: All sites are open between `prepare` and `on`. }
+                  moved: { type: boolean, description: The TLS profile of Traefik Manager changed. }
                   seen: { type: string }
                   changes: { type: array, items: { type: object, properties: { file: { type: string }, lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } } } } }
                   idle: { type: integer }
