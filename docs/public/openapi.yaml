@@ -2717,6 +2717,7 @@ paths:
                   late: { type: boolean, description: "The time is over, and Traefik Manager could not go back yet." }
                   wait: { type: boolean, description: "The sites that accept older devices are ready, nothing is post-quantum only yet." }
                   went: { type: string, enum: ["", auto, changed] }
+                  tmStays: { type: boolean, description: "The last change was taken back, but Traefik Manager accepts older devices since then." }
                   undo: { type: boolean, description: "Not finished, Traefik Manager goes back by itself." }
                   profile: { type: string, description: The TLS profile for older devices. }
                   defined: { type: boolean, description: The profile exists already. }
@@ -2736,6 +2737,7 @@ paths:
                         keep: { type: boolean, description: "What is in place or was chosen, a proposal only before the first choice." }
                         listed: { type: boolean }
                         signIn: { type: boolean }
+                        maySignIn: { type: boolean, description: Perhaps a sign-in page. }
                         why: { type: string }
                         label: { type: string }
                         profile: { type: string }
@@ -3873,6 +3875,11 @@ paths:
         clone and that agent's disabled-route and managed-middleware entries in
         `manager.yml`. Idempotent: an unknown id also returns 200. The agent itself keeps
         running; stop it separately. Needs a confirmation, sent as a JSON body.
+
+        While a change to post-quantum only waits for its answer on this agent, the
+        answer is 409 with `code` `pq_waiting`, `seconds` and `may_force`. With
+        `may_force` true the agent is out of reach, and the same call with `force` true
+        removes it. The change then stays as it is there.
       parameters:
         - name: agent_id
           in: path

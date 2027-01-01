@@ -862,9 +862,10 @@ The state of one server and its sites. Changes nothing.
 | `more` | The longer time was used already |
 | `late` | The time is over, and TM could not go back yet |
 | `wait` | The sites that accept older devices are ready, nothing is post-quantum only yet |
+| `tmStays` | The last change was taken back, but TM accepts older devices since then |
 | `went` | How the last switch ended: empty, `auto` (nobody confirmed) or `changed` (could not go back completely) |
 | `strict`, `open` | Number of sites |
-| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: the switch: what is in place or was chosen, a proposal only before the first choice. `listed`: shown in the first step. `signIn`: a sign-in page. `seen`: devices without post-quantum encryption, `ago` in days |
+| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: the switch: what is in place or was chosen, a proposal only before the first choice. `listed`: shown in the first step. `signIn`: a sign-in page, `maySignIn`: perhaps one. `seen`: devices without post-quantum encryption, `ago` in days |
 | `tm` | The way to TM: `state` is `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none`. `strict`: TM refuses older devices, or that was chosen before it was turned off. `can`: this can be changed, else see `no` |
 | `undo` | Not finished: without `on` TM goes back by itself |
 | `profile`, `defined` | The TLS profile for older devices, and whether it exists already. A label may name it only then |
@@ -2521,6 +2522,8 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 ### `DELETE /api/agents/{id}`
 
 Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.json`. Does not stop the agent service on the remote server.
+
+While a change to post-quantum only waits for its answer on this agent: `409` with `code` `pq_waiting` and `seconds`. With `may_force` `true` the agent is out of reach, and the same call with `"force": true` removes it. The change then stays as it is there.
 
 Idempotent: an unknown id returns `200` with `{"ok": true}`, not `404`. Needs a [confirmation](#confirmation), sent as a JSON body.
 

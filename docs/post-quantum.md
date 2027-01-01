@@ -143,7 +143,7 @@ Only the very first time TM proposes which sites accept older devices. From then
 | Row | |
 |---|---|
 | Traefik Manager | Accepts older devices, so you can always get back in. You can switch it off, see [Traefik Manager itself](#traefik-manager-itself) |
-| Your sign-in page | Found through the OIDC setting and the `forwardAuth` middlewares of your routes. Older devices need it on every site that asks for a sign-in |
+| Your sign-in page | Found through the OIDC setting and the `forwardAuth` middlewares of your routes, also when one names the container and the other its address. "May be" means TM could not compare the two. Older devices need it on every site that asks for a sign-in |
 | A site without a switch | It cannot be changed by TM. The row says why, and for a Docker route which label to set. The TLS profile in that label has to exist first, or Traefik stops the route |
 | Sites on the same host | One row. Traefik allows one TLS profile per host |
 
@@ -201,7 +201,7 @@ Then open a few of your sites, also on your phone or TV. An app on a device that
 | **I need more time** | 5 minutes, once |
 | No answer, closed browser, lost connection | TM goes back by itself. It takes up to 15 seconds longer on an agent |
 | TM restarts meanwhile | It goes back as soon as it runs again |
-| The agent does not answer | TM tries again until it does. The card says so |
+| The agent does not answer | TM tries again until it does. The card says so. An agent cannot be removed while it waits, except when it is out of reach and you confirm the warning |
 | Somebody changed the files meanwhile | TM takes back only what it wrote and is still there. The card says so |
 
 ::: warning TM stopped for good
@@ -214,9 +214,10 @@ TM uses one TLS profile for everything that accepts older devices: `compatible`.
 
 | | |
 |---|---|
-| You have a profile `compatible` | TM uses it when older devices get in with it and it differs from your `default`, as it was before, in nothing but the lowest TLS version. TM never changes or deletes it |
+| You have a profile `compatible` | TM uses it when older devices get in with it, it differs from your `default`, as it was before, in nothing but the lowest TLS version, and it does not accept older TLS versions than `default` did. TM never changes or deletes it |
 | It asks for a client certificate, refuses older devices, has other settings, or Traefik may not read its file | TM leaves it alone, makes `tm-compatible` and says why in step 2 |
 | You have none | TM makes `compatible`, a copy of your `default` as it was before |
+| You have a `tm-compatible` of your own, with a client certificate or other settings | It is yours: TM does not move its routes and does not delete it |
 | You have `tm-compatible` from an earlier version | An update changes nothing. The next time you save in **Change**, its routes move to `compatible`. Step 2 names them, and the 60 seconds run as always. After **Keep it**, TM removes `tm-compatible` when it made it and nothing uses it |
 | A Docker label or an entry point names `tm-compatible` | TM keeps using that one, or a host could end up with two profiles |
 
