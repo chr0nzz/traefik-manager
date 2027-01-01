@@ -2518,6 +2518,18 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 
 ---
 
+### Post-quantum only for an agent
+
+| `pq_link` in `GET /api/agents` and `PUT /api/agents/{id}` | |
+|---|---|
+| `require` | The key is only sent over post-quantum encryption. Needs an `https://` address |
+| `allow` | Older encryption is accepted too |
+| Not there | Not decided yet, see [Encryption to the agent](agent.md#encryption-to-the-agent) |
+
+A new `url` removes it, so the new address is looked at again. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
+
+---
+
 ### `DELETE /api/agents/{id}`
 
 Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.json`. Does not stop the agent service on the remote server.
@@ -2533,8 +2545,10 @@ Check connectivity to an agent by calling its `/health`.
 **Response**
 
 ```json
-{ "ok": true, "latency_ms": 12, "version": "2.0.0", "status": 200 }
+{ "ok": true, "latency_ms": 12, "version": "2.0.0", "status": 200, "link": "pq", "curve": "X25519MLKEM768" }
 ```
+
+This call never carries the key of the agent and always uses a new connection. For an `https://` address it says what that connection used: `link` is `pq` or `classic`, `curve` the key exchange. When the agent is post-quantum only and its address is `classic`, `ok` is `false` and `reason` is `not_post_quantum`.
 
 If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.
 

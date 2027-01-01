@@ -374,6 +374,7 @@ components:
         url: { type: string, example: "https://agent.example.com:8090", description: "Base URL of the agent, no trailing slash." }
         api_key: { type: string, example: "***", description: "Always redacted. The raw key is returned once, on create and on rotate." }
         created_at: { type: string, format: date-time }
+        pq_link: { type: string, enum: [require, allow], description: "`require`: the key is only sent over post-quantum encryption, needs an https:// address. Not there while it is not decided." }
         install_method: { type: string, enum: [cli, manual], description: "How the agent was added: the tm CLI install, or the manual compose generator." }
         traefik_api_url: { type: string, example: "http://traefik:8080" }
         traefik_api_user: { type: string, description: "Username for a Traefik API behind basic auth." }
@@ -3922,6 +3923,9 @@ paths:
                   version: { type: string, description: "Agent version, when it answered." }
                   status: { type: integer, description: "HTTP status from the agent." }
                   error: { type: string, description: "Present only on failure." }
+                  link: { type: string, enum: [pq, classic], description: "What this connection used. Only for https:// addresses." }
+                  curve: { type: string, example: X25519MLKEM768 }
+                  reason: { type: string, enum: [not_post_quantum], description: The agent is post-quantum only and its address is not. }
         "404":
           description: Agent not found
 
