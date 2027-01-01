@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 15:41-0500\n"
+"POT-Creation-Date: 2027-01-01 17:01-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -449,8 +449,12 @@ msgstr ""
 "کنید"
 
 #, python-format
-msgid "%(name)s is a TCP route, which cannot be kept open here"
-msgstr "%(name)s یک مسیر TCP است که اینجا نمی‌توان آن را باز نگه داشت"
+msgid ""
+"%(name)s is a TCP route, which cannot get a TLS profile for older devices "
+"here"
+msgstr ""
+"%(name)s یک مسیر TCP است و اینجا نمی‌تواند پروفایل TLS برای دستگاه‌های قدیمی "
+"بگیرد"
 
 #, python-format
 msgid ""
@@ -1233,6 +1237,14 @@ msgid "A label for the device this key belongs to."
 msgstr "برچسبی برای دستگاهی که این کلید متعلق به آن است."
 
 #, python-format
+msgid ""
+"A label or an entry point uses the TLS profile %(name)s, which Traefik "
+"Manager cannot change there"
+msgstr ""
+"یک برچسب یا نقطه ورود از پروفایل TLS به نام %(name)s استفاده می‌کند که "
+"Traefik Manager نمی‌تواند آن را آنجا تغییر دهد"
+
+#, python-format
 msgid "A middleware named %(name)s already exists"
 msgstr "میان‌افزاری با نام %(name)s از قبل وجود دارد"
 
@@ -1436,8 +1448,29 @@ msgid "Accept PROXY protocol from everyone"
 msgstr "پذیرش پروتکل PROXY از همه"
 
 #. Used in the browser
+msgid "Accept older devices on another site"
+msgstr "پذیرش دستگاه‌های قدیمی در سایتی دیگر"
+
+#. Used in the browser
+msgid "Accept older devices on another site…"
+msgstr "پذیرش دستگاه‌های قدیمی در سایتی دیگر…"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Accept older devices: {names}"
+msgstr "دستگاه‌های قدیمی را می‌پذیرند: {names}"
+
+#. Used in the browser
 msgid "Accepted"
 msgstr "پذیرفته‌شده"
+
+#. Used in the browser
+msgid "Accepts older devices"
+msgstr "دستگاه‌های قدیمی را می‌پذیرد"
+
+#. Used in the browser
+msgid "Accepts older devices, so you can always get back in"
+msgstr "دستگاه‌های قدیمی را می‌پذیرد تا همیشه بتوانید دوباره وارد شوید"
 
 msgid "Access Control"
 msgstr "کنترل دسترسی"
@@ -1828,6 +1861,13 @@ msgstr ""
 msgid "After it finishes"
 msgstr "پس از پایان آن"
 
+msgid ""
+"After the restore older devices may no longer reach Traefik Manager. Look at "
+"Post-quantum only in TLS Options"
+msgstr ""
+"پس از بازیابی، دستگاه‌های قدیمی ممکن است دیگر به Traefik Manager نرسند. «فقط "
+"پساکوانتومی» را در گزینه‌های TLS ببینید"
+
 #. Used in the browser
 msgid ""
 "Afterwards older devices cannot open Traefik Manager. You have to confirm it "
@@ -2044,6 +2084,16 @@ msgstr "همه از اشتراک آمده‌اند، هیچ‌کدام ناشی 
 msgid "All plugins current"
 msgstr "همه افزونه‌ها به‌روز هستند"
 
+#. Used in the browser
+msgid "All sites accept older devices again. Your open pages keep working."
+msgstr ""
+"همه سایت‌ها دوباره دستگاه‌های قدیمی را می‌پذیرند. صفحه‌های باز شما به کار ادامه "
+"می‌دهند."
+
+#. Used in the browser
+msgid "All sites also accept older devices."
+msgstr "همه سایت‌ها دستگاه‌های قدیمی را هم می‌پذیرند."
+
 msgid "Allow any authenticated account"
 msgstr "اجازه به هر حساب احراز هویت‌شده"
 
@@ -2158,18 +2208,19 @@ msgstr ""
 #. Used in the browser
 msgid ""
 "An app reports a certificate or connection error? Its device is probably too "
-"old. Go back or press Change later, and keep that site open."
+"old. Go back or press Change later, and let that site accept older devices."
 msgstr ""
 "برنامه‌ای خطای گواهی یا اتصال نشان می‌دهد؟ دستگاه آن احتمالاً خیلی قدیمی است. "
-"به حالت قبل برگردید یا بعداً «تغییر» را بزنید و آن سایت را باز نگه دارید."
+"به حالت قبل برگردید یا بعداً «تغییر» را بزنید و بگذارید آن سایت دستگاه‌های "
+"قدیمی را بپذیرد."
 
 #. Used in the browser
 msgid ""
 "An app reports a certificate or connection error? Its device is probably too "
-"old. Press Change and keep that site open."
+"old. Press Change and let that site accept older devices."
 msgstr ""
 "برنامه‌ای خطای گواهی یا اتصال نشان می‌دهد؟ دستگاه آن احتمالاً خیلی قدیمی است. "
-"«تغییر» را بزنید و آن سایت را باز نگه دارید."
+"«تغییر» را بزنید و بگذارید آن سایت دستگاه‌های قدیمی را بپذیرد."
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -2755,8 +2806,8 @@ msgstr ""
 "کاربری ایجاد می‌کند"
 
 #. Used in the browser
-msgid "Becomes strict:"
-msgstr "سخت‌گیرانه می‌شود:"
+msgid "Becomes post-quantum only:"
+msgstr "فقط پساکوانتومی می‌شود:"
 
 msgctxt "heading"
 msgid "Behaviour"
@@ -2905,6 +2956,10 @@ msgctxt "tooltip"
 msgid "Cancel"
 msgstr "لغو"
 
+#. Used in the browser
+msgid "Cannot accept older devices here."
+msgstr "اینجا نمی‌تواند دستگاه‌های قدیمی را بپذیرد."
+
 msgid "Cannot reach agent"
 msgstr "دسترسی به ایجنت ممکن نیست"
 
@@ -2940,10 +2995,6 @@ msgstr "خواندن پوشه پیکربندی ممکن نیست"
 
 msgid "Cannot read the config file"
 msgstr "خواندن فایل پیکربندی ممکن نیست"
-
-#. Used in the browser
-msgid "Cannot stay open here."
-msgstr "اینجا نمی‌تواند باز بماند."
 
 #. Used in the browser
 msgid "Cannot tell"
@@ -5430,17 +5481,6 @@ msgid "Every client that reaches Traefik"
 msgstr "همه کلاینت‌هایی که به Traefik می‌رسند"
 
 #. Used in the browser
-msgid ""
-"Every device can connect to all sites again. Your open pages keep working."
-msgstr ""
-"همه دستگاه‌ها دوباره می‌توانند به همه سایت‌ها وصل شوند. صفحه‌های باز شما به کار "
-"ادامه می‌دهند."
-
-#. Used in the browser
-msgid "Every device can connect."
-msgstr "همه دستگاه‌ها می‌توانند وصل شوند."
-
-#. Used in the browser
 #, python-brace-format
 msgid ""
 "Every duration in this window belongs to a connection Traefik held open "
@@ -5974,6 +6014,15 @@ msgstr "پایان راه‌اندازی"
 msgid "Firefox on computers and Android"
 msgstr "Firefox در رایانه و Android"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"First create a TLS profile named {name} with minimum version TLS 1.2 in TLS "
+"Options. Then add this label to the container:"
+msgstr ""
+"ابتدا در گزینه‌های TLS یک پروفایل TLS به نام {name} با کمترین نسخه TLS 1.2 "
+"بسازید. سپس این برچسب را به کانتینر اضافه کنید:"
+
 msgid "Fit to screen"
 msgstr "متناسب با صفحه"
 
@@ -6215,10 +6264,6 @@ msgstr "شروع کنید"
 
 msgid "Get the agent compose"
 msgstr "دریافت compose ایجنت"
-
-#. Used in the browser
-msgid "Get the sites ready that stay open"
-msgstr "آماده کردن سایت‌هایی که باز می‌مانند"
 
 msgctxt "button"
 msgid "Git"
@@ -7049,6 +7094,12 @@ msgstr ""
 "مطمئن نیست که Traefik فایل %(file)s را که پروفایل TLS به نام default در آن "
 "است می‌خواند. پروفایل را به فایلی ببرید که یکی از مسیرهای شما در آن است"
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads the file with the TLS profile %(name)s"
+msgstr ""
+"مطمئن نیست که Traefik فایل دارای پروفایل TLS به نام %(name)s را می‌خواند"
+
 msgid ""
 "It is not certain that you can still reach Traefik Manager afterwards. "
 "Confirm that you know the way back"
@@ -7058,11 +7109,10 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"It is not known which sites an older device uses. Keep those open that you "
-"use with one."
+"It is not known which sites an older device uses. Add those you use with one."
 msgstr ""
 "مشخص نیست دستگاه قدیمی از کدام سایت‌ها استفاده می‌کند. سایت‌هایی را که با چنین "
-"دستگاهی استفاده می‌کنید باز نگه دارید."
+"دستگاهی استفاده می‌کنید اضافه کنید."
 
 #. Used in the browser
 msgid "It is on. Does everything work?"
@@ -7097,14 +7147,6 @@ msgstr "نگه داشتن (پیش‌فرض)"
 #. Used in the browser
 msgid "Keep - allow aliased headers"
 msgstr "نگه داشتن - اجازه به هدرهای مستعار"
-
-#. Used in the browser
-msgid "Keep another site open"
-msgstr "باز نگه داشتن سایتی دیگر"
-
-#. Used in the browser
-msgid "Keep another site open…"
-msgstr "باز نگه داشتن سایتی دیگر…"
 
 #. Used in the browser
 msgid "Keep it"
@@ -8503,7 +8545,7 @@ msgstr ""
 "فهرست اشیا برای {objects} وجود ندارد. نوارها و شمارش ارائه‌دهنده‌ها ناقص هستند."
 
 #. Used in the browser
-msgid "No old device seen"
+msgid "No older device seen"
 msgstr "دستگاه قدیمی دیده نشد"
 
 #. Used in the browser
@@ -8659,6 +8701,14 @@ msgstr "هیچ سرویسی با فیلتر مطابقت ندارد"
 msgid "No settings match your search"
 msgstr "هیچ تنظیمی با جستجوی شما مطابقت ندارد"
 
+#. Used in the browser
+msgid "No site accepts older devices."
+msgstr "هیچ سایتی دستگاه‌های قدیمی را نمی‌پذیرد."
+
+#. Used in the browser
+msgid "No site is post-quantum only."
+msgstr "هیچ سایتی فقط پساکوانتومی نیست."
+
 msgid "No static config entries match your search"
 msgstr "هیچ مورد پیکربندی ایستا با جستجوی شما مطابقت ندارد"
 
@@ -8785,17 +8835,23 @@ msgstr "دانلود نشده"
 
 #. Used in the browser
 msgid ""
-"Not finished. All sites are open to every device until you go on. Without an "
+"Not finished. All sites accept older devices until you go on. Without an "
 "answer, Traefik Manager goes back by itself."
 msgstr ""
-"تمام نشده است. تا زمانی که ادامه دهید همه سایت‌ها برای همه دستگاه‌ها باز "
-"هستند. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
+"تمام نشده است. تا زمانی که ادامه دهید همه سایت‌ها دستگاه‌های قدیمی را "
+"می‌پذیرند. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
 
 #. Used in the browser
 msgid ""
-"Not finished. The sites that stay open are ready, and nothing is strict yet."
+"Not finished. The sites that accept older devices are ready, and nothing is "
+"post-quantum only yet."
 msgstr ""
-"تمام نشده است. سایت‌هایی که باز می‌مانند آماده‌اند و هنوز چیزی سخت‌گیرانه نیست."
+"تمام نشده است. سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند آماده‌اند و هنوز چیزی "
+"فقط پساکوانتومی نیست."
+
+#. Used in the browser
+msgid "Not finished. Without an answer, Traefik Manager goes back by itself."
+msgstr "تمام نشده است. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
 
 msgid "Not found"
 msgstr "یافت نشد"
@@ -8903,10 +8959,11 @@ msgstr "چیزی پنهان نیست. برای پنهان کردن یک کارت
 
 #. Used in the browser
 msgid ""
-"Nothing is strict yet. These addresses did not pass the test with an older "
-"device:"
+"Nothing is post-quantum only yet. These addresses did not pass the test with "
+"an older device:"
 msgstr ""
-"هنوز چیزی سخت‌گیرانه نیست. این نشانی‌ها آزمایش با دستگاه قدیمی را نگذراندند:"
+"هنوز چیزی فقط پساکوانتومی نیست. این نشانی‌ها آزمایش با دستگاه قدیمی را "
+"نگذراندند:"
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -9254,8 +9311,8 @@ msgstr ""
 "می‌شوند."
 
 #. Used in the browser
-msgid "Only Traefik Manager stays open to all."
-msgstr "فقط Traefik Manager برای همه باز می‌ماند."
+msgid "Only Traefik Manager also accepts older devices."
+msgstr "فقط Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرد."
 
 msgid "Only after it is switched on by hand"
 msgstr "فقط پس از روشن کردن دستی"
@@ -9459,10 +9516,6 @@ msgstr "باز کردن این مسیر"
 
 msgid "Opens the interactive API reference."
 msgstr "مرجع تعاملی API را باز می‌کند."
-
-#. Used in the browser
-msgid "Opens:"
-msgstr "باز می‌شود:"
 
 #. Used in the browser
 msgctxt "title"
@@ -10053,6 +10106,10 @@ msgstr "پیشوندها %(one_per_line)s"
 msgctxt "label"
 msgid "Preload"
 msgstr "پیش‌بارگذاری"
+
+#. Used in the browser
+msgid "Prepare the sites that accept older devices"
+msgstr "آماده کردن سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند"
 
 #. Used in the browser
 msgid ""
@@ -11573,6 +11630,14 @@ msgstr "مسیرهای ذخیره‌شده در etcd اینجا نمایش دا�
 msgid "Routes the check cannot see"
 msgstr "مسیرهایی که این بررسی نمی‌بیند"
 
+#, python-format
+msgid ""
+"Routes use the TLS profile %(name)s, but Traefik Manager does not see the "
+"file it is in"
+msgstr ""
+"مسیرهایی از پروفایل TLS به نام %(name)s استفاده می‌کنند، اما Traefik Manager "
+"فایلی را که در آن است نمی‌بیند"
+
 #. Used in the browser
 msgid "Routes with clients that would be locked out"
 msgstr "مسیرهایی با کلاینت‌هایی که دسترسی خود را از دست می‌دهند"
@@ -11820,10 +11885,11 @@ msgstr "ذخیره شد."
 
 #. Used in the browser
 msgid ""
-"Saved. If a device has trouble later, press Change and keep its site open."
+"Saved. If a device has trouble later, press Change and let its site accept "
+"older devices."
 msgstr ""
-"ذخیره شد. اگر بعداً دستگاهی مشکل داشت، «تغییر» را بزنید و سایت آن را باز نگه "
-"دارید."
+"ذخیره شد. اگر بعداً دستگاهی مشکل داشت، «تغییر» را بزنید و بگذارید سایت آن "
+"دستگاه‌های قدیمی را بپذیرد."
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -12919,19 +12985,6 @@ msgstr "وضعیت: %(status)s"
 msgid "Status: {entry}"
 msgstr "وضعیت: {entry}"
 
-#. Used in the browser
-#, python-brace-format
-msgid "Stay open: {names}"
-msgstr "باز می‌مانند: {names}"
-
-#. Used in the browser
-msgid "Stays open"
-msgstr "باز می‌ماند"
-
-#. Used in the browser
-msgid "Stays open, so you can get back in"
-msgstr "باز می‌ماند تا بتوانید دوباره وارد شوید"
-
 #, python-format
 msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
@@ -13034,11 +13087,6 @@ msgstr "روترهای TCP / UDP"
 
 msgid "Stream the request body to the mirrors"
 msgstr "استریم بدنه درخواست به آینه‌ها"
-
-#. Used in the browser
-msgctxt "state"
-msgid "Strict"
-msgstr "سخت‌گیرانه"
 
 #. Used in the browser
 msgid "Strict HTTP servers transports"
@@ -13579,15 +13627,45 @@ msgstr ""
 "را اصلاح کنید."
 
 #, python-format
+msgid "The TLS profile %(name)s asks for a client certificate"
+msgstr "پروفایل TLS به نام %(name)s گواهی کلاینت می‌خواهد"
+
+#, python-format
 msgid ""
-"The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does. If you no "
-"longer need it, first use %(off)s, then %(unkeep)s"
+"The TLS profile %(name)s has other settings than your profile default had"
 msgstr ""
-"پروفایل TLS %(name)s راه رسیدن به Traefik Manager را برای همه دستگاه‌ها باز "
-"نگه می‌دارد. تا زمانی که چنین است نمی‌توان آن را تغییر داد، نامش را عوض کرد یا "
-"حذفش کرد. اگر دیگر به آن نیاز ندارید، نخست «%(off)s» و سپس «%(unkeep)s» را "
-"به کار ببرید"
+"پروفایل TLS به نام %(name)s تنظیمات دیگری نسبت به پروفایل default پیشین شما "
+"دارد"
+
+#, python-format
+msgid "The TLS profile %(name)s is in more than one file"
+msgstr "پروفایل TLS به نام %(name)s در بیش از یک فایل است"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot "
+"be changed that way, renamed or removed while it does. If you no longer need "
+"it, first use %(off)s, then %(unkeep)s"
+msgstr ""
+"دستگاه‌های قدیمی با پروفایل TLS به نام %(name)s به Traefik Manager می‌رسند. تا "
+"وقتی چنین است، نمی‌توان آن را این‌گونه تغییر داد، نامش را عوض کرد یا حذف کرد. "
+"اگر دیگر به آن نیاز ندارید، ابتدا %(off)s و سپس %(unkeep)s را به کار ببرید"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach sites you chose, for "
+"example %(route)s. It cannot refuse them, be renamed or be removed while it "
+"is needed. First press Change in TLS Options and make those sites post-"
+"quantum only"
+msgstr ""
+"دستگاه‌های قدیمی با پروفایل TLS به نام %(name)s به سایت‌هایی که انتخاب کرده‌اید "
+"می‌رسند، مثلاً %(route)s. تا وقتی لازم است، نمی‌تواند آن‌ها را رد کند و نمی‌توان "
+"نامش را عوض یا آن را حذف کرد. ابتدا در گزینه‌های TLS «تغییر» را بزنید و آن "
+"سایت‌ها را فقط پساکوانتومی کنید"
+
+#, python-format
+msgid "The TLS profile %(name)s refuses older devices"
+msgstr "پروفایل TLS به نام %(name)s دستگاه‌های قدیمی را رد می‌کند"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -13614,8 +13692,8 @@ msgstr ""
 "پروفایل TLS به نام default آن چیزی نیست که Traefik Manager نوشته است. پیش از "
 "بازگشت آن را ببینید"
 
-msgid "The TLS profile tm-compatible was removed from your routes"
-msgstr "پروفایل TLS به نام tm-compatible از مسیرهای شما حذف شد"
+msgid "The TLS profile for older devices was removed from your routes"
+msgstr "پروفایل TLS برای دستگاه‌های قدیمی از مسیرهای شما حذف شد"
 
 #, python-format
 msgid ""
@@ -13977,11 +14055,11 @@ msgstr ""
 "را خاموش می‌کند"
 
 msgid ""
-"The files of this agent could not be read, so it is not certain that the way "
-"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+"The files of this agent could not be read, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
 msgstr ""
-"فایل‌های این ایجنت خوانده نشد، پس مطمئن نیست که راه رسیدن به Traefik Manager "
-"باز بماند. در گزینه‌های TLS بخش فقط پساکوانتومی را ببینید"
+"فایل‌های این ایجنت خوانده نشدند، بنابراین مطمئن نیست که دستگاه‌های قدیمی هنوز "
+"به Traefik Manager می‌رسند. «فقط پساکوانتومی» را در گزینه‌های TLS ببینید"
 
 #. Used in the browser
 msgid ""
@@ -14346,13 +14424,6 @@ msgstr ""
 "بازه، فیلترها را پاک کنید."
 
 msgid ""
-"The restored files no longer keep the way to Traefik Manager open for every "
-"device. Look at Post-quantum only in TLS Options"
-msgstr ""
-"فایل‌های بازیابی‌شده دیگر راه رسیدن به Traefik Manager را برای همه دستگاه‌ها "
-"باز نگه نمی‌دارند. در گزینه‌های TLS بخش فقط پساکوانتومی را ببینید"
-
-msgid ""
 "The restored files switch this server to post-quantum only. Older devices "
 "are refused now"
 msgstr ""
@@ -14535,16 +14606,15 @@ msgstr ""
 msgid "The settings cannot be read"
 msgstr "تنظیمات قابل خواندن نیست"
 
-msgid "The sites that stay open have their TLS profile"
-msgstr "سایت‌هایی که باز می‌مانند پروفایل TLS خود را دارند"
+msgid "The sites that accept older devices have their TLS profile"
+msgstr "سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند پروفایل TLS خود را دارند"
 
 #. Used in the browser
 #, python-brace-format
-msgid ""
-"The sites that stayed open still have the TLS profile {name}. It does no "
-"harm."
+msgid "The sites you chose still have the TLS profile {name}. It does no harm."
 msgstr ""
-"سایت‌هایی که باز ماندند هنوز پروفایل TLS به نام {name} را دارند. ضرری ندارد."
+"سایت‌هایی که انتخاب کرده‌اید هنوز پروفایل TLS به نام {name} را دارند. ضرری "
+"ندارد."
 
 #, python-format
 msgid ""
@@ -14862,6 +14932,11 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "These routes move from the TLS profile {old} to {name}: {names}"
+msgstr "این مسیرها از پروفایل TLS به نام {old} به {name} می‌روند: {names}"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
 "removes them for you, and writes the middleware that uses them."
@@ -14879,11 +14954,11 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"These sites were used by a device that cannot do post-quantum encryption, or "
-"are open already. Keep them open, or that device is refused."
+"These sites were used by a device without post-quantum encryption, or accept "
+"older devices already. Switch a site off to make it post-quantum only."
 msgstr ""
-"این سایت‌ها را دستگاهی استفاده کرده که رمزنگاری پساکوانتومی ندارد، یا از قبل "
-"باز هستند. آن‌ها را باز نگه دارید، وگرنه آن دستگاه رد می‌شود."
+"این سایت‌ها را دستگاهی بدون رمزنگاری پساکوانتومی استفاده کرده، یا از قبل "
+"دستگاه‌های قدیمی را می‌پذیرند. سایتی را خاموش کنید تا فقط پساکوانتومی شود."
 
 #. Used in the browser
 msgid ""
@@ -15000,18 +15075,18 @@ msgstr "این مرورگر از رمزنگاری پساکوانتومی پشت�
 
 #. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. It reaches only what stays "
-"open"
+"This browser cannot do post-quantum encryption. It reaches only sites that "
+"accept older devices"
 msgstr ""
-"این مرورگر از رمزنگاری پساکوانتومی پشتیبانی نمی‌کند. فقط به چیزی می‌رسد که باز "
-"می‌ماند"
+"این مرورگر از رمزنگاری پساکوانتومی پشتیبانی نمی‌کند. فقط به سایت‌هایی می‌رسد که "
+"دستگاه‌های قدیمی را می‌پذیرند"
 
 msgid ""
 "This browser did not show that it can do post-quantum encryption, so it "
-"could not open Traefik Manager any more. Nothing is strict yet"
+"could not open Traefik Manager any more. Nothing is post-quantum only yet"
 msgstr ""
 "این مرورگر نشان نداد که از رمزنگاری پساکوانتومی پشتیبانی می‌کند، پس دیگر "
-"نمی‌توانست Traefik Manager را باز کند. هنوز چیزی سخت‌گیرانه نیست"
+"نمی‌توانست Traefik Manager را باز کند. هنوز چیزی فقط پساکوانتومی نیست"
 
 msgid ""
 "This browser did not show that it can do post-quantum encryption. Confirm "
@@ -15283,11 +15358,11 @@ msgstr "مهلت‌ها"
 
 #. Used in the browser
 msgid ""
-"To get there, all sites are open to every device until this page is back in "
+"To get there, all sites accept older devices until this page is back in "
 "contact."
 msgstr ""
-"در این مسیر، تا زمانی که این صفحه دوباره در تماس باشد همه سایت‌ها برای همه "
-"دستگاه‌ها باز هستند."
+"در این مسیر، تا زمانی که این صفحه دوباره در تماس باشد همه سایت‌ها دستگاه‌های "
+"قدیمی را می‌پذیرند."
 
 #. Used in the browser
 #, python-brace-format
@@ -15586,6 +15661,18 @@ msgid "Traefik Manager Version badge, highlights when an update is available."
 msgstr "نشان نسخه Traefik Manager، وقتی به‌روزرسانی موجود باشد برجسته می‌شود."
 
 #. Used in the browser
+msgid "Traefik Manager accepts older devices"
+msgstr "Traefik Manager دستگاه‌های قدیمی را می‌پذیرد"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot accept older devices here. I know how to undo this on "
+"the server."
+msgstr ""
+"Traefik Manager اینجا نمی‌تواند دستگاه‌های قدیمی را بپذیرد. می‌دانم چگونه این "
+"را روی سرور برگردانم."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik Manager cannot edit {names}, because another provider such as Docker "
@@ -15603,13 +15690,13 @@ msgstr[1] ""
 "کار نمی‌کنند."
 
 msgid ""
-"Traefik Manager cannot keep its own address open here, and the access log "
-"does not show which encryption a browser uses. So nobody could confirm the "
-"switch safely"
+"Traefik Manager cannot let older devices reach its own address here, and the "
+"access log does not show which encryption a browser uses. So nobody could "
+"confirm the switch safely"
 msgstr ""
-"Traefik Manager نمی‌تواند نشانی خود را اینجا باز نگه دارد و لاگ دسترسی نشان "
-"نمی‌دهد مرورگر از چه رمزنگاری‌ای استفاده می‌کند. بنابراین کسی نمی‌تواند تغییر را "
-"با اطمینان تأیید کند"
+"Traefik Manager اینجا نمی‌تواند بگذارد دستگاه‌های قدیمی به نشانی خودش برسند و "
+"لاگ دسترسی نشان نمی‌دهد مرورگر از چه رمزنگاری‌ای استفاده می‌کند. بنابراین کسی "
+"نمی‌تواند تغییر را با اطمینان تأیید کند"
 
 msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
@@ -15635,13 +15722,6 @@ msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
 msgstr ""
 "Traefik Manager نمی‌تواند ببیند پروفایل TLS %(profile)s چه چیزی را مجاز می‌داند"
 
-#. Used in the browser
-msgid ""
-"Traefik Manager cannot stay open here. I know how to undo this on the server."
-msgstr ""
-"Traefik Manager نمی‌تواند اینجا باز بماند. می‌دانم چگونه این را روی سرور "
-"برگردانم."
-
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -15660,10 +15740,10 @@ msgstr "Traefik Manager هنوز نتوانسته به حالت قبل برگر�
 
 msgid ""
 "Traefik Manager could not reach this agent with post-quantum encryption, so "
-"it would lose it. Nothing is strict yet"
+"it would lose it. Nothing is post-quantum only yet"
 msgstr ""
 "Traefik Manager نتوانست با رمزنگاری پساکوانتومی به این ایجنت برسد، پس آن را "
-"از دست می‌داد. هنوز چیزی سخت‌گیرانه نیست"
+"از دست می‌داد. هنوز چیزی فقط پساکوانتومی نیست"
 
 msgid "Traefik Manager documentation."
 msgstr "مستندات Traefik Manager."
@@ -15704,8 +15784,12 @@ msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager به‌عنوان برنامه نصب شد"
 
 #. Used in the browser
-msgid "Traefik Manager is strict here too"
-msgstr "Traefik Manager هم اینجا سخت‌گیرانه است"
+msgid "Traefik Manager is post-quantum only too"
+msgstr "Traefik Manager هم فقط پساکوانتومی است"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only."
+msgstr "Traefik Manager فقط پساکوانتومی است."
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -15735,10 +15819,10 @@ msgstr "Traefik Manager اکنون {name} را مدیریت می‌کند"
 #, python-brace-format
 msgid ""
 "Traefik Manager reaches this agent through the same Traefik, at {host}. It "
-"could lose the agent when that address becomes strict."
+"could lose the agent when that address becomes post-quantum only."
 msgstr ""
 "Traefik Manager از طریق همان Traefik در {host} به این ایجنت می‌رسد. اگر آن "
-"نشانی سخت‌گیرانه شود، ممکن است ایجنت را از دست بدهد."
+"نشانی فقط پساکوانتومی شود، ممکن است ایجنت را از دست بدهد."
 
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
@@ -15758,12 +15842,9 @@ msgstr ""
 "روشن کنید و Traefik را راه‌اندازی مجدد کنید."
 
 #. Used in the browser
-msgid "Traefik Manager refuses older devices too"
-msgstr "Traefik Manager هم دستگاه‌های قدیمی را رد می‌کند"
-
-#. Used in the browser
-msgid "Traefik Manager remembers which sites you kept open."
-msgstr "Traefik Manager به یاد می‌سپارد کدام سایت‌ها را باز نگه داشتید."
+msgid "Traefik Manager remembers which sites accept older devices."
+msgstr ""
+"Traefik Manager به یاد می‌سپارد کدام سایت‌ها دستگاه‌های قدیمی را می‌پذیرند."
 
 #. Used in the browser
 #, python-brace-format
@@ -15772,12 +15853,13 @@ msgid_plural "Traefik Manager removes it from {n} routes in your config files."
 msgstr[0] "Traefik Manager آن را از {n} مسیر در فایل‌های پیکربندی شما برمی‌دارد."
 msgstr[1] "Traefik Manager آن را از {n} مسیر در فایل‌های پیکربندی شما برمی‌دارد."
 
-#. Used in the browser
-msgid "Traefik Manager stays open to every device"
-msgstr "Traefik Manager برای همه دستگاه‌ها باز می‌ماند"
-
 msgid "Traefik Manager update available"
 msgstr "به‌روزرسانی Traefik Manager موجود است"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik Manager uses {name} instead."
+msgstr "Traefik Manager به جای آن از {name} استفاده می‌کند."
 
 msgid "Traefik Manager version"
 msgstr "نسخه Traefik Manager"
@@ -15843,11 +15925,12 @@ msgid "Traefik did not say which routes it serves"
 msgstr "Traefik نگفت کدام مسیرها را ارائه می‌کند"
 
 msgid ""
-"Traefik did not say which routes it serves, so it is not certain that the "
-"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+"Traefik did not say which routes it serves, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
 msgstr ""
-"Traefik نگفت چه مسیرهایی را ارائه می‌دهد، پس مطمئن نیست که راه رسیدن به "
-"Traefik Manager باز بماند. در گزینه‌های TLS بخش فقط پساکوانتومی را ببینید"
+"Traefik نگفت کدام مسیرها را سرویس می‌دهد، بنابراین مطمئن نیست که دستگاه‌های "
+"قدیمی هنوز به Traefik Manager می‌رسند. «فقط پساکوانتومی» را در گزینه‌های TLS "
+"ببینید"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -16253,8 +16336,8 @@ msgid "Turn post-quantum only off first"
 msgstr "ابتدا «فقط پساکوانتومی» را خاموش کنید"
 
 #. Used in the browser
-msgid "Turned off. Every device can connect again."
-msgstr "خاموش شد. همه دستگاه‌ها دوباره می‌توانند وصل شوند."
+msgid "Turned off. All sites accept older devices again."
+msgstr "خاموش شد. همه سایت‌ها دوباره دستگاه‌های قدیمی را می‌پذیرند."
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -16862,6 +16945,10 @@ msgstr ""
 "انواع رویدادهایی که به این کانال می‌رسند. برای ارسال همه دسته‌ها، هیچ کدام را "
 "انتخاب نکنید."
 
+#. Used in the browser
+msgid "Which sites must accept older devices?"
+msgstr "کدام سایت‌ها باید دستگاه‌های قدیمی را بپذیرند؟"
+
 msgid "Which tabs show the stat cards and entry points"
 msgstr "زبانه‌هایی که کارت‌های آمار و نقاط ورود را نشان می‌دهند"
 
@@ -16877,10 +16964,6 @@ msgstr ""
 "خاموش بگذارید و بنر را تأیید کنید."
 
 #. Used in the browser
-msgid "Who still needs the old way?"
-msgstr "چه کسی هنوز به روش قدیمی نیاز دارد؟"
-
-#. Used in the browser
 msgid "Who would be locked out by post-quantum only?"
 msgstr "با فقط پساکوانتومی چه کسانی دسترسی خود را از دست می‌دهند؟"
 
@@ -16891,6 +16974,10 @@ msgid ""
 msgstr ""
 "اعداد صحیح از ۱ تا ۵۰۰۰۰، همه متفاوت، هنگام ذخیره مرتب می‌شوند. متغیر محیطی "
 "%(log_line_steps)s مقدارهای اولیه را تعیین می‌کند."
+
+#. Used in the browser
+msgid "Will accept older devices:"
+msgstr "دستگاه‌های قدیمی را خواهد پذیرفت:"
 
 msgid "Windows programs that use the encryption of Windows"
 msgstr "برنامه‌های Windows که از رمزنگاری خود Windows استفاده می‌کنند"
@@ -17311,6 +17398,12 @@ msgid "all {n} server down"
 msgid_plural "all {n} servers down"
 msgstr[0] "هر {n} سرور از دسترس خارج"
 msgstr[1] "هر {n} سرور از دسترس خارج"
+
+#. Used in the browser
+msgid "also accepts older devices"
+msgid_plural "also accept older devices"
+msgstr[0] "دستگاه‌های قدیمی را هم می‌پذیرد"
+msgstr[1] "دستگاه‌های قدیمی را هم می‌پذیرند"
 
 #, python-format
 msgid "and %(num)d more"
@@ -19344,10 +19437,10 @@ msgid "since {date}"
 msgstr "از {date}"
 
 #. Used in the browser
-msgid "site refuses older devices"
-msgid_plural "sites refuse older devices"
-msgstr[0] "سایت دستگاه‌های قدیمی را رد می‌کند"
-msgstr[1] "سایت دستگاه‌های قدیمی را رد می‌کنند"
+msgid "site is post-quantum only"
+msgid_plural "sites are post-quantum only"
+msgstr[0] "سایت فقط پساکوانتومی است"
+msgstr[1] "سایت فقط پساکوانتومی هستند"
 
 #. Used in the browser
 msgctxt "label"
@@ -19376,12 +19469,6 @@ msgstr "ایستا"
 #, python-brace-format
 msgid "status {codes}"
 msgstr "وضعیت {codes}"
-
-#. Used in the browser
-msgid "stays open to all devices"
-msgid_plural "stay open to all devices"
-msgstr[0] "برای همه دستگاه‌ها باز می‌ماند"
-msgstr[1] "برای همه دستگاه‌ها باز می‌مانند"
 
 #. Used in the browser
 msgid "sticky"
@@ -20675,13 +20762,13 @@ msgstr "{decErr} نمایش صفر ساختگی می‌بود، پس اینجا 
 
 #. Used in the browser
 #, python-brace-format
-msgid "{device} at home, {when}"
-msgstr "{device} در خانه، {when}"
+msgid "{device} from the internet, {when}"
+msgstr "{device} از اینترنت، {when}"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{device} on the internet, {when}"
-msgstr "{device} در اینترنت، {when}"
+msgid "{device} on your network, {when}"
+msgstr "{device} در شبکه شما، {when}"
 
 #. Used in the browser
 #, python-brace-format
@@ -21856,17 +21943,31 @@ msgstr[1] "{n} سرویس: {details}"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{n} site"
-msgid_plural "{n} sites"
-msgstr[0] "{n} سایت"
-msgstr[1] "{n} سایت"
+msgid "{n} site also accepts older devices."
+msgid_plural "{n} sites also accept older devices."
+msgstr[0] "{n} سایت دستگاه‌های قدیمی را هم می‌پذیرد."
+msgstr[1] "{n} سایت دستگاه‌های قدیمی را هم می‌پذیرند."
 
 #. Used in the browser
 #, python-brace-format
-msgid "{n} site refuses older devices."
-msgid_plural "{n} sites refuse older devices."
-msgstr[0] "{n} سایت دستگاه‌های قدیمی را رد می‌کند."
-msgstr[1] "{n} سایت دستگاه‌های قدیمی را رد می‌کنند."
+msgid "{n} site and Traefik Manager also accept older devices."
+msgid_plural "{n} sites and Traefik Manager also accept older devices."
+msgstr[0] "{n} سایت و Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرند."
+msgstr[1] "{n} سایت و Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager are post-quantum only."
+msgid_plural "{n} sites and Traefik Manager are post-quantum only."
+msgstr[0] "{n} سایت و Traefik Manager فقط پساکوانتومی هستند."
+msgstr[1] "{n} سایت و Traefik Manager فقط پساکوانتومی هستند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site is post-quantum only."
+msgid_plural "{n} sites are post-quantum only."
+msgstr[0] "{n} سایت فقط پساکوانتومی است."
+msgstr[1] "{n} سایت فقط پساکوانتومی هستند."
 
 #. Used in the browser
 #, python-brace-format
@@ -22239,16 +22340,6 @@ msgstr "{severity} و بالاتر"
 #, python-brace-format
 msgid "{share} of the encrypted requests were post-quantum."
 msgstr "{share} از درخواست‌های رمزنگاری‌شده پساکوانتومی بودند."
-
-#. Used in the browser
-#, python-brace-format
-msgid "{sites} and Traefik Manager stay open to all."
-msgstr "{sites} و Traefik Manager برای همه باز می‌مانند."
-
-#. Used in the browser
-#, python-brace-format
-msgid "{sites} stay open to all."
-msgstr "{sites} برای همه باز می‌مانند."
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 15:41-0500\n"
+"POT-Creation-Date: 2027-01-01 17:01-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -458,8 +458,11 @@ msgid ""
 msgstr "%(name)s v manager.yml není mapování položek. Opravte to v manager.yml"
 
 #, python-format
-msgid "%(name)s is a TCP route, which cannot be kept open here"
-msgstr "%(name)s je TCP trasa, kterou zde nelze nechat otevřenou"
+msgid ""
+"%(name)s is a TCP route, which cannot get a TLS profile for older devices "
+"here"
+msgstr ""
+"%(name)s je trasa TCP, která tu nemůže dostat profil TLS pro starší zařízení"
 
 #, python-format
 msgid ""
@@ -1276,6 +1279,14 @@ msgid "A label for the device this key belongs to."
 msgstr "Označení zařízení, ke kterému tento klíč patří."
 
 #, python-format
+msgid ""
+"A label or an entry point uses the TLS profile %(name)s, which Traefik "
+"Manager cannot change there"
+msgstr ""
+"Štítek nebo vstupní bod používá profil TLS %(name)s, který tam Traefik "
+"Manager nemůže změnit"
+
+#, python-format
 msgid "A middleware named %(name)s already exists"
 msgstr "Middleware s názvem %(name)s již existuje"
 
@@ -1477,8 +1488,29 @@ msgid "Accept PROXY protocol from everyone"
 msgstr "Přijímat PROXY protokol od všech"
 
 #. Used in the browser
+msgid "Accept older devices on another site"
+msgstr "Přijímat starší zařízení na dalším webu"
+
+#. Used in the browser
+msgid "Accept older devices on another site…"
+msgstr "Přijímat starší zařízení na dalším webu…"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Accept older devices: {names}"
+msgstr "Starší zařízení přijímají: {names}"
+
+#. Used in the browser
 msgid "Accepted"
 msgstr "Přijato"
+
+#. Used in the browser
+msgid "Accepts older devices"
+msgstr "Přijímá starší zařízení"
+
+#. Used in the browser
+msgid "Accepts older devices, so you can always get back in"
+msgstr "Přijímá starší zařízení, abyste se vždy mohli vrátit"
 
 msgid "Access Control"
 msgstr "Řízení přístupu"
@@ -1867,6 +1899,13 @@ msgstr ""
 msgid "After it finishes"
 msgstr "Po dokončení"
 
+msgid ""
+"After the restore older devices may no longer reach Traefik Manager. Look at "
+"Post-quantum only in TLS Options"
+msgstr ""
+"Po obnovení se starší zařízení k Traefik Manageru možná nedostanou. "
+"Podívejte se na Jen postkvantová v Možnostech TLS"
+
 #. Used in the browser
 msgid ""
 "Afterwards older devices cannot open Traefik Manager. You have to confirm it "
@@ -2081,6 +2120,16 @@ msgstr "Všechny z odběru, žádná nebyla vyvolána útokem na tohoto hosta"
 msgid "All plugins current"
 msgstr "Všechny pluginy aktuální"
 
+#. Used in the browser
+msgid "All sites accept older devices again. Your open pages keep working."
+msgstr ""
+"Všechny weby znovu přijímají starší zařízení. Vaše otevřené stránky fungují "
+"dál."
+
+#. Used in the browser
+msgid "All sites also accept older devices."
+msgstr "Všechny weby přijímají i starší zařízení."
+
 msgid "Allow any authenticated account"
 msgstr "Povolit jakýkoli ověřený účet"
 
@@ -2197,19 +2246,19 @@ msgstr ""
 #. Used in the browser
 msgid ""
 "An app reports a certificate or connection error? Its device is probably too "
-"old. Go back or press Change later, and keep that site open."
+"old. Go back or press Change later, and let that site accept older devices."
 msgstr ""
 "Aplikace hlásí chybu certifikátu nebo spojení? Její zařízení je nejspíš "
 "příliš staré. Vraťte se zpět nebo později stiskněte Změnit a nechte tento "
-"web otevřený."
+"web přijímat starší zařízení."
 
 #. Used in the browser
 msgid ""
 "An app reports a certificate or connection error? Its device is probably too "
-"old. Press Change and keep that site open."
+"old. Press Change and let that site accept older devices."
 msgstr ""
 "Aplikace hlásí chybu certifikátu nebo spojení? Její zařízení je nejspíš "
-"příliš staré. Stiskněte Změnit a nechte tento web otevřený."
+"příliš staré. Stiskněte Změnit a nechte tento web přijímat starší zařízení."
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -2809,8 +2858,8 @@ msgstr ""
 "uživatelských jmen"
 
 #. Used in the browser
-msgid "Becomes strict:"
-msgstr "Zpřísní se:"
+msgid "Becomes post-quantum only:"
+msgstr "Bude jen postkvantové:"
 
 msgctxt "heading"
 msgid "Behaviour"
@@ -2958,6 +3007,10 @@ msgctxt "tooltip"
 msgid "Cancel"
 msgstr "Zrušit"
 
+#. Used in the browser
+msgid "Cannot accept older devices here."
+msgstr "Tady nemůže přijímat starší zařízení."
+
 msgid "Cannot reach agent"
 msgstr "Nelze se spojit s agentem"
 
@@ -2993,10 +3046,6 @@ msgstr "Nelze přečíst konfigurační adresář"
 
 msgid "Cannot read the config file"
 msgstr "Nelze přečíst konfigurační soubor"
-
-#. Used in the browser
-msgid "Cannot stay open here."
-msgstr "Tady nemůže zůstat otevřené."
 
 #. Used in the browser
 msgid "Cannot tell"
@@ -5517,17 +5566,6 @@ msgid "Every client that reaches Traefik"
 msgstr "Všichni klienti, kteří se dostanou k Traefiku"
 
 #. Used in the browser
-msgid ""
-"Every device can connect to all sites again. Your open pages keep working."
-msgstr ""
-"Všechna zařízení se znovu dostanou na všechny weby. Vaše otevřené stránky "
-"fungují dál."
-
-#. Used in the browser
-msgid "Every device can connect."
-msgstr "Připojit se může každé zařízení."
-
-#. Used in the browser
 #, python-brace-format
 msgid ""
 "Every duration in this window belongs to a connection Traefik held open "
@@ -6070,6 +6108,15 @@ msgstr "Dokončit nastavení"
 msgid "Firefox on computers and Android"
 msgstr "Firefox na počítačích a Androidu"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"First create a TLS profile named {name} with minimum version TLS 1.2 in TLS "
+"Options. Then add this label to the container:"
+msgstr ""
+"Nejprve v Možnostech TLS vytvořte profil TLS s názvem {name} a minimální "
+"verzí TLS 1.2. Potom přidejte kontejneru tento štítek:"
+
 msgid "Fit to screen"
 msgstr "Přizpůsobit obrazovce"
 
@@ -6311,10 +6358,6 @@ msgstr "Začít"
 
 msgid "Get the agent compose"
 msgstr "Získat compose agenta"
-
-#. Used in the browser
-msgid "Get the sites ready that stay open"
-msgstr "Připravit weby, které zůstanou otevřené"
 
 msgctxt "button"
 msgid "Git"
@@ -7145,6 +7188,11 @@ msgstr ""
 "Není jisté, že Traefik čte %(file)s, kde je profil TLS default. Přesuňte "
 "profil do souboru s některou z vašich tras"
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads the file with the TLS profile %(name)s"
+msgstr "Není jisté, že Traefik čte soubor s profilem TLS %(name)s"
+
 msgid ""
 "It is not certain that you can still reach Traefik Manager afterwards. "
 "Confirm that you know the way back"
@@ -7154,11 +7202,10 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"It is not known which sites an older device uses. Keep those open that you "
-"use with one."
+"It is not known which sites an older device uses. Add those you use with one."
 msgstr ""
-"Není známo, které weby starší zařízení používá. Nechte otevřené ty, které s "
-"ním používáte."
+"Není známo, které weby starší zařízení používá. Přidejte ty, které s ním "
+"používáte."
 
 #. Used in the browser
 msgid "It is on. Does everything work?"
@@ -7192,14 +7239,6 @@ msgstr "Ponechat (výchozí)"
 #. Used in the browser
 msgid "Keep - allow aliased headers"
 msgstr "Ponechat: povolit aliasované hlavičky"
-
-#. Used in the browser
-msgid "Keep another site open"
-msgstr "Nechat otevřený další web"
-
-#. Used in the browser
-msgid "Keep another site open…"
-msgstr "Nechat otevřený další web…"
 
 #. Used in the browser
 msgid "Keep it"
@@ -8605,8 +8644,8 @@ msgstr ""
 "neúplné."
 
 #. Used in the browser
-msgid "No old device seen"
-msgstr "Žádné staré zařízení nebylo vidět"
+msgid "No older device seen"
+msgstr "Žádné starší zařízení nebylo vidět"
 
 #. Used in the browser
 msgid "No one has tripped a scenario"
@@ -8762,6 +8801,14 @@ msgstr "Filtru neodpovídají žádné služby"
 msgid "No settings match your search"
 msgstr "Hledání neodpovídá žádné nastavení"
 
+#. Used in the browser
+msgid "No site accepts older devices."
+msgstr "Žádný web nepřijímá starší zařízení."
+
+#. Used in the browser
+msgid "No site is post-quantum only."
+msgstr "Žádný web není jen postkvantový."
+
 msgid "No static config entries match your search"
 msgstr "Hledání neodpovídá žádná položka statické konfigurace"
 
@@ -8888,18 +8935,23 @@ msgstr "Nestaženo"
 
 #. Used in the browser
 msgid ""
-"Not finished. All sites are open to every device until you go on. Without an "
+"Not finished. All sites accept older devices until you go on. Without an "
 "answer, Traefik Manager goes back by itself."
 msgstr ""
-"Nedokončeno. Všechny weby jsou otevřené každému zařízení, dokud nebudete "
+"Nedokončeno. Všechny weby přijímají starší zařízení, dokud nebudete "
 "pokračovat. Bez odpovědi se Traefik Manager sám vrátí."
 
 #. Used in the browser
 msgid ""
-"Not finished. The sites that stay open are ready, and nothing is strict yet."
+"Not finished. The sites that accept older devices are ready, and nothing is "
+"post-quantum only yet."
 msgstr ""
-"Nedokončeno. Weby, které zůstanou otevřené, jsou připravené a nic zatím není "
-"přísné."
+"Nedokončeno. Weby, které přijímají starší zařízení, jsou připravené a nic "
+"zatím není jen postkvantové."
+
+#. Used in the browser
+msgid "Not finished. Without an answer, Traefik Manager goes back by itself."
+msgstr "Nedokončeno. Bez odpovědi se Traefik Manager sám vrátí."
 
 msgid "Not found"
 msgstr "Nenalezeno"
@@ -9007,10 +9059,11 @@ msgstr "Nic není skryto. Kartu skryjete pomocí tužky na ní."
 
 #. Used in the browser
 msgid ""
-"Nothing is strict yet. These addresses did not pass the test with an older "
-"device:"
+"Nothing is post-quantum only yet. These addresses did not pass the test with "
+"an older device:"
 msgstr ""
-"Nic zatím není přísné. Tyto adresy neprošly testem se starším zařízením:"
+"Nic zatím není jen postkvantové. Tyto adresy neprošly testem se starším "
+"zařízením:"
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -9361,8 +9414,8 @@ msgstr ""
 "odmítnuti."
 
 #. Used in the browser
-msgid "Only Traefik Manager stays open to all."
-msgstr "Pro všechny zůstává otevřený jen Traefik Manager."
+msgid "Only Traefik Manager also accepts older devices."
+msgstr "Starší zařízení přijímá jen Traefik Manager."
 
 msgid "Only after it is switched on by hand"
 msgstr "Až po ručním zapnutí"
@@ -9566,10 +9619,6 @@ msgstr "Otevřít tuto trasu"
 
 msgid "Opens the interactive API reference."
 msgstr "Otevře interaktivní referenci API."
-
-#. Used in the browser
-msgid "Opens:"
-msgstr "Otevře se:"
 
 #. Used in the browser
 msgctxt "title"
@@ -10162,6 +10211,10 @@ msgstr "Prefixy %(one_per_line)s"
 msgctxt "label"
 msgid "Preload"
 msgstr "Preload"
+
+#. Used in the browser
+msgid "Prepare the sites that accept older devices"
+msgstr "Připravit weby, které přijímají starší zařízení"
 
 #. Used in the browser
 msgid ""
@@ -11710,6 +11763,14 @@ msgstr "Zde se zobrazí trasy uložené v etcd"
 msgid "Routes the check cannot see"
 msgstr "Trasy, které kontrola nevidí"
 
+#, python-format
+msgid ""
+"Routes use the TLS profile %(name)s, but Traefik Manager does not see the "
+"file it is in"
+msgstr ""
+"Trasy používají profil TLS %(name)s, ale Traefik Manager nevidí soubor, ve "
+"kterém je"
+
 #. Used in the browser
 msgid "Routes with clients that would be locked out"
 msgstr "Trasy s klienty, kteří by zůstali venku"
@@ -11955,10 +12016,11 @@ msgstr "Uloženo."
 
 #. Used in the browser
 msgid ""
-"Saved. If a device has trouble later, press Change and keep its site open."
+"Saved. If a device has trouble later, press Change and let its site accept "
+"older devices."
 msgstr ""
 "Uloženo. Bude-li mít některé zařízení později potíže, stiskněte Změnit a "
-"nechte jeho web otevřený."
+"nechte jeho web přijímat starší zařízení."
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -13070,19 +13132,6 @@ msgstr "Stav: %(status)s"
 msgid "Status: {entry}"
 msgstr "Stav: {entry}"
 
-#. Used in the browser
-#, python-brace-format
-msgid "Stay open: {names}"
-msgstr "Zůstanou otevřené: {names}"
-
-#. Used in the browser
-msgid "Stays open"
-msgstr "Zůstává otevřený"
-
-#. Used in the browser
-msgid "Stays open, so you can get back in"
-msgstr "Zůstává otevřený, abyste se mohli vrátit"
-
 #, python-format
 msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
@@ -13183,11 +13232,6 @@ msgstr "Stream routery"
 
 msgid "Stream the request body to the mirrors"
 msgstr "Streamovat tělo požadavku do zrcadel"
-
-#. Used in the browser
-msgctxt "state"
-msgid "Strict"
-msgstr "Přísný"
 
 #. Used in the browser
 msgid "Strict HTTP servers transports"
@@ -13725,14 +13769,43 @@ msgstr ""
 "opravte název."
 
 #, python-format
+msgid "The TLS profile %(name)s asks for a client certificate"
+msgstr "Profil TLS %(name)s vyžaduje klientský certifikát"
+
+#, python-format
 msgid ""
-"The TLS profile %(name)s keeps the way to Traefik Manager open for every "
-"device. It cannot be changed, renamed or removed while it does. If you no "
-"longer need it, first use %(off)s, then %(unkeep)s"
+"The TLS profile %(name)s has other settings than your profile default had"
+msgstr "Profil TLS %(name)s má jiná nastavení, než měl váš profil default"
+
+#, python-format
+msgid "The TLS profile %(name)s is in more than one file"
+msgstr "Profil TLS %(name)s je ve více souborech"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot "
+"be changed that way, renamed or removed while it does. If you no longer need "
+"it, first use %(off)s, then %(unkeep)s"
 msgstr ""
-"TLS profil %(name)s drží cestu k Traefik Manageru otevřenou pro každé "
-"zařízení. Dokud to dělá, nelze ho změnit, přejmenovat ani odstranit. Pokud "
-"ho už nepotřebujete, použijte nejdřív „%(off)s“, potom „%(unkeep)s“"
+"Díky profilu TLS %(name)s se starší zařízení dostanou k Traefik Manageru. "
+"Dokud to tak je, nelze ho takto změnit, přejmenovat ani odebrat. Pokud ho už "
+"nepotřebujete, použijte nejprve %(off)s, potom %(unkeep)s"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach sites you chose, for "
+"example %(route)s. It cannot refuse them, be renamed or be removed while it "
+"is needed. First press Change in TLS Options and make those sites post-"
+"quantum only"
+msgstr ""
+"Díky profilu TLS %(name)s se starší zařízení dostanou na weby, které jste "
+"vybrali, například %(route)s. Dokud je potřeba, nemůže je odmítat a nelze ho "
+"přejmenovat ani odebrat. Nejprve stiskněte Změnit v Možnostech TLS a "
+"nastavte tyto weby jako jen postkvantové"
+
+#, python-format
+msgid "The TLS profile %(name)s refuses older devices"
+msgstr "Profil TLS %(name)s odmítá starší zařízení"
 
 #, python-format
 msgid "The TLS profile %(profile)s takes only post-quantum encryption"
@@ -13759,8 +13832,8 @@ msgstr ""
 "TLS profil default není to, co zapsal Traefik Manager. Prohlédněte si ho, "
 "než se vrátíte"
 
-msgid "The TLS profile tm-compatible was removed from your routes"
-msgstr "Profil TLS tm-compatible byl z vašich tras odebrán"
+msgid "The TLS profile for older devices was removed from your routes"
+msgstr "Profil TLS pro starší zařízení byl z vašich tras odebrán"
 
 #, python-format
 msgid ""
@@ -14128,11 +14201,11 @@ msgstr ""
 "přečíst soubor CA"
 
 msgid ""
-"The files of this agent could not be read, so it is not certain that the way "
-"to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+"The files of this agent could not be read, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
 msgstr ""
-"Soubory tohoto agenta nebylo možné přečíst, takže není jisté, že cesta k "
-"Traefik Manageru zůstane otevřená. Podívejte se na Pouze postkvantové v "
+"Soubory tohoto agenta nelze přečíst, takže není jisté, že se starší zařízení "
+"k Traefik Manageru ještě dostanou. Podívejte se na Jen postkvantová v "
 "Možnostech TLS"
 
 #. Used in the browser
@@ -14504,13 +14577,6 @@ msgstr ""
 "chcete-li seřadit celé okno."
 
 msgid ""
-"The restored files no longer keep the way to Traefik Manager open for every "
-"device. Look at Post-quantum only in TLS Options"
-msgstr ""
-"Obnovené soubory už nedrží cestu k Traefik Manageru otevřenou pro každé "
-"zařízení. Podívejte se na Pouze postkvantové v Možnostech TLS"
-
-msgid ""
 "The restored files switch this server to post-quantum only. Older devices "
 "are refused now"
 msgstr ""
@@ -14708,16 +14774,13 @@ msgstr ""
 msgid "The settings cannot be read"
 msgstr "Nastavení nelze přečíst"
 
-msgid "The sites that stay open have their TLS profile"
-msgstr "Weby, které zůstanou otevřené, mají svůj profil TLS"
+msgid "The sites that accept older devices have their TLS profile"
+msgstr "Weby, které přijímají starší zařízení, mají svůj profil TLS"
 
 #. Used in the browser
 #, python-brace-format
-msgid ""
-"The sites that stayed open still have the TLS profile {name}. It does no "
-"harm."
-msgstr ""
-"Weby, které zůstaly otevřené, mají stále profil TLS {name}. Ničemu nevadí."
+msgid "The sites you chose still have the TLS profile {name}. It does no harm."
+msgstr "Weby, které jste vybrali, mají stále profil TLS {name}. Ničemu nevadí."
 
 #, python-format
 msgid ""
@@ -15042,6 +15105,11 @@ msgstr "Tyto trasy nemají vlastní TLS profil a používají %(name)s: %(routes
 
 #. Used in the browser
 #, python-brace-format
+msgid "These routes move from the TLS profile {old} to {name}: {names}"
+msgstr "Tyto trasy přecházejí z profilu TLS {old} na {name}: {names}"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
 "removes them for you, and writes the middleware that uses them."
@@ -15058,11 +15126,11 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
-"These sites were used by a device that cannot do post-quantum encryption, or "
-"are open already. Keep them open, or that device is refused."
+"These sites were used by a device without post-quantum encryption, or accept "
+"older devices already. Switch a site off to make it post-quantum only."
 msgstr ""
-"Tyto weby používalo zařízení, které neumí postkvantové šifrování, nebo jsou "
-"už otevřené. Nechte je otevřené, jinak bude zařízení odmítnuto."
+"Tyto weby používalo zařízení bez postkvantového šifrování, nebo už přijímají "
+"starší zařízení. Vypněte web, aby byl jen postkvantový."
 
 #. Used in the browser
 msgid ""
@@ -15178,18 +15246,18 @@ msgstr "Tento prohlížeč umí postkvantové šifrování"
 
 #. Used in the browser
 msgid ""
-"This browser cannot do post-quantum encryption. It reaches only what stays "
-"open"
+"This browser cannot do post-quantum encryption. It reaches only sites that "
+"accept older devices"
 msgstr ""
-"Tento prohlížeč neumí postkvantové šifrování. Dostane se jen tam, kde "
-"zůstává otevřeno"
+"Tento prohlížeč neumí postkvantové šifrování. Dostane se jen na weby, které "
+"přijímají starší zařízení"
 
 msgid ""
 "This browser did not show that it can do post-quantum encryption, so it "
-"could not open Traefik Manager any more. Nothing is strict yet"
+"could not open Traefik Manager any more. Nothing is post-quantum only yet"
 msgstr ""
 "Tento prohlížeč neukázal, že umí postkvantové šifrování, takže by Traefik "
-"Manager už neotevřel. Nic zatím není přísné"
+"Manager už neotevřel. Nic zatím není jen postkvantové"
 
 msgid ""
 "This browser did not show that it can do post-quantum encryption. Confirm "
@@ -15467,11 +15535,11 @@ msgstr "Časové limity"
 
 #. Used in the browser
 msgid ""
-"To get there, all sites are open to every device until this page is back in "
+"To get there, all sites accept older devices until this page is back in "
 "contact."
 msgstr ""
-"Než se to dokončí, jsou všechny weby otevřené každému zařízení, dokud nebude "
-"tato stránka znovu ve spojení."
+"Než se to dokončí, přijímají všechny weby starší zařízení, dokud nebude tato "
+"stránka znovu ve spojení."
 
 #. Used in the browser
 #, python-brace-format
@@ -15769,6 +15837,18 @@ msgstr ""
 "Odznak verze Traefik Manageru, zvýrazní se, když je k dispozici aktualizace."
 
 #. Used in the browser
+msgid "Traefik Manager accepts older devices"
+msgstr "Traefik Manager přijímá starší zařízení"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot accept older devices here. I know how to undo this on "
+"the server."
+msgstr ""
+"Traefik Manager tu nemůže přijímat starší zařízení. Vím, jak to na serveru "
+"vrátit."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik Manager cannot edit {names}, because another provider such as Docker "
@@ -15790,13 +15870,13 @@ msgstr[2] ""
 "middleware neodeberete."
 
 msgid ""
-"Traefik Manager cannot keep its own address open here, and the access log "
-"does not show which encryption a browser uses. So nobody could confirm the "
-"switch safely"
+"Traefik Manager cannot let older devices reach its own address here, and the "
+"access log does not show which encryption a browser uses. So nobody could "
+"confirm the switch safely"
 msgstr ""
-"Traefik Manager tu nemůže nechat otevřenou vlastní adresu a access log "
-"neukazuje, jaké šifrování prohlížeč používá. Nikdo by tedy nemohl přepnutí "
-"bezpečně potvrdit"
+"Traefik Manager tu nemůže pustit starší zařízení na vlastní adresu a access "
+"log neukazuje, jaké šifrování prohlížeč používá. Nikdo by tedy nemohl "
+"přepnutí bezpečně potvrdit"
 
 msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
@@ -15820,12 +15900,6 @@ msgstr ""
 msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
 msgstr "Traefik Manager nevidí, co TLS profil %(profile)s povoluje"
 
-#. Used in the browser
-msgid ""
-"Traefik Manager cannot stay open here. I know how to undo this on the server."
-msgstr ""
-"Traefik Manager tu nemůže zůstat otevřený. Vím, jak to na serveru vrátit."
-
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -15842,10 +15916,10 @@ msgstr "Traefik Manager se zatím nemohl vrátit. Zkouší to znovu."
 
 msgid ""
 "Traefik Manager could not reach this agent with post-quantum encryption, so "
-"it would lose it. Nothing is strict yet"
+"it would lose it. Nothing is post-quantum only yet"
 msgstr ""
 "Traefik Manager se k tomuto agentovi nedostal s postkvantovým šifrováním, "
-"takže by ho ztratil. Nic zatím není přísné"
+"takže by ho ztratil. Nic zatím není jen postkvantové"
 
 msgid "Traefik Manager documentation."
 msgstr "Dokumentace Traefik Manageru."
@@ -15885,8 +15959,12 @@ msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager byl nainstalován jako aplikace."
 
 #. Used in the browser
-msgid "Traefik Manager is strict here too"
-msgstr "Traefik Manager je tu také přísný"
+msgid "Traefik Manager is post-quantum only too"
+msgstr "Traefik Manager je také jen postkvantový"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only."
+msgstr "Traefik Manager je jen postkvantový."
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -15916,10 +15994,10 @@ msgstr "Traefik Manager nyní spravuje {name}"
 #, python-brace-format
 msgid ""
 "Traefik Manager reaches this agent through the same Traefik, at {host}. It "
-"could lose the agent when that address becomes strict."
+"could lose the agent when that address becomes post-quantum only."
 msgstr ""
 "Traefik Manager se k tomuto agentovi dostává přes stejný Traefik, na {host}. "
-"Když se tato adresa zpřísní, mohl by agenta ztratit."
+"Když bude tato adresa jen postkvantová, mohl by agenta ztratit."
 
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
@@ -15939,12 +16017,8 @@ msgstr ""
 "nerestartujete Traefik."
 
 #. Used in the browser
-msgid "Traefik Manager refuses older devices too"
-msgstr "Traefik Manager také odmítá starší zařízení"
-
-#. Used in the browser
-msgid "Traefik Manager remembers which sites you kept open."
-msgstr "Traefik Manager si pamatuje, které weby jste nechali otevřené."
+msgid "Traefik Manager remembers which sites accept older devices."
+msgstr "Traefik Manager si pamatuje, které weby přijímají starší zařízení."
 
 #. Used in the browser
 #, python-brace-format
@@ -15957,12 +16031,13 @@ msgstr[1] ""
 msgstr[2] ""
 "Traefik Manager ho odebere z {n} tras ve vašich konfiguračních souborech."
 
-#. Used in the browser
-msgid "Traefik Manager stays open to every device"
-msgstr "Traefik Manager zůstává otevřený každému zařízení"
-
 msgid "Traefik Manager update available"
 msgstr "Je k dispozici aktualizace Traefik Manageru"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik Manager uses {name} instead."
+msgstr "Traefik Manager místo toho používá {name}."
 
 msgid "Traefik Manager version"
 msgstr "Verze Traefik Manageru"
@@ -16027,12 +16102,12 @@ msgid "Traefik did not say which routes it serves"
 msgstr "Traefik nesdělil, které trasy obsluhuje"
 
 msgid ""
-"Traefik did not say which routes it serves, so it is not certain that the "
-"way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"
+"Traefik did not say which routes it serves, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
 msgstr ""
-"Traefik nesdělil, které trasy obsluhuje, takže není jisté, že cesta k "
-"Traefik Manageru zůstane otevřená. Podívejte se na Pouze postkvantové v "
-"Možnostech TLS"
+"Traefik neřekl, které trasy obsluhuje, takže není jisté, že se starší "
+"zařízení k Traefik Manageru ještě dostanou. Podívejte se na Jen postkvantová "
+"v Možnostech TLS"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -16438,8 +16513,8 @@ msgid "Turn post-quantum only off first"
 msgstr "Nejprve vypněte Jen postkvantová"
 
 #. Used in the browser
-msgid "Turned off. Every device can connect again."
-msgstr "Vypnuto. Znovu se může připojit každé zařízení."
+msgid "Turned off. All sites accept older devices again."
+msgstr "Vypnuto. Všechny weby znovu přijímají starší zařízení."
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -17047,6 +17122,10 @@ msgstr ""
 "Které druhy událostí se dostanou do tohoto kanálu. Pokud nevyberete nic, "
 "odešlou se všechny kategorie."
 
+#. Used in the browser
+msgid "Which sites must accept older devices?"
+msgstr "Které weby musí přijímat starší zařízení?"
+
 msgid "Which tabs show the stat cards and entry points"
 msgstr "Na kterých kartách se zobrazují statistiky a vstupní body"
 
@@ -17062,10 +17141,6 @@ msgstr ""
 "přihlášení nechat vypnuté a banner potvrdit."
 
 #. Used in the browser
-msgid "Who still needs the old way?"
-msgstr "Kdo ještě potřebuje starý způsob?"
-
-#. Used in the browser
 msgid "Who would be locked out by post-quantum only?"
 msgstr "Kdo by při pouze postkvantovém šifrování zůstal venku?"
 
@@ -17076,6 +17151,10 @@ msgid ""
 msgstr ""
 "Celá čísla od 1 do 50000, všechna různá, při uložení se seřadí. Počáteční "
 "hodnoty nastavuje proměnná prostředí %(log_line_steps)s."
+
+#. Used in the browser
+msgid "Will accept older devices:"
+msgstr "Bude přijímat starší zařízení:"
 
 msgid "Windows programs that use the encryption of Windows"
 msgstr "Programy pro Windows, které používají šifrování Windows"
@@ -17495,6 +17574,13 @@ msgid_plural "all {n} servers down"
 msgstr[0] "všechny servery ({n}) nedostupné"
 msgstr[1] "všechny servery ({n}) nedostupné"
 msgstr[2] "všechny servery ({n}) nedostupné"
+
+#. Used in the browser
+msgid "also accepts older devices"
+msgid_plural "also accept older devices"
+msgstr[0] "přijímá i starší zařízení"
+msgstr[1] "přijímají i starší zařízení"
+msgstr[2] "přijímá i starší zařízení"
 
 #, python-format
 msgid "and %(num)d more"
@@ -19547,11 +19633,11 @@ msgid "since {date}"
 msgstr "od {date}"
 
 #. Used in the browser
-msgid "site refuses older devices"
-msgid_plural "sites refuse older devices"
-msgstr[0] "web odmítá starší zařízení"
-msgstr[1] "weby odmítají starší zařízení"
-msgstr[2] "webů odmítá starší zařízení"
+msgid "site is post-quantum only"
+msgid_plural "sites are post-quantum only"
+msgstr[0] "web je jen postkvantový"
+msgstr[1] "weby jsou jen postkvantové"
+msgstr[2] "webů je jen postkvantových"
 
 #. Used in the browser
 msgctxt "label"
@@ -19580,13 +19666,6 @@ msgstr "statickou"
 #, python-brace-format
 msgid "status {codes}"
 msgstr "status {codes}"
-
-#. Used in the browser
-msgid "stays open to all devices"
-msgid_plural "stay open to all devices"
-msgstr[0] "zůstává otevřený všem zařízením"
-msgstr[1] "zůstávají otevřené všem zařízením"
-msgstr[2] "zůstává otevřených všem zařízením"
 
 #. Used in the browser
 msgid "sticky"
@@ -20997,13 +21076,13 @@ msgstr "{decErr} Nula by byla výmysl, proto se zde neuvádí nic"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{device} at home, {when}"
-msgstr "{device} doma, {when}"
+msgid "{device} from the internet, {when}"
+msgstr "{device} z internetu, {when}"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{device} on the internet, {when}"
-msgstr "{device} na internetu, {when}"
+msgid "{device} on your network, {when}"
+msgstr "{device} ve vaší síti, {when}"
 
 #. Used in the browser
 #, python-brace-format
@@ -22311,19 +22390,35 @@ msgstr[2] "{n} služeb: {details}"
 
 #. Used in the browser
 #, python-brace-format
-msgid "{n} site"
-msgid_plural "{n} sites"
-msgstr[0] "{n} web"
-msgstr[1] "{n} weby"
-msgstr[2] "{n} webů"
+msgid "{n} site also accepts older devices."
+msgid_plural "{n} sites also accept older devices."
+msgstr[0] "{n} web přijímá i starší zařízení."
+msgstr[1] "{n} weby přijímají i starší zařízení."
+msgstr[2] "{n} webů přijímá i starší zařízení."
 
 #. Used in the browser
 #, python-brace-format
-msgid "{n} site refuses older devices."
-msgid_plural "{n} sites refuse older devices."
-msgstr[0] "{n} web odmítá starší zařízení."
-msgstr[1] "{n} weby odmítají starší zařízení."
-msgstr[2] "{n} webů odmítá starší zařízení."
+msgid "{n} site and Traefik Manager also accept older devices."
+msgid_plural "{n} sites and Traefik Manager also accept older devices."
+msgstr[0] "{n} web a Traefik Manager přijímají i starší zařízení."
+msgstr[1] "{n} weby a Traefik Manager přijímají i starší zařízení."
+msgstr[2] "{n} webů a Traefik Manager přijímají i starší zařízení."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager are post-quantum only."
+msgid_plural "{n} sites and Traefik Manager are post-quantum only."
+msgstr[0] "{n} web a Traefik Manager jsou jen postkvantové."
+msgstr[1] "{n} weby a Traefik Manager jsou jen postkvantové."
+msgstr[2] "{n} webů a Traefik Manager jsou jen postkvantové."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site is post-quantum only."
+msgid_plural "{n} sites are post-quantum only."
+msgstr[0] "{n} web je jen postkvantový."
+msgstr[1] "{n} weby jsou jen postkvantové."
+msgstr[2] "{n} webů je jen postkvantových."
 
 #. Used in the browser
 #, python-brace-format
@@ -22742,16 +22837,6 @@ msgstr "{severity} a vyšší"
 #, python-brace-format
 msgid "{share} of the encrypted requests were post-quantum."
 msgstr "{share} šifrovaných požadavků bylo postkvantových."
-
-#. Used in the browser
-#, python-brace-format
-msgid "{sites} and Traefik Manager stay open to all."
-msgstr "Všem zůstává otevřeno: {sites} a Traefik Manager."
-
-#. Used in the browser
-#, python-brace-format
-msgid "{sites} stay open to all."
-msgstr "Všem zůstává otevřeno: {sites}."
 
 #. Used in the browser
 #, python-brace-format
