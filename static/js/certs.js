@@ -908,7 +908,15 @@ function _pqCardHtml() {
 
 function _pqLabel(label) { return label ? `<br>${th('Add this label to the container:')} <code dir="ltr">${_esc(label)}</code>` : ''; }
 
+function _pqPlaces() {
+    const tab = document.getElementById('tab-tls');
+    if (!tab || document.getElementById('pqPanel')) return;
+    tab.insertAdjacentHTML('afterbegin', '<div id="pqCard"></div>');
+    document.getElementById('tlsOptionsModal').insertAdjacentHTML('afterend', '<div class="detail-backdrop" id="pqPanelBackdrop" onclick="pqClose()"></div><div class="detail-panel detail-panel-form pqw" id="pqPanel" role="dialog" aria-modal="true" aria-labelledby="pqTitle"></div>');
+}
+
 function _pqPaint() {
+    _pqPlaces();
     const box = document.getElementById('pqCard');
     if (!box) return;
     const held = box.contains(document.activeElement) ? document.activeElement.dataset?.pq : '';
@@ -917,6 +925,7 @@ function _pqPaint() {
 }
 
 function _pqShow(step, title, body, foot, bars) {
+    _pqPlaces();
     const panel = document.getElementById('pqPanel'), fresh = !panel.classList.contains('open');
     _pq.step = step;
     clearInterval(_pq.timer);
