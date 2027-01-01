@@ -40,9 +40,8 @@ func (g *HTTPGetter) tlsProxies() map[string]bool {
 	if proxy == nil {
 		proxy = http.ProxyFromEnvironment
 	}
-	for _, probe := range []string{"http://reach.invalid/", "https://reach.invalid/"} {
-		req, _ := http.NewRequest(http.MethodGet, probe, nil)
-		if u, err := proxy(req); err == nil && u != nil && u.Scheme == "https" && net.ParseIP(u.Hostname()) == nil {
+	for _, scheme := range []string{"http", "https"} {
+		if u, err := proxy(&http.Request{URL: &url.URL{Scheme: scheme, Host: "reach.invalid", Path: "/"}}); err == nil && u != nil && u.Scheme == "https" && net.ParseIP(u.Hostname()) == nil {
 			out[strings.ToLower(u.Hostname())] = true
 		}
 	}
