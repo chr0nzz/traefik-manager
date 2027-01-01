@@ -126,6 +126,7 @@ These rules hold for every request that changes a dynamic or static config file,
 |---|---|
 | Comments, anchors, templates | Kept. In a file with anchors, merge keys, tags or comments at the edited entry, only the lines that change are written |
 | `409` | The edit is not safe, or something it needs is not there. `message` or `error` says why, mostly with file and line, and often with a `code` and `params`. Nothing is written |
+| `400` with `curve_no_field` | `curvePreferences` was added to a servers transport, and this server's Traefik would not read the file any more. Nothing is written |
 | `400` with `curve_not_accepted` or `curve_none_accepted` | A name was added to `curvePreferences` that this server's Traefik does not accept. `params` has `names`, `version` and `accepted`. Nothing is written |
 | `200` with `warnings` | Saved, with something to check: a list of texts. For example the Traefik version is not known, so new names in `curvePreferences` were not checked |
 | `409` with `raw_file_changed` | The file changed on disk during the edit. Send it again |
@@ -844,51 +845,68 @@ Says whether a server could accept only post-quantum encryption without locking 
 
 ### `GET /api/post-quantum-only`
 
-What each step would change on one server. Changes nothing.
+The state of one server and its sites. Changes nothing.
 
 | Query param | Description |
 |---|---|
 | `server` | Agent id. Omit it for the Host |
 | `hostname`, `port` | The name and port under which you open TM. The host of the request is always used |
-| `file` | File for a new profile `default` |
-| `test` | `1`: tests the way to TM over new connections without post-quantum encryption. Answers with `way` |
 | `after` | `1`: only asks Traefik about errors and tries two handshakes. Answers with `after` |
 | `mark` | `new` gives a mark. Ask again with that mark from the browser to test |
-| `curve` | A used mark: what the access log says about that request. `browser` is `pq`, `classic` or `unknown` with a `reason` |
+| `curve` | A used mark: what the access log says about that request. `browser` is `pq`, `classic` or `unknown` |
 
 | Field | Description |
 |---|---|
 | `state` | `off`, `on`, `changed` (somebody changed what TM wrote) or `by_hand` (strict, but not by TM) |
-| `undone` | TM has a note that it is on, but the file says otherwise |
-| `keep`, `on`, `off`, `unkeep` | The four steps, each with `offer`, `reasons`, `changes` (lines per file) and `seen` |
-| `own` | The way to TM: `open`, `keep` (step 1 can keep it open), `blocked` (it cannot, see `why`) or `none` |
-| `also` | Other routes that lead to TM |
-| `silent` | Hosts whose service did not answer in time, so TM does not know whether they lead here too |
+| `left` | Seconds until TM goes back by itself, `0` when nothing waits for an answer |
+| `more` | The longer time was used already |
+| `late` | The time is over, and TM could not go back yet |
+| `wait` | The sites that stay open are ready, nothing is strict yet |
+| `went` | How the last switch ended: empty, `auto` (nobody confirmed) or `changed` (could not go back completely) |
+| `strict`, `open` | Number of sites |
+| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: proposed to stay open. `listed`: shown in the first step. `signIn`: a sign-in page. `seen`: devices without post-quantum encryption, `ago` in days |
+| `tm` | The way to TM: `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none` |
+| `prove` | Confirming needs a mark from a browser with post-quantum encryption |
+| `offer`, `reasons` | Whether it can be switched, and why not |
+| `counted` | What the daily counts hold. `names` is `false` while the log leaves the `User-Agent` out |
 | `idle` | Seconds until Traefik ends a silent connection |
-| `covered`, `apart`, `passthrough` | Routes that take only post-quantum afterwards, routes with a profile of their own, routes Traefik passes through |
-| `way[].result` | `ok`, `front` (something in front of TM answered), `misdirected` (421), `refused`, `certificate` (Traefik asks for a client certificate, so it cannot be tested) or `unknown` |
 
 ### `POST /api/post-quantum-only`
 
-Session with CSRF token, or an API key.
+Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `confirm`.
 
 ```json
-{ "server": "", "do": "keep", "seen": "3b585d5185e98c8954d904e5" }
+{ "server": "", "do": "look", "open": ["jellyfin@file"] }
 ```
+
+| `do` | |
+|---|---|
+| `look` | What would be written when the sites in `open` stay open and all others are strict. Answers with `changes` and `seen`. Changes nothing |
+| `prepare` | Gives the sites in `open` and TM their TLS profile. `next` is `false` when nothing has to become strict afterwards |
+| `on` | Tests the sites in `open`, then switches all others. TM goes back after 60 seconds without `confirm` |
+| `confirm` | It stays on |
+| `more` | 5 more minutes, once |
+| `back` | The same devices can connect as before. `409` with `too_late` when somebody confirmed already |
+| `off` | Turns it off, the sites keep their profile |
+| `unkeep` | Removes `tm-compatible` from the routes, only while it is off |
 
 | Field | Description |
 |---|---|
-| `do` | `keep` (step 1), `on` (step 2), `off` (allow all devices again) or `unkeep` (clean-up), required |
-| `seen` | From the same step of the `GET` call. Not needed for `off` |
-| `accept` | For `on`: the result of the check, needed unless it is `ready` |
-| `lockout` | `true`: for `on` when the way to TM is not open and tested, for `unkeep` while it is on |
-| `force` | `true`: for `off` from `changed` or `by_hand`, for `unkeep` when TM has no note about it |
+| `open` | Ids from `rows`, for `look`, `prepare` and `on` |
+| `seen` | From `look`, for `prepare` and `on` |
+| `lockout` | `true`: for `on` when TM cannot be kept open |
+| `anyway` | `true`: for `on`, skips the test of the sites |
+| `mark` | For `confirm` when `prove` is `true`: a mark this browser used |
+| `force` | `true`: for `off` from `changed` or `by_hand` |
 
 | `409` code | |
 |---|---|
 | `not_seen`, `changed_since` | Look first, or look again |
-| `needs_accept`, `needs_lockout`, `needs_confirm` | A confirmation is missing |
-| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `nothing_to_keep`, `raw_...` | Not possible, nothing was changed |
+| `test_failed` | Nothing is strict. `failed` lists the sites with `name`, `host`, `result` and `text` |
+| `waiting` | A switch waits for its answer, confirm or go back first |
+| `too_late` | The time is over, or somebody answered already |
+| `not_proven`, `needs_lockout`, `needs_confirm`, `still_on` | A confirmation or a step before is missing |
+| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `no_proof`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `raw_...` | Not possible, nothing was changed |
 
 While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, when an agent saved it and TM could not put it right, or when the routes of Traefik or the files of the agent could not be read.
 

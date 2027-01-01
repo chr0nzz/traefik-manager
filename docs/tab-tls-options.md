@@ -56,9 +56,9 @@ Renaming a profile moves every router using it to the new name. Deleting one a r
 
 The profile `default` covers every route with TLS and no profile of its own. Before it is deleted or renamed, TM names those routes and asks. If `default` asks for client certificates, they stop asking for one.
 
-## Ready for post-quantum only?
+## Post-quantum only
 
-Below the profiles, one block per server checks who would be locked out if it accepted only post-quantum encryption. See [Post-quantum TLS](post-quantum.md#ready-for-post-quantum-only). After the check you can [switch the server](post-quantum.md#switch-to-post-quantum-only) and back.
+The card above the profiles lets a server refuse every device without post-quantum encryption, and keeps the sites open that still need older devices. See [Post-quantum TLS](post-quantum.md#post-quantum-only).
 
 ## Assigning a profile to a router
 
