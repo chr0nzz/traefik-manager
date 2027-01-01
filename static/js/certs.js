@@ -894,7 +894,7 @@ function _pqCardHtml() {
     const tm = ['open', 'none'].includes(c.tm.state), on = c.state !== 'off', share = c.counted;
     let out;
     if (c.left > 0) out = _pqHead(tc('state', 'On'), th('It waits for your answer. Without one, Traefik Manager goes back by itself.'), _pqButton('answer', t('Answer'), 'btn-primary'), true);
-    else if (on) out = _pqHead(tc('state', 'On'), (c.strict === 1 ? th('{n} site refuses older devices.', { n: tmNumber(c.strict) }) : th('{n} sites refuse older devices.', { n: tmNumber(c.strict) })) + ' '
+    else if (on) out = _pqHead(tc('state', 'On'), thn('{n} site refuses older devices.', '{n} sites refuse older devices.', c.strict, { n: tmNumber(c.strict) }) + ' '
         + (tm ? c.open ? th('{sites} and Traefik Manager stay open to all.', { sites: _pqSites(c.open) }) : th('Only Traefik Manager stays open to all.') : c.open ? th('{sites} stay open to all.', { sites: _pqSites(c.open) }) : ''),
         (c.offer ? _pqButton('start', t('Change')) : '') + _pqButton('off', t('Turn off')), true);
     else if (c.wait) out = _pqHead(tc('state', 'Off'), th('Not finished. The sites that stay open are ready, and nothing is strict yet.'), _pqButton('drop', t('Leave it off')) + (c.offer ? _pqButton('start', t('Go on'), 'btn-primary') : ''));
@@ -902,7 +902,7 @@ function _pqCardHtml() {
     const reasons = c.offer ? '' : _pqHint(`<b>${th('It cannot be switched on here.')}</b> ${c.reasons.map(r => _esc(r.text) + '.').join(' ')}${_pqLabel(c.tm.label)}`);
     const went = c.late ? _pqHint(th('Nobody confirmed, but Traefik Manager could not go back yet. It tries again every few seconds.'), 'bad')
         : c.went === 'changed' ? _pqHint(th('It could not go back completely, because somebody changed the config files meanwhile. Look at the sites and press Change, or turn it off.'), 'bad')
-            : c.went === 'auto' && !_pq.said ? _pqHint(th('Nobody confirmed, so Traefik Manager went back by itself. Everything is as before.')) : '';
+            : c.went === 'auto' && !_pq.said ? _pqHint(th('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.')) : '';
     return out + reasons + went + (_pq.said ? _pqHint(_esc(_pq.said.text), _pq.said.kind) : '');
 }
 
@@ -1110,7 +1110,7 @@ async function _pqOver(seq) {
     for (let i = 0; i < 20 && _pq.step === 'answer'; i++) {
         await new Promise(r => setTimeout(r, _pq.wait ?? 2000));
         const c = await _pqLoad();
-        if (c && !c.left) { await _pqDone(c.went === 'auto' ? t('Nobody confirmed, so Traefik Manager went back by itself. Everything is as before.') : t('This is the state now.'), c.went === 'auto' ? '' : 'good'); return; }
+        if (c && !c.left) { await _pqDone(c.went === 'auto' ? t('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.') : t('This was answered already. The card shows how it is now'), c.went === 'auto' ? '' : 'good'); return; }
         if (c && c.late) { _pqDone(t('Traefik Manager could not go back yet. It tries again.'), 'bad'); return; }
     }
 }
@@ -1160,7 +1160,7 @@ const _pqActs = {
     drop: async () => { if (await _pqSend('off')) { _pq.said = null; await refreshTlsOptionsTab(); } },
     offnow: async () => { if (await _pqSend('off')) await _pqDone(t('Turned off. Every device can connect again.')); },
     keep: async () => { if (await _pqSend('confirm')) await _pqDone(t('Saved. If a device has trouble later, press Change and keep its site open.')); },
-    back: async () => { if (await _pqSend('back')) await _pqDone(t('Went back. Everything is as before.')); },
+    back: async () => { if (await _pqSend('back')) await _pqDone(t('Went back. The same devices can connect as before.')); },
     more: async () => { if (await _pqSend('more')) { await _pqLoad(); await _pqAnswer(); } },
     unkeep: async () => { if (await _pqSend('unkeep')) { await new Promise(r => setTimeout(r, _pq.wait ?? 3000)); try { await fetch('/api/way/' + '0'.repeat(32), { cache: 'no-store' }); } catch (e) {} await _tmWayAgain(); await _pqDone(t('The profiles were removed.')); } },
 };

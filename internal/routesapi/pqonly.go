@@ -439,9 +439,9 @@ func backNote(ask pqAsk, plan *routes.PQOnlyPlan) *i18n.Spec {
 	case plan.Changed:
 		return why("Post-quantum only could not go back completely, because somebody changed the config files meanwhile. Look at it in TLS Options")
 	case ask.auto:
-		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. Everything is as before")
+		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. The same devices can connect as before")
 	}
-	return why("Post-quantum only went back. Everything is as before")
+	return why("Post-quantum only went back. The same devices can connect as before")
 }
 
 func (a *API) pqTry(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (plan *routes.PQOnlyPlan, refused map[string]any, st *editState, ok bool) {

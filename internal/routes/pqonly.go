@@ -567,8 +567,11 @@ func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResul
 
 func (e *pqEdit) answer() *EditResult {
 	until := rowNumber(e.row, "until")
-	if until == 0 || until <= e.in.Now {
-		return e.no(PQTooLate, e.er.msg("There is nothing to confirm any more. Traefik Manager goes back or has gone back already"))
+	if until == 0 {
+		return e.answered()
+	}
+	if until <= e.in.Now {
+		return e.no(PQTooLate, e.er.msg("The time is over. Traefik Manager goes back"))
 	}
 	if e.in.Do == PQConfirm {
 		return e.done(rowWithout(e.row, rowStep...), false)
@@ -579,9 +582,16 @@ func (e *pqEdit) answer() *EditResult {
 	return e.done(rowWith(e.row, map[string]any{"until": e.in.Until, "more": true}), false)
 }
 
+func (e *pqEdit) answered() *EditResult {
+	return e.no(PQTooLate, e.er.msg("This was answered already. The card shows how it is now"))
+}
+
 func (e *pqEdit) back() *EditResult {
 	step := rowMap(e.row, "step")
 	if rowNumber(e.row, "until") == 0 {
+		if e.plan.State != PQOff && !e.in.Auto {
+			return e.answered()
+		}
 		return e.er.result()
 	}
 	row, old := rowWithout(e.row, rowStep...), copyMap(rowMap(e.row, "old"))
@@ -733,7 +743,7 @@ func holdsMark(v any) bool {
 
 func (e *pqEdit) off() *EditResult {
 	er := e.er
-	if e.plan.State == PQOff && !strictRow(e.row) {
+	if e.plan.State == PQOff && !strictRow(e.row) && !rowTrue(e.row, "wait") {
 		return er.result()
 	}
 	if (e.plan.State == PQChanged || e.plan.State == PQForeign) && !e.in.Force {

@@ -100,6 +100,12 @@ func TestEveryStepAndBack(t *testing.T) {
 	if ready.Print() != look.Print() || strings.Count(prepared, "options: tm-compatible") != 2 || strings.Contains(prepared, "VersionTLS13") || !NoteOf(env.Ledger, "").Wait {
 		t.Fatalf("%s", prepared)
 	}
+	half := env.Ledger
+	pqRun(t, env, pqIn(PQOff, paths, nil))
+	if left := NoteOf(env.Ledger, ""); left.Wait || strings.Join(left.Sites, " ") != "tm2" || readAll(paths) != prepared {
+		t.Errorf("left off in the middle: %+v", left)
+	}
+	env.Ledger = half
 	on := pqRun(t, env, pqIn(PQStrict, paths, choice))
 	note, strict := NoteOf(env.Ledger, ""), readAll(paths)
 	if on.Print() != look.Print() || !strings.Contains(strict, "VersionTLS13") || note.Until != 1060 || note.Wait || Waiting(env.Ledger)[""] != 1060 {
@@ -127,6 +133,11 @@ func TestEveryStepAndBack(t *testing.T) {
 	pqRun(t, env, pqIn(PQConfirm, paths, nil))
 	if note = NoteOf(env.Ledger, ""); note.Until != 0 || readAll(paths) != strict || strings.Join(note.Sites, " ") != "tm2" || strings.Join(WayRoutes(env.Ledger, ""), " ") != "tm" {
 		t.Errorf("confirmed: %+v", note)
+	}
+	for _, do := range []string{PQBack, PQConfirm, PQMore} {
+		if got := pqCode(t, env, pqIn(do, paths, nil)); got != PQTooLate || readAll(paths) != strict {
+			t.Errorf("%s after somebody else confirmed: %v", do, got)
+		}
 	}
 	env.Ledger = waiting
 	pqRun(t, env, pqIn(PQOff, paths, nil))
