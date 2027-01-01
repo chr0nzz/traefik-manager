@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1970,6 +1970,14 @@ msgid "Agent %(name)s is back online"
 msgstr "Агент %(name)s снова в сети"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"Агент %(name)s теперь только постквантовый. Его ключ больше не отправляется "
+"через более старое шифрование"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "Агент %(name)s недоступен"
 
@@ -2243,6 +2251,10 @@ msgid ""
 msgstr ""
 "Уже защищено внешним провайдером, например Authelia, Authentik или "
 "middleware forward-auth?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Принимать и более старое шифрование"
 
 msgid "Also pass selected certificate fields"
 msgstr "Также передавать выбранные поля сертификата"
@@ -3813,6 +3825,10 @@ msgstr "Не удалось подключиться"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "Не удалось подключиться: {error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "Соединение неизвестно"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -7217,6 +7233,10 @@ msgstr "Недопустимый traefik_api_url: должен начинать�
 msgid "Invalid type"
 msgstr "Недопустимый тип"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Недопустимое значение для %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "Выпущен резолвером, которого больше нет в статической конфигурации"
 
@@ -7229,6 +7249,10 @@ msgstr "Он подхватывает существующую установк�
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "Он уже предлагает его каждому клиенту по умолчанию."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "Он принимает и более старое шифрование."
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -7318,6 +7342,26 @@ msgstr "Он больше не будет показан."
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "Он записывает обмен ключами в журнал доступа."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "Его адрес не предлагает постквантовое шифрование."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"Его адрес больше не предлагает постквантовое шифрование, поэтому Traefik "
+"Manager не отправляет его ключ."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "Его ключ теперь отправляется только через постквантовое шифрование"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "Его ключ отправляется только через постквантовое шифрование."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -9022,6 +9066,10 @@ msgid "Not Modified"
 msgstr "Не изменялось"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Без TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "Не принимается"
 
@@ -10292,6 +10340,13 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Режим Только постквантовый включён и ждёт вашего ответа"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Для режима Только постквантовый нужен адрес HTTPS. Сеть под адресом HTTP "
+"Traefik Manager оценить не может"
 
 msgid "Post-quantum only was confirmed"
 msgstr "Режим Только постквантовый подтверждён"
@@ -14076,6 +14131,22 @@ msgstr ""
 "Журнал доступа слишком большой, прочитана только самая новая часть. В более "
 "старой части могут быть запросы без постквантового шифрования"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"Адрес агента %(name)s больше не предлагает постквантовое шифрование, поэтому "
+"его ключ не отправляется"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"Адрес этого агента больше не предлагает постквантовое шифрование, поэтому "
+"Traefik Manager не отправляет его ключ"
+
 msgid "The agent API key is incorrect."
 msgstr "Неверный API-ключ агента."
 
@@ -14180,6 +14251,10 @@ msgstr "Ветка для коммитов и учётная запись, ко�
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "Не удалось загрузить изменение"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "Не удалось сохранить изменение"
 
 #. Used in the browser
 msgid "The check failed"
@@ -15344,6 +15419,10 @@ msgstr ""
 "На этом сервере нельзя подтвердить это действие API-ключом. Используйте веб-"
 "интерфейс."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Этот агент теперь принимает и более старое шифрование"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -16040,6 +16119,12 @@ msgstr[2] ""
 "Traefik Manager не может изменить {names}: их задаёт другой провайдер, "
 "например Docker-метки. Они не будут работать, пока вы не уберёте там "
 "middleware."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr "Traefik Manager не может оценить сеть под адресом HTTP, например VPN."
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -19951,6 +20036,10 @@ msgstr ""
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "журнал доступа не в формате JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "адрес не предлагает постквантовое шифрование"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"

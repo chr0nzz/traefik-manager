@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -1668,6 +1668,12 @@ msgid "Agent %(name)s is back online"
 msgstr ""
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr ""
 
@@ -1919,6 +1925,10 @@ msgstr ""
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
+msgstr ""
+
+#. Used in the browser
+msgid "Also accept older encryption"
 msgstr ""
 
 msgid "Also pass selected certificate fields"
@@ -3363,6 +3373,10 @@ msgstr ""
 #. Used in the browser
 #, python-brace-format
 msgid "Connection failed: {error}"
+msgstr ""
+
+#. Used in the browser
+msgid "Connection not known"
 msgstr ""
 
 #. Used in the browser
@@ -6465,6 +6479,10 @@ msgstr ""
 msgid "Invalid type"
 msgstr ""
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr ""
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr ""
 
@@ -6476,6 +6494,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "It already offers it to every client by default."
+msgstr ""
+
+#. Used in the browser
+msgid "It also accepts older encryption."
 msgstr ""
 
 #. Used in the browser
@@ -6553,6 +6575,24 @@ msgstr ""
 
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
+msgstr ""
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr ""
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
 msgstr ""
 
 #. Used in the browser
@@ -8145,6 +8185,10 @@ msgid "Not Modified"
 msgstr ""
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr ""
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr ""
 
@@ -9260,6 +9304,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
+msgstr ""
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
 msgstr ""
 
 msgid "Post-quantum only was confirmed"
@@ -12688,6 +12737,18 @@ msgid ""
 "older part may have come without post-quantum encryption"
 msgstr ""
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr ""
 
@@ -12767,6 +12828,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "The change could not be loaded"
+msgstr ""
+
+#. Used in the browser
+msgid "The change could not be saved"
 msgstr ""
 
 #. Used in the browser
@@ -13669,6 +13734,10 @@ msgid ""
 "interface."
 msgstr ""
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr ""
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -14201,6 +14270,12 @@ msgid_plural ""
 "labels defines them. They stop working until you remove the middleware there."
 msgstr[0] ""
 msgstr[1] ""
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -17859,6 +17934,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "the access log is not JSON"
+msgstr ""
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
 msgstr ""
 
 #, python-format

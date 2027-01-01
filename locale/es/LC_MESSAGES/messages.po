@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1923,6 +1923,14 @@ msgid "Agent %(name)s is back online"
 msgstr "El agente %(name)s vuelve a estar en línea"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"El agente %(name)s ahora es solo poscuántico. Su clave ya no se envía con un "
+"cifrado más antiguo"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "El agente %(name)s es inaccesible"
 
@@ -2197,6 +2205,10 @@ msgid ""
 msgstr ""
 "¿Ya está protegido por un proveedor externo como Authelia, Authentik o un "
 "middleware forward-auth?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Aceptar también cifrado más antiguo"
 
 msgid "Also pass selected certificate fields"
 msgstr "Pasar también campos seleccionados del certificado"
@@ -3754,6 +3766,10 @@ msgstr "Conexión fallida"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "Conexión fallida: {error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "Conexión desconocida"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -7140,6 +7156,10 @@ msgstr "traefik_api_url no válida: debe empezar por http:// o https://"
 msgid "Invalid type"
 msgstr "Tipo no válido"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Valor no válido para %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "Emitido por un resolver que ya no está en la configuración estática"
 
@@ -7152,6 +7172,10 @@ msgstr "Adopta una instalación existente"
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "Ya lo ofrece a todos los clientes de forma predeterminada."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "También acepta cifrado más antiguo."
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -7239,6 +7263,26 @@ msgstr "No se volverá a mostrar."
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "Escribe el intercambio de claves en el registro de acceso."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "Su dirección no ofrece cifrado poscuántico."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"Su dirección ya no ofrece cifrado poscuántico, así que Traefik Manager no "
+"envía su clave."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "Su clave ahora solo se envía con cifrado poscuántico"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "Su clave solo se envía con cifrado poscuántico."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -8951,6 +8995,10 @@ msgid "Not Modified"
 msgstr "No modificado"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Sin TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "No aceptado"
 
@@ -10231,6 +10279,13 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Solo poscuántico está activado y espera tu respuesta"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Solo poscuántico necesita una dirección HTTPS. Traefik Manager no puede "
+"juzgar la red bajo una dirección HTTP"
 
 msgid "Post-quantum only was confirmed"
 msgstr "Solo poscuántico se confirmó"
@@ -14012,6 +14067,22 @@ msgstr ""
 "reciente. En la parte anterior puede haber solicitudes sin cifrado "
 "poscuántico"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"La dirección del agente %(name)s ya no ofrece cifrado poscuántico, así que "
+"no se envía su clave"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"La dirección de este agente ya no ofrece cifrado poscuántico, así que "
+"Traefik Manager no envía su clave"
+
 msgid "The agent API key is incorrect."
 msgstr "La clave de API del agente es incorrecta."
 
@@ -14120,6 +14191,10 @@ msgstr ""
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "No se pudo cargar el cambio"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "No se pudo guardar el cambio"
 
 #. Used in the browser
 msgid "The check failed"
@@ -15282,6 +15357,10 @@ msgstr ""
 "Esta acción no se puede confirmar con una clave de API en este servidor. Usa "
 "la interfaz web."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Este agente ahora también acepta cifrado más antiguo"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -15974,6 +16053,14 @@ msgstr[1] ""
 "Traefik Manager no puede editar {names}, porque los define otro proveedor, "
 "como las etiquetas de Docker. No funcionarán hasta que quites el middleware "
 "allí."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager no puede juzgar la red bajo una dirección HTTP, por ejemplo "
+"una VPN."
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -19876,6 +19963,10 @@ msgstr ""
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "el registro de acceso no es JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "la dirección no ofrece cifrado poscuántico"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"

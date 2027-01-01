@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1942,6 +1942,14 @@ msgid "Agent %(name)s is back online"
 msgstr "Agent %(name)s ist wieder online"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"Agent %(name)s ist jetzt nur Post-Quanten. Sein Schlüssel wird nicht mehr "
+"über ältere Verschlüsselung gesendet"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "Agent %(name)s ist nicht erreichbar"
 
@@ -2217,6 +2225,10 @@ msgid ""
 msgstr ""
 "Bereits durch einen externen Provider wie Authelia, Authentik oder eine "
 "Forward-Auth-Middleware geschützt?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Auch ältere Verschlüsselung annehmen"
 
 msgid "Also pass selected certificate fields"
 msgstr "Auch ausgewählte Zertifikatsfelder weitergeben"
@@ -3778,6 +3790,10 @@ msgstr "Verbindung fehlgeschlagen"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "Verbindung fehlgeschlagen: {error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "Verbindung nicht bekannt"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -7154,6 +7170,10 @@ msgstr "Ungültige traefik_api_url - muss mit http:// oder https:// beginnen"
 msgid "Invalid type"
 msgstr "Ungültiger Typ"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Ungültiger Wert für %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr ""
 "Ausgestellt von einem Resolver, der nicht mehr in der statischen "
@@ -7168,6 +7188,10 @@ msgstr "Es übernimmt eine bestehende Installation"
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "Es bietet sie jedem Client bereits standardmäßig an."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "Er nimmt auch ältere Verschlüsselung an."
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -7265,6 +7289,27 @@ msgstr "Er wird nicht erneut angezeigt."
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "Es schreibt den Schlüsselaustausch ins Access-Log."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "Seine Adresse bietet keine Post-Quanten-Verschlüsselung."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"Seine Adresse bietet keine Post-Quanten-Verschlüsselung mehr, deshalb sendet "
+"Traefik Manager seinen Schlüssel nicht."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr ""
+"Sein Schlüssel wird jetzt nur noch über Post-Quanten-Verschlüsselung gesendet"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "Sein Schlüssel wird nur über Post-Quanten-Verschlüsselung gesendet."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -8970,6 +9015,10 @@ msgid "Not Modified"
 msgstr "Nicht geändert"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Kein TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "Nicht akzeptiert"
 
@@ -10257,6 +10306,13 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Nur Post-Quanten ist eingeschaltet und wartet auf deine Antwort"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Nur Post-Quanten braucht eine HTTPS-Adresse. Traefik Manager kann das "
+"Netzwerk unter einer HTTP-Adresse nicht beurteilen"
 
 msgid "Post-quantum only was confirmed"
 msgstr "Nur Post-Quanten wurde bestätigt"
@@ -14043,6 +14099,22 @@ msgstr ""
 "Das Access-Log ist zu groß, nur der neueste Teil wurde gelesen. Im älteren "
 "Teil können Anfragen ohne Post-Quanten-Verschlüsselung stehen"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"Die Adresse von Agent %(name)s bietet keine Post-Quanten-Verschlüsselung "
+"mehr, deshalb wird sein Schlüssel nicht gesendet"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"Die Adresse dieses Agenten bietet keine Post-Quanten-Verschlüsselung mehr, "
+"deshalb sendet Traefik Manager seinen Schlüssel nicht"
+
 msgid "The agent API key is incorrect."
 msgstr "Der API-Schlüssel des Agents ist falsch."
 
@@ -14151,6 +14223,10 @@ msgstr ""
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "Die Änderung konnte nicht geladen werden"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "Die Änderung konnte nicht gespeichert werden"
 
 #. Used in the browser
 msgid "The check failed"
@@ -15338,6 +15414,10 @@ msgstr ""
 "Diese Aktion kann auf diesem Server nicht mit einem API-Schlüssel bestätigt "
 "werden. Nutze die Weboberfläche."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Dieser Agent nimmt jetzt auch ältere Verschlüsselung an"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -16033,6 +16113,14 @@ msgstr[1] ""
 "Traefik Manager kann {names} nicht bearbeiten, weil ein anderer Provider wie "
 "Docker-Labels sie definiert. Sie funktionieren erst wieder, wenn du die "
 "Middleware dort entfernst."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager kann das Netzwerk unter einer HTTP-Adresse nicht beurteilen, "
+"zum Beispiel ein VPN."
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -19943,6 +20031,10 @@ msgstr ""
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "das Access-Log ist kein JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "die Adresse bietet keine Post-Quanten-Verschlüsselung"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"

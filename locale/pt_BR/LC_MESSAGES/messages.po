@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -1904,6 +1904,14 @@ msgid "Agent %(name)s is back online"
 msgstr "O agente %(name)s está online novamente"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"O agente %(name)s agora é somente pós-quântico. A chave dele não é mais "
+"enviada com criptografia mais antiga"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "O agente %(name)s está inacessível"
 
@@ -2177,6 +2185,10 @@ msgid ""
 msgstr ""
 "Já protegido por um provedor externo como Authelia, Authentik ou um "
 "middleware forward-auth?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Aceitar também criptografia mais antiga"
 
 msgid "Also pass selected certificate fields"
 msgstr "Também repassar campos selecionados do certificado"
@@ -3736,6 +3748,10 @@ msgstr "Falha na conexão"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "Falha na conexão: {error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "Conexão desconhecida"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -7103,6 +7119,10 @@ msgstr "traefik_api_url inválida - deve começar com http:// ou https://"
 msgid "Invalid type"
 msgstr "Tipo inválido"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Valor inválido para %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "Emitido por um resolver que não está mais na configuração estática"
 
@@ -7115,6 +7135,10 @@ msgstr "Ele adota uma instalação existente"
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "Ele já a oferece a todos os clientes por padrão."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "Também aceita criptografia mais antiga."
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -7205,6 +7229,26 @@ msgstr "Ela não será mostrada novamente."
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "Ele grava a troca de chaves no log de acesso."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "O endereço dele não oferece criptografia pós-quântica."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"O endereço dele não oferece mais criptografia pós-quântica, então o Traefik "
+"Manager não envia a chave."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "A chave dele agora só é enviada com criptografia pós-quântica"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "A chave dele só é enviada com criptografia pós-quântica."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -8907,6 +8951,10 @@ msgid "Not Modified"
 msgstr "Não modificado"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Sem TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "Não aceito"
 
@@ -10171,6 +10219,13 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Somente pós-quântica está ativado e aguarda sua resposta"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Somente pós-quântica precisa de um endereço HTTPS. O Traefik Manager não "
+"pode avaliar a rede sob um endereço HTTP"
 
 msgid "Post-quantum only was confirmed"
 msgstr "Somente pós-quântica foi confirmado"
@@ -13918,6 +13973,22 @@ msgstr ""
 "O log de acesso é grande demais, só a parte mais recente foi lida. Na parte "
 "mais antiga pode haver requisições sem criptografia pós-quântica"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"O endereço do agente %(name)s não oferece mais criptografia pós-quântica, "
+"então a chave dele não é enviada"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"O endereço deste agente não oferece mais criptografia pós-quântica, então o "
+"Traefik Manager não envia a chave"
+
 msgid "The agent API key is incorrect."
 msgstr "A chave de API do agente está incorreta."
 
@@ -14024,6 +14095,10 @@ msgstr "O branch em que fazer o commit e a conta à qual o token pertence."
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "Não foi possível carregar a alteração"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "Não foi possível salvar a alteração"
 
 #. Used in the browser
 msgid "The check failed"
@@ -15182,6 +15257,10 @@ msgstr ""
 "Esta ação não pode ser confirmada com uma chave de API neste servidor. Use a "
 "interface web."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Este agente agora também aceita criptografia mais antiga"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -15865,6 +15944,14 @@ msgstr[1] ""
 "O Traefik Manager não pode editar {names}, porque eles são definidos por "
 "outro provedor, como as labels do Docker. Eles param de funcionar até você "
 "remover o middleware lá."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"O Traefik Manager não pode avaliar a rede sob um endereço HTTP, por exemplo "
+"uma VPN."
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -19754,6 +19841,10 @@ msgstr ""
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "o log de acesso não é JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "o endereço não oferece criptografia pós-quântica"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"

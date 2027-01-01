@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1890,6 +1890,14 @@ msgid "Agent %(name)s is back online"
 msgstr "ایجنت %(name)s دوباره آنلاین است"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"ایجنت %(name)s اکنون فقط پساکوانتومی است. کلید آن دیگر با رمزنگاری قدیمی‌تر "
+"فرستاده نمی‌شود"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "ایجنت %(name)s در دسترس نیست"
 
@@ -2163,6 +2171,10 @@ msgid ""
 msgstr ""
 "از قبل توسط یک ارائه‌دهنده خارجی مانند Authelia، Authentik یا یک میان‌افزار "
 "forward-auth محافظت می‌شود؟"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "پذیرش رمزنگاری قدیمی‌تر نیز"
 
 msgid "Also pass selected certificate fields"
 msgstr "فیلدهای انتخاب‌شده گواهی نیز ارسال شود"
@@ -3694,6 +3706,10 @@ msgstr "اتصال ناموفق بود"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "اتصال ناموفق بود: {error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "وضعیت اتصال نامشخص است"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -7031,6 +7047,10 @@ msgstr "traefik_api_url نامعتبر - باید با http:// یا https:// ش�
 msgid "Invalid type"
 msgstr "نوع نامعتبر"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "مقدار نامعتبر برای %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "صادرشده توسط ریزالوری که دیگر در پیکربندی ایستا نیست"
 
@@ -7043,6 +7063,10 @@ msgstr "یک نصب موجود را به دست می‌گیرد"
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "به‌طور پیش‌فرض آن را به هر کلاینتی پیشنهاد می‌دهد."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "رمزنگاری قدیمی‌تر را هم می‌پذیرد."
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -7130,6 +7154,26 @@ msgstr "دوباره نمایش داده نخواهد شد."
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "تبادل کلید را در لاگ دسترسی می‌نویسد."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "نشانی آن رمزنگاری پساکوانتومی ارائه نمی‌دهد."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"نشانی آن دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین Traefik Manager "
+"کلید آن را نمی‌فرستد."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "کلید آن اکنون فقط با رمزنگاری پساکوانتومی فرستاده می‌شود"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "کلید آن فقط با رمزنگاری پساکوانتومی فرستاده می‌شود."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -8813,6 +8857,10 @@ msgid "Not Modified"
 msgstr "تغییر نکرده"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "بدون TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "پذیرفته نمی‌شود"
 
@@ -10067,6 +10115,13 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "«فقط پساکوانتومی» روشن است و منتظر پاسخ شماست"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"«فقط پساکوانتومی» به نشانی HTTPS نیاز دارد. Traefik Manager نمی‌تواند شبکه "
+"زیر یک نشانی HTTP را ارزیابی کند"
 
 msgid "Post-quantum only was confirmed"
 msgstr "«فقط پساکوانتومی» تأیید شد"
@@ -13783,6 +13838,22 @@ msgstr ""
 "لاگ دسترسی بیش از حد بزرگ است و فقط جدیدترین بخش آن خوانده شد. در بخش "
 "قدیمی‌تر ممکن است درخواست‌هایی بدون رمزنگاری پساکوانتومی باشد"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"نشانی ایجنت %(name)s دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین کلید "
+"آن فرستاده نمی‌شود"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"نشانی این ایجنت دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین Traefik "
+"Manager کلید آن را نمی‌فرستد"
+
 msgid "The agent API key is incorrect."
 msgstr "کلید API ایجنت نادرست است."
 
@@ -13887,6 +13958,10 @@ msgstr "شاخه‌ای که commit در آن انجام می‌شود، و حس
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "تغییر بارگذاری نشد"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "تغییر ذخیره نشد"
 
 #. Used in the browser
 msgid "The check failed"
@@ -15013,6 +15088,10 @@ msgstr ""
 "در این سرور نمی‌توان این عمل را با کلید API تأیید کرد. از رابط وب استفاده "
 "کنید."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "این ایجنت اکنون رمزنگاری قدیمی‌تر را هم می‌پذیرد"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -15688,6 +15767,13 @@ msgstr[1] ""
 "Traefik Manager نمی‌تواند {names} را ویرایش کند، زیرا ارائه‌دهنده دیگری مانند "
 "برچسب‌های Docker آن‌ها را تعریف می‌کند. تا وقتی میان‌افزار را در آنجا برندارید، "
 "کار نمی‌کنند."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager نمی‌تواند شبکه زیر یک نشانی HTTP را ارزیابی کند، مثلاً یک VPN."
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -19559,6 +19645,10 @@ msgstr ""
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "لاگ دسترسی JSON نیست"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "این نشانی رمزنگاری پساکوانتومی ارائه نمی‌دهد"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"

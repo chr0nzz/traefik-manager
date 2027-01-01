@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 17:58-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -1735,6 +1735,12 @@ msgid "Agent %(name)s is back online"
 msgstr "Agent %(name)s 已恢复在线"
 
 #, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr "Agent %(name)s 现在仅后量子。其密钥不再通过较旧的加密发送"
+
+#, python-format
 msgid "Agent %(name)s is unreachable"
 msgstr "Agent %(name)s 无法访问"
 
@@ -1998,6 +2004,10 @@ msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
 msgstr "已由 Authelia、Authentik 或 forward-auth 中间件等外部提供者保护？"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "也接受较旧的加密"
 
 msgid "Also pass selected certificate fields"
 msgstr "同时传递所选证书字段"
@@ -3462,6 +3472,10 @@ msgstr "连接失败"
 #, python-brace-format
 msgid "Connection failed: {error}"
 msgstr "连接失败：{error}"
+
+#. Used in the browser
+msgid "Connection not known"
+msgstr "连接情况未知"
 
 #. Used in the browser
 msgid "Connection settings saved"
@@ -6660,6 +6674,10 @@ msgstr "无效的 traefik_api_url：必须以 http:// 或 https:// 开头"
 msgid "Invalid type"
 msgstr "无效的类型"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "%(field)s 的值无效"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "由已从静态配置中移除的解析器签发"
 
@@ -6672,6 +6690,10 @@ msgstr "它可以接管现有安装"
 #. Used in the browser
 msgid "It already offers it to every client by default."
 msgstr "它已默认向每个客户端提供。"
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "它也接受较旧的加密。"
 
 #. Used in the browser
 msgid "It cannot be switched on here."
@@ -6753,6 +6775,24 @@ msgstr "它不会再次显示。"
 #. Used in the browser
 msgid "It writes the key exchange to the access log."
 msgstr "它会将密钥交换写入访问日志。"
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "其地址不提供后量子加密。"
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr "其地址不再提供后量子加密，因此 Traefik Manager 不发送其密钥。"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "其密钥现在仅通过后量子加密发送"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "其密钥仅通过后量子加密发送。"
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -8392,6 +8432,10 @@ msgid "Not Modified"
 msgstr "未修改"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "非 TLS"
+
+#. Used in the browser
 msgid "Not accepted"
 msgstr "不接受"
 
@@ -9577,6 +9621,12 @@ msgstr ""
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "“仅后量子”已开启，正在等待您的回答"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"“仅后量子”需要 HTTPS 地址。Traefik Manager 无法判断 HTTP 地址之下的网络"
 
 msgid "Post-quantum only was confirmed"
 msgstr "“仅后量子”已确认"
@@ -13114,6 +13164,18 @@ msgid ""
 msgstr ""
 "访问日志过大，只读取了最新的部分。较早的部分中可能有未使用后量子加密的请求"
 
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr "Agent %(name)s 的地址不再提供后量子加密，因此不发送其密钥"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr "此 Agent 的地址不再提供后量子加密，因此 Traefik Manager 不发送其密钥"
+
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
 
@@ -13210,6 +13272,10 @@ msgstr "要提交到的分支，以及令牌所属的账户。"
 #. Used in the browser
 msgid "The change could not be loaded"
 msgstr "无法加载更改"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "无法保存更改"
 
 #. Used in the browser
 msgid "The check failed"
@@ -14178,6 +14244,10 @@ msgid ""
 "interface."
 msgstr "在此服务器上无法使用 API 密钥确认此操作。请使用 Web 界面。"
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "此 Agent 现在也接受较旧的加密"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -14791,6 +14861,12 @@ msgid_plural ""
 msgstr[0] ""
 "Traefik Manager 无法编辑 {names}，因为其由其他提供者（例如 Docker 标签）定"
 "义。在您从那里移除该中间件之前，相关路由器将无法正常工作。"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr "Traefik Manager 无法判断 HTTP 地址之下的网络，例如 VPN。"
 
 msgid ""
 "Traefik Manager cannot let older devices reach its own address here, and the "
@@ -18522,6 +18598,10 @@ msgstr "访问日志为空，自上次轮转以来 Traefik 未处理过任何请
 #. Used in the browser
 msgid "the access log is not JSON"
 msgstr "访问日志不是 JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "该地址不提供后量子加密"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
