@@ -12,7 +12,7 @@ import (
 
 const (
 	daysEvery  = 10 * time.Minute
-	daysSoon   = time.Minute
+	daysSoon   = 10 * time.Second
 	daysOld    = 6 * time.Hour
 	daysFirst  = 5 * time.Second
 	daysAnswer = 20 * time.Second
