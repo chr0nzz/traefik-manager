@@ -90,6 +90,7 @@ func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 		"the files are hidden before":       {path: "configs", content: route("{}"), after: "tls: {}", hidden: func(n int) bool { return n == 11 }, code: 200, writes: 1, told: "files of this agent could not be read"},
 		"the files are hidden afterwards":   {path: "routes/new/raw", content: route("{}"), after: "tls: {}", hidden: func(n int) bool { return n == 1 }, code: 200, told: "files of this agent could not be read"},
 		"a backup is only warned":           {path: "restore/x.bak", content: route("{options: mtls}"), after: "options: mtls", code: 200, told: "warnings"},
+		"a backup with a name it refuses":   {path: "restore/x.bak", content: route("{}") + "tls: {options: {n: {curvePreferences: [MLKEM1024]}}}\n", after: "MLKEM1024", off: true, code: 200, told: "does not accept MLKEM1024"},
 		"no way is kept":                    {path: "configs", content: route("{options: mtls}"), after: "options: mtls", off: true, code: 200, writes: 1},
 		"something else is changed":         {path: "configs", content: "http: {services: {}}\n", after: "services", code: 200, writes: 1},
 		"someone else edits another file":   {path: "routes/new/raw", content: route("{options: mtls}"), after: old, between: func(f map[string]string) { f["c.yml"] = someone + "x: 1\n" }, code: 409, writes: 1, told: "way_closed"},
@@ -99,6 +100,7 @@ func TestWritesThroughTheProxyKeepTheWayOpen(t *testing.T) {
 		agent := httptest.NewServer(http.HandlerFunc(g.serve))
 		r := newRig(t, agent.URL)
 		r.api.Way = func(_ *gate.Call, id string) (live routes.WayLive, hosts []string) {
+			live.Version = func() string { return "3.8.0" }
 			if tc.off || id != "a1" {
 				return live, nil
 			}

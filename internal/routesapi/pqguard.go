@@ -21,7 +21,9 @@ func (a *API) KeptWay(c *gate.Call, agentID string) (live routes.WayLive, hosts 
 		return live, nil
 	}
 	ledger, _ := dictSetting(s, "managed_middlewares")
-	return a.keptWay(c, ledger, agentID)
+	live, hosts = a.keptWay(c, ledger, agentID)
+	live.Version = a.versionOnce(c, agentID)
+	return live, hosts
 }
 
 func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live routes.WayLive, hosts []string) {

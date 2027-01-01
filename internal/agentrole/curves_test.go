@@ -32,8 +32,11 @@ func TestTheAgentChecksCurvesItself(t *testing.T) {
 		return a.saveRaw("routes.yml::own", "http:\n  routers:\n    own:\n      rule: Host(`own.example.test`)\n      service: own\n  services:\n    own:\n      loadBalancer:\n        serversTransport: own-t\n"+
 			"        servers:\n          - url: https://10.0.0.2\n  serversTransports:\n    own-t: {curvePreferences: ["+curve+"]}\n")
 	}
-	expect(t, saveStatic("MLKEM1024"), 400, "curve_not_accepted")
-	expect(t, saveRoute("MLKEM1024"), 400, "curve_not_accepted")
+	expect(t, saveStatic("X25519MLKEM768"), 400, "curve_no_field")
+	expect(t, saveRoute("CurveP256"), 400, "curve_no_field")
+	version = "3.7.22"
+	expect(t, saveStatic("nonsense"), 400, "curve_not_accepted")
+	expect(t, saveRoute("nonsense"), 400, "curve_not_accepted")
 	if text(t, dir, "traefik.yml") != static || text(t, dir, "config/routes.yml") != sharedService {
 		t.Error("a refused save wrote something")
 	}

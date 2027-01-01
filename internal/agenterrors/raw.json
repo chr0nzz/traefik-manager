@@ -6,6 +6,12 @@
    "version": "version"
   }
  },
+ "curve_no_field": {
+  "id": "Traefik %(version)s does not know curve preferences in a servers transport and does not read a file that has them, so nothing was saved. Traefik 3.7.22, 3.8.2 and newer know them",
+  "params": {
+   "version": "version"
+  }
+ },
  "curve_none_accepted": {
   "id": "Traefik %(version)s does not accept %(names)s as a curve preference, so nothing was saved. Everything that uses it would stop answering. This version accepts no post-quantum names",
   "params": {

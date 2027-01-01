@@ -29,10 +29,13 @@ func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method str
 		return nil
 	}
 	w := &keptWay{}
-	if w.live, w.hosts = a.Way(c, st.agent.ID); len(w.hosts) == 0 {
+	if w.live, w.hosts = a.Way(c, st.agent.ID); len(w.hosts) == 0 && !restores(st) {
 		return nil
 	}
 	l, ok := agentcfg.Client{Reach: a.Reach, Agent: st.agent}.List(ctx, routes.NewBudget())
+	if !ok && len(w.hosts) == 0 {
+		return nil
+	}
 	w.files, w.lost = l.Files, !ok
 	return w
 }
@@ -75,6 +78,10 @@ func (a *API) guardWrite(ctx context.Context, c *gate.Call, st *proxied, way *ke
 	return g.Notes(c.T()), nil
 }
 
+func restores(st *proxied) bool {
+	return strings.HasPrefix(st.path, "/api/restore") || strings.HasPrefix(st.path, "/api/backup")
+}
+
 func unread(c *gate.Call) string {
 	return i18n.Render(&i18n.Spec{ID: "The files of this agent could not be read, so it is not certain that the way to Traefik Manager stays open. Look at Post-quantum only in TLS Options"}, c.T())
 }
@@ -85,12 +92,15 @@ func (a *API) guardWritten(ctx context.Context, c *gate.Call, st *proxied, way *
 	if resp.Status >= 400 {
 		return nil
 	}
+	if !ok && len(way.hosts) == 0 {
+		return nil
+	}
 	if !ok || way.lost {
 		a.addNotes(resp, []string{unread(c)})
 		return nil
 	}
 	way.keep = routes.KeptAfter(ctx, way.files, l.Files, way.live)
-	if strings.HasPrefix(st.path, "/api/restore") || strings.HasPrefix(st.path, "/api/backup") {
+	if restores(st) {
 		a.addNotes(resp, routes.WayAfterRestore(ctx, c.T(), way.files, l.Files, way.live, way.hosts))
 		return nil
 	}

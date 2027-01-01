@@ -17,6 +17,7 @@ const (
 	curveField  = "curvePreferences"
 	VersionWait = 2 * time.Second
 	anyName     = "*"
+	inTransport = "serversTransport " + curveField
 )
 
 var curvePlaces = [][]string{
@@ -47,22 +48,25 @@ func (n curveCount) add(v any) {
 	}
 }
 
-func (n curveCount) at(v any, place []string) {
+func (n curveCount) at(v any, place []string, transport bool) {
 	if len(place) == 0 {
+		if transport {
+			n[inTransport]++
+		}
 		n.add(v)
 		return
 	}
 	d, _ := v.(*Dict)
 	for _, k := range d.keys() {
 		if place[0] == anyName || strings.EqualFold(k, place[0]) {
-			n.at(d.M[k], place[1:])
+			n.at(d.M[k], place[1:], transport)
 		}
 	}
 }
 
 func (n curveCount) read(file *Dict) {
 	for _, place := range curvePlaces {
-		n.at(file, place)
+		n.at(file, place, place[0] != "tls")
 	}
 }
 
@@ -76,6 +80,7 @@ func (n curveCount) text(text string, before bool) {
 		return
 	}
 	if before {
+		n[inTransport] += len(curveFieldText.FindAllString(text, -1))
 		for _, word := range curveWord.FindAllString(text, -1) {
 			n[word]++
 		}
@@ -142,6 +147,13 @@ type CurveVerdict struct {
 
 func JudgeCurves(version string, names []string) *CurveVerdict {
 	support := tlsnames.SupportOf(version)
+	field := slices.Contains(names, inTransport)
+	if field && support.Known && !support.Warns && !support.Newer {
+		return &CurveVerdict{Refused: true, Code: "curve_no_field", Params: map[string]any{"version": strings.TrimPrefix(strings.TrimSpace(version), "v")}}
+	}
+	if field {
+		names = slices.DeleteFunc(slices.Clone(names), func(n string) bool { return n == inTransport })
+	}
 	if support.Known {
 		names = support.Refused(names)
 	}
@@ -179,6 +191,34 @@ func (v *CurveVerdict) Text(t *i18n.Translations) string {
 func (v *CurveVerdict) Body(t *i18n.Translations) map[string]any {
 	msg := v.Text(t)
 	return map[string]any{"ok": false, "error": msg, "message": msg, "code": v.Code, "params": v.Params}
+}
+
+func restoredCurves(t *i18n.Translations, before, after [][2]string, version func() string) string {
+	c := curveChange{curveCount{}, curveCount{}}
+	for _, f := range after {
+		c.after.text(f[1], false)
+	}
+	for _, f := range before {
+		c.before.text(f[1], true)
+	}
+	names := c.added()
+	if len(names) == 0 || version == nil {
+		return ""
+	}
+	v := JudgeCurves(version(), names)
+	switch {
+	case v == nil:
+		return ""
+	case v.Refused && v.Code == "curve_no_field":
+		return i18n.Render(saying("Traefik %(version)s does not know curve preferences in a servers transport. It does not read a restored file that has them", v.param("version")), t)
+	case v.Refused:
+		return i18n.Render(saying("Traefik %(version)s does not accept %(names)s as a curve preference. Everything in the restored files that uses it stops answering", v.param("version"), v.param("names")), t)
+	}
+	return v.Text(t)
+}
+
+func (v *CurveVerdict) param(key string) i18n.Param {
+	return i18n.Param{Key: key, Value: v.Params[key]}
 }
 
 func AddWarning(body map[string]any, text string) {

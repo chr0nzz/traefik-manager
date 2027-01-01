@@ -16,12 +16,14 @@ func TestARestoredBackupSaysWhatHappenedToTheWay(t *testing.T) {
 		"from before the way was kept": {kept, open, "no longer keep the way"},
 		"from the strict time":         {open, open + strict, "Older devices are refused now"},
 		"profile gone":                 {kept, strings.Split(kept, "tls: {options: {tm")[0], "no longer keep the way"},
+		"a name this version refuses":  {open, open + strings.Replace(strict, "default", "other", 1), "does not accept X25519MLKEM768"},
 		"the same":                     {kept, kept, ""},
 		"no way is kept here":          {kept, "http: {}\ntls: {}\n", ""},
 		"nothing about it":             {open, "http: {}\n", ""},
 	} {
 		r := newRig(t, "", nil)
 		r.api.Way = func(*gate.Call, string) (live routes.WayLive, hosts []string) {
+			live.Version = func() string { return "3.4.5" }
 			if name == "no way is kept here" {
 				return live, nil
 			}

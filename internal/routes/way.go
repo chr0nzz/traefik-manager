@@ -37,6 +37,7 @@ type WayLive struct {
 	Routers []readiness.Router
 	Points  []EntryPoint
 	Support tlsnames.Support
+	Version func() string
 }
 
 type wayRoute struct {

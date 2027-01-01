@@ -334,9 +334,12 @@ func (w *WayFiles) strictDefault() bool {
 }
 
 func WayAfterRestore(ctx context.Context, t *i18n.Translations, before, after [][2]string, live WayLive, hosts []string) (out []string) {
+	if note := restoredCurves(t, before, after, live.Version); note != "" {
+		out = append(out, note)
+	}
 	g := GuardWay(ctx, t, before, after, live, hosts, false)
 	if g != nil {
-		out = g.Notes(t)
+		out = append(out, g.Notes(t)...)
 	}
 	if g != nil && g.Refused != nil {
 		out = append(out, i18n.Render(saying("The restored files no longer keep the way to Traefik Manager open for every device. Look at Post-quantum only in TLS Options"), t))

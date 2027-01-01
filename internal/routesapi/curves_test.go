@@ -86,6 +86,21 @@ func TestSavesRefuseCurvesTraefikDoesNotAccept(t *testing.T) {
 	}
 	for name, save := range saves {
 		t.Run(name, func(t *testing.T) {
+			if name != "TLS profile" {
+				for version, curve := range map[string]string{"3.7.16": "X25519MLKEM768", "3.4.5": "X25519"} {
+					onTraefik(t, version, curveBase, func(r *curveRig) {
+						if w := save(r, curve); w.Code != 400 || !strings.Contains(w.Body.String(), "curve_no_field") || r.text() != curveBase {
+							r.t.Errorf("a field Traefik does not know: %d %s", w.Code, w.Body)
+						}
+					})
+				}
+				onTraefik(t, "3.7.22", curveBase, func(r *curveRig) {
+					if w := save(r, "MLKEM1024"); w.Code != 200 || strings.Contains(w.Body.String(), "warnings") || !strings.Contains(r.text(), "MLKEM1024") {
+						r.t.Errorf("an accepted name: %d %s\n%s", w.Code, w.Body, r.text())
+					}
+				})
+				return
+			}
 			onTraefik(t, "3.7.16", curveBase, func(r *curveRig) {
 				w := save(r, "MLKEM1024")
 				if w.Code != 400 || !strings.Contains(w.Body.String(), "curve_not_accepted") || !strings.Contains(w.Body.String(), "Traefik 3.7.16 does not accept MLKEM1024") {
