@@ -44,6 +44,7 @@
         "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
         "requests": 0
       },
+      "defined": false,
       "errors": [],
       "here": false,
       "idle": 180,
@@ -59,6 +60,7 @@
       "offer": true,
       "ok": true,
       "open": 0,
+      "profile": "compatible",
       "profiles": false,
       "prove": false,
       "reasons": [],
@@ -103,7 +105,7 @@
           ],
           "id": "whoami@docker",
           "keep": false,
-          "label": "traefik.http.routers.whoami.tls.options=tm-compatible@file",
+          "label": "traefik.http.routers.whoami.tls.options=compatible@file",
           "listed": false,
           "name": "whoami",
           "profile": "default",
@@ -125,6 +127,7 @@
         "strict": false,
         "why": ""
       },
+      "undo": false,
       "wait": false,
       "went": ""
     }
@@ -148,6 +151,7 @@
         "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
         "requests": 0
       },
+      "defined": false,
       "errors": [],
       "here": false,
       "idle": 180,
@@ -163,6 +167,7 @@
       "offer": true,
       "ok": true,
       "open": 0,
+      "profile": "compatible",
       "profiles": false,
       "prove": false,
       "reasons": [],
@@ -207,7 +212,7 @@
           ],
           "id": "whoami@docker",
           "keep": false,
-          "label": "traefik.http.routers.whoami.tls.options=tm-compatible@file",
+          "label": "traefik.http.routers.whoami.tls.options=compatible@file",
           "listed": false,
           "name": "whoami",
           "profile": "default",
@@ -229,6 +234,7 @@
         "strict": false,
         "why": ""
       },
+      "undo": false,
       "wait": false,
       "went": ""
     }
@@ -394,14 +400,17 @@
       "folder": "{{TMP}}/config",
       "here": false,
       "idle": 180,
+      "instead": "",
       "made": true,
+      "merged": [],
       "next": true,
       "ok": true,
       "on": false,
       "open": [],
       "opens": [],
+      "profile": "compatible",
       "reopens": false,
-      "seen": "e7280ffe5d507154815906d9",
+      "seen": "e28bc734d59958c617b6d0b2",
       "strict": 3,
       "tick": false
     }
