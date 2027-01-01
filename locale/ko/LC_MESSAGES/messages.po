@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 18:50-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1167,6 +1167,24 @@ msgstr "바운서 API 키는 {v1_decisions}만 읽을 수 있습니다. {ATK_MAC
 #, python-format
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "%(name)s 인증서 리졸버가 이미 있습니다"
+
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"이 에이전트에서 양자 내성만 변경이 아직 답을 기다리고 있습니다(최대 "
+"%(seconds)s초). TLS 옵션에서 답하거나 그 후에 에이전트를 제거하세요"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"이 에이전트에서 양자 내성만 변경이 아직 답을 기다리고 있으며 에이전트가 응답"
+"하지 않습니다. 지금 제거하면 Traefik Manager가 변경을 되돌릴 수 없어 그곳에"
+"서 오래된 기기가 계속 거부될 수 있습니다"
 
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
@@ -6997,12 +7015,6 @@ msgstr ""
 msgid "It is on. Does everything work?"
 msgstr "켜졌습니다. 모두 잘 작동하나요?"
 
-#. Used in the browser
-msgid ""
-"It waits for your answer. Without one, Traefik Manager goes back by itself."
-msgstr ""
-"답을 기다리고 있습니다. 답이 없으면 Traefik Manager가 스스로 되돌립니다."
-
 msgid "It will not be shown again."
 msgstr "다시 표시되지 않습니다."
 
@@ -7614,6 +7626,10 @@ msgstr "최대: 기본값"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "API 키 최대 개수(10개)에 도달했습니다"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "로그인 페이지일 수 있음"
 
 #. Used in the browser
 msgctxt "group"
@@ -8617,6 +8633,13 @@ msgstr ""
 "아무도 양자 내성만을 확인하지 않아 Traefik Manager가 스스로 되돌렸습니다. 이"
 "전과 같은 기기가 접속할 수 있습니다"
 
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"아무도 양자 내성만을 확인하지 않아 Traefik Manager가 스스로 되돌렸습니다. 사"
+"이트는 이전과 같지만 이제 Traefik Manager가 오래된 기기를 허용합니다"
+
 #. Used in the browser
 msgid ""
 "Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
@@ -8632,6 +8655,14 @@ msgid ""
 msgstr ""
 "아무도 확인하지 않아 Traefik Manager가 스스로 되돌렸습니다. 이전과 같은 기기"
 "가 접속할 수 있습니다."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"아무도 확인하지 않아 사이트는 이전과 같습니다. 이제 Traefik Manager가 오래된 "
+"기기를 허용합니다."
 
 #, python-format
 msgid "Nobody used these routes on a further entry point yet: %(names)s"
@@ -9253,13 +9284,6 @@ msgstr "이 응답만 기록합니다. 코드 또는 범위를 쉼표로 구분�
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Traefik 대시보드가 Basic 인증으로 보호되는 경우에만 필요합니다."
-
-#. Used in the browser
-msgid ""
-"Only post-quantum encryption is allowed here. Refused clients are not in the "
-"log."
-msgstr ""
-"여기서는 양자 내성 암호화만 허용됩니다. 거부된 클라이언트는 로그에 없습니다."
 
 #. Used in the browser
 #, python-brace-format
@@ -9933,6 +9957,13 @@ msgstr "양자 내성만이 꺼졌습니다"
 msgid "Post-quantum only went back. The same devices can connect as before"
 msgstr "양자 내성만을 되돌렸습니다. 이전과 같은 기기가 접속할 수 있습니다"
 
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"양자 내성만을 되돌렸습니다. 사이트는 이전과 같지만 이제 Traefik Manager가 오"
+"래된 기기를 허용합니다"
+
 #. Used in the browser
 msgid "Post-quantum preferred"
 msgstr "양자 내성 우선"
@@ -10592,6 +10623,11 @@ msgstr ""
 #. Used in the browser
 msgid "Remove and delete"
 msgstr "제거 후 삭제"
+
+#. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "그래도 제거"
 
 #. Used in the browser
 msgid "Remove backend"
@@ -12660,6 +12696,10 @@ msgid "Socket peer"
 msgstr "소켓 피어"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr "일부 사이트는 양자 내성만 허용합니다. 거부된 기기는 로그에 없습니다."
+
+#. Used in the browser
 msgid "Something has to change first:"
 msgstr "먼저 변경해야 할 사항이 있습니다:"
 
@@ -13434,6 +13474,14 @@ msgstr ""
 "수정하세요."
 
 #, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"TLS 프로필 %(name)s은(는) 이전 default 프로필보다 오래된 TLS 버전을 허용합니"
+"다"
+
+#, python-format
 msgid "The TLS profile %(name)s asks for a client certificate"
 msgstr "TLS 프로필 %(name)s은(는) 클라이언트 인증서를 요구합니다"
 
@@ -13582,6 +13630,10 @@ msgstr "액세스 로그를 아직 읽는 중입니다. 잠시 후 다시 확인
 #. Used in the browser
 msgid "The access log is still being read. Look again in a minute."
 msgstr "액세스 로그를 아직 읽는 중입니다. 1분 뒤에 다시 확인하세요."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr "액세스 로그를 아직 읽는 중입니다. 사이트가 여기에 자동으로 나타납니다."
 
 msgid ""
 "The access log is too large, only its newest part was read. Requests in the "
@@ -15123,6 +15175,9 @@ msgstr "시간 제한"
 msgid "Timeouts"
 msgstr "시간 제한"
 
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr "Traefik Manager에서 이를 변경하려면 먼저 양자 내성만을 끄세요"
+
 #. Used in the browser
 msgid ""
 "To get there, all sites accept older devices until this page is back in "
@@ -16539,7 +16594,7 @@ msgstr ""
 "접근할 수 있습니다"
 
 #. Used in the browser
-msgid "Wait until this page is back in contact"
+msgid "Wait for this page to reconnect"
 msgstr "이 페이지가 다시 연결될 때까지 기다리기"
 
 #. Used in the browser
@@ -16618,6 +16673,14 @@ msgstr "Traefik Manager에 오신 것을 환영합니다"
 #. Used in the browser
 msgid "Went back. The same devices can connect as before."
 msgstr "되돌렸습니다. 이전과 같은 기기가 접속할 수 있습니다."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"되돌렸습니다. 사이트는 이전과 같고 이제 Traefik Manager가 오래된 기기를 허용"
+"합니다."
 
 #. Used in the browser
 msgid "What is written?"
@@ -19726,6 +19789,10 @@ msgid "with {http}"
 msgstr "{http} 사용"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "양자 내성 아님"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "최악 {b}"
@@ -20789,6 +20856,15 @@ msgstr "{name} 엔트리포인트가 모든 출처의 전달된 헤더를 신뢰
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+"{name}이(가) 답을 기다리고 있습니다. 답이 없으면 Traefik Manager가 스스로 되"
+"돌립니다."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}, {file}에 정의됨"
 
@@ -21357,6 +21433,14 @@ msgstr[0] "상태가 보고되지 않은 라우터 {n}개"
 msgid "{n} scenario"
 msgid_plural "{n} scenarios"
 msgstr[0] "시나리오 {n}개"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] "{n}초 남았습니다. 답이 없으면 Traefik Manager가 스스로 되돌립니다."
 
 #. Used in the browser
 #, python-brace-format

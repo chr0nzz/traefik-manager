@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 18:50-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -1048,6 +1048,19 @@ msgstr ""
 
 #, python-format
 msgid "A certificate resolver named %(name)s already exists"
+msgstr ""
+
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
 msgstr ""
 
 msgid ""
@@ -6535,11 +6548,6 @@ msgstr ""
 msgid "It is on. Does everything work?"
 msgstr ""
 
-#. Used in the browser
-msgid ""
-"It waits for your answer. Without one, Traefik Manager goes back by itself."
-msgstr ""
-
 msgid "It will not be shown again."
 msgstr ""
 
@@ -7132,6 +7140,10 @@ msgid "Max: default"
 msgstr ""
 
 msgid "Maximum of 10 API keys reached"
+msgstr ""
+
+#. Used in the browser
+msgid "May be your sign-in page"
 msgstr ""
 
 #. Used in the browser
@@ -8077,6 +8089,11 @@ msgid ""
 "The same devices can connect as before"
 msgstr ""
 
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
@@ -8087,6 +8104,12 @@ msgstr ""
 msgid ""
 "Nobody confirmed, so Traefik Manager went back by itself. The same devices "
 "can connect as before."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
 msgstr ""
 
 #, python-format
@@ -8636,12 +8659,6 @@ msgid "Only log these responses, comma separated codes or ranges."
 msgstr ""
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
-msgstr ""
-
-#. Used in the browser
-msgid ""
-"Only post-quantum encryption is allowed here. Refused clients are not in the "
-"log."
 msgstr ""
 
 #. Used in the browser
@@ -9263,6 +9280,11 @@ msgstr ""
 msgid "Post-quantum only went back. The same devices can connect as before"
 msgstr ""
 
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+
 #. Used in the browser
 msgid "Post-quantum preferred"
 msgstr ""
@@ -9876,6 +9898,11 @@ msgstr ""
 
 #. Used in the browser
 msgid "Remove and delete"
+msgstr ""
+
+#. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
 msgstr ""
 
 #. Used in the browser
@@ -11836,6 +11863,10 @@ msgid "Socket peer"
 msgstr ""
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr ""
+
+#. Used in the browser
 msgid "Something has to change first:"
 msgstr ""
 
@@ -12553,6 +12584,12 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+
+#, python-format
 msgid "The TLS profile %(name)s asks for a client certificate"
 msgstr ""
 
@@ -12673,6 +12710,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "The access log is still being read. Look again in a minute."
+msgstr ""
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
 msgstr ""
 
 msgid ""
@@ -13917,6 +13958,9 @@ msgstr ""
 msgid "Timeouts"
 msgstr ""
 
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+
 #. Used in the browser
 msgid ""
 "To get there, all sites accept older devices until this page is back in "
@@ -15146,7 +15190,7 @@ msgid ""
 msgstr ""
 
 #. Used in the browser
-msgid "Wait until this page is back in contact"
+msgid "Wait for this page to reconnect"
 msgstr ""
 
 #. Used in the browser
@@ -15223,6 +15267,12 @@ msgstr ""
 
 #. Used in the browser
 msgid "Went back. The same devices can connect as before."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
 msgstr ""
 
 #. Used in the browser
@@ -18276,6 +18326,10 @@ msgid "with {http}"
 msgstr ""
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr ""
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr ""
@@ -19389,6 +19443,13 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr ""
 
@@ -20022,6 +20083,15 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} scenario"
 msgid_plural "{n} scenarios"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
 msgstr[0] ""
 msgstr[1] ""
 

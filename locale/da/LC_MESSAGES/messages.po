@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:01-0500\n"
+"POT-Creation-Date: 2027-01-01 18:50-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1191,6 +1191,25 @@ msgstr ""
 #, python-format
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "Der findes allerede en certifikat-resolver med navnet %(name)s"
+
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"En ændring af Kun post-kvante venter stadig på et svar på denne agent, højst "
+"%(seconds)s sekunder. Besvar den i TLS-indstillinger, eller fjern agenten "
+"bagefter"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"En ændring af Kun post-kvante venter stadig på et svar på denne agent, og "
+"agenten svarer ikke. Hvis du fjerner den nu, kan Traefik Manager ikke tage "
+"ændringen tilbage, og ældre enheder afvises måske stadig der"
 
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
@@ -7132,12 +7151,6 @@ msgstr ""
 msgid "It is on. Does everything work?"
 msgstr "Det er slået til. Virker alt?"
 
-#. Used in the browser
-msgid ""
-"It waits for your answer. Without one, Traefik Manager goes back by itself."
-msgstr ""
-"Det venter på dit svar. Uden svar går Traefik Manager tilbage af sig selv."
-
 msgid "It will not be shown again."
 msgstr "Den vises ikke igen."
 
@@ -7754,6 +7767,10 @@ msgstr "Maks.: standard"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Maksimum på 10 API-nøgler nået"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "Måske din login-side"
 
 #. Used in the browser
 msgctxt "group"
@@ -8774,6 +8791,13 @@ msgstr ""
 "Ingen bekræftede Kun post-kvante, så Traefik Manager gik tilbage af sig "
 "selv. De samme enheder kan forbinde som før"
 
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"Ingen bekræftede Kun post-kvante, så Traefik Manager gik tilbage af sig "
+"selv. Dine sites er som før, men Traefik Manager accepterer nu ældre enheder"
+
 #. Used in the browser
 msgid ""
 "Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
@@ -8789,6 +8813,14 @@ msgid ""
 msgstr ""
 "Ingen bekræftede, så Traefik Manager gik tilbage af sig selv. De samme "
 "enheder kan forbinde som før."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"Ingen bekræftede, så dine sites er som før. Traefik Manager accepterer nu "
+"ældre enheder."
 
 #, python-format
 msgid "Nobody used these routes on a further entry point yet: %(names)s"
@@ -9414,13 +9446,6 @@ msgstr "Log kun disse svar, kommaseparerede koder eller intervaller."
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Kun nødvendigt, hvis Traefik-dashboardet er beskyttet af basic auth."
-
-#. Used in the browser
-msgid ""
-"Only post-quantum encryption is allowed here. Refused clients are not in the "
-"log."
-msgstr ""
-"Her er kun post-kvante-kryptering tilladt. Afviste klienter er ikke i loggen."
 
 #. Used in the browser
 #, python-brace-format
@@ -10102,6 +10127,13 @@ msgstr "Kun post-kvante blev slået fra"
 msgid "Post-quantum only went back. The same devices can connect as before"
 msgstr "Kun post-kvante gik tilbage. De samme enheder kan forbinde som før"
 
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"Kun post-kvante gik tilbage. Dine sites er som før, men Traefik Manager "
+"accepterer nu ældre enheder"
+
 #. Used in the browser
 msgid "Post-quantum preferred"
 msgstr "Post-kvante foretrukket"
@@ -10767,6 +10799,11 @@ msgstr ""
 #. Used in the browser
 msgid "Remove and delete"
 msgstr "Fjern og slet"
+
+#. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "Fjern alligevel"
 
 #. Used in the browser
 msgid "Remove backend"
@@ -12871,6 +12908,10 @@ msgid "Socket peer"
 msgstr "Socket-peer"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr "Nogle sites er kun post-kvante. Afviste enheder er ikke i loggen."
+
+#. Used in the browser
 msgid "Something has to change first:"
 msgstr "Noget skal ændres først:"
 
@@ -13650,6 +13691,14 @@ msgstr ""
 "først, eller ret navnet."
 
 #, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"TLS-profilen %(name)s accepterer ældre TLS-versioner, end din profil default "
+"gjorde"
+
+#, python-format
 msgid "The TLS profile %(name)s asks for a client certificate"
 msgstr "TLS-profilen %(name)s beder om et klientcertifikat"
 
@@ -13798,6 +13847,10 @@ msgstr "Adgangsloggen læses stadig. Kontrollér igen om et øjeblik"
 #. Used in the browser
 msgid "The access log is still being read. Look again in a minute."
 msgstr "Adgangsloggen læses stadig. Se igen om et minut."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr "Adgangsloggen læses stadig. Sites vises her af sig selv."
 
 msgid ""
 "The access log is too large, only its newest part was read. Requests in the "
@@ -15385,6 +15438,10 @@ msgstr "Timeout"
 msgid "Timeouts"
 msgstr "Timeouts"
 
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+"For at ændre dette for Traefik Manager skal du først slå Kun post-kvante fra"
+
 #. Used in the browser
 msgid ""
 "To get there, all sites accept older devices until this page is back in "
@@ -16818,8 +16875,8 @@ msgstr ""
 "værtens filsystem"
 
 #. Used in the browser
-msgid "Wait until this page is back in contact"
-msgstr "Vent, til denne side har kontakt igen"
+msgid "Wait for this page to reconnect"
+msgstr "Vent, til denne side forbinder igen"
 
 #. Used in the browser
 msgid "Waiting for a new connection"
@@ -16896,6 +16953,14 @@ msgstr "Velkommen til Traefik Manager"
 #. Used in the browser
 msgid "Went back. The same devices can connect as before."
 msgstr "Gik tilbage. De samme enheder kan forbinde som før."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"Gik tilbage. Dine sites er som før, og Traefik Manager accepterer nu ældre "
+"enheder."
 
 #. Used in the browser
 msgid "What is written?"
@@ -20037,6 +20102,10 @@ msgid "with {http}"
 msgstr "med {http}"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "uden post-kvante"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "værst {b}"
@@ -21231,6 +21300,14 @@ msgstr "{name} stoler på forwarded headers fra alle"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+"{name} venter på dit svar. Uden svar går Traefik Manager tilbage af sig selv."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}, defineret i {file}"
 
@@ -21920,6 +21997,17 @@ msgid "{n} scenario"
 msgid_plural "{n} scenarios"
 msgstr[0] "{n} scenarie"
 msgstr[1] "{n} scenarier"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] ""
+"{n} sekund tilbage. Uden svar går Traefik Manager tilbage af sig selv."
+msgstr[1] ""
+"{n} sekunder tilbage. Uden svar går Traefik Manager tilbage af sig selv."
 
 #. Used in the browser
 #, python-brace-format
