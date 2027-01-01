@@ -33,150 +33,96 @@
     "status": 200,
     "type": "application/json",
     "json": {
-      "also": [],
-      "apart": {
-        "all": 0,
-        "list": []
-      },
-      "classic": 0,
-      "conflicts": [],
-      "covered": {
-        "all": 3,
-        "list": [
-          "api@file",
-          "app@file",
-          "whoami@docker"
-        ]
+      "counted": {
+        "bots": 0,
+        "classic": 0,
+        "days": 14,
+        "filling": false,
+        "from": "",
+        "known": false,
+        "names": false,
+        "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
+        "requests": 0
       },
       "errors": [],
-      "file": "dynamic.yml",
-      "files": [
-        "dynamic.yml"
-      ],
-      "folder": "{{TMP}}/config",
       "here": false,
       "idle": 180,
-      "keep": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
-      "kept": [],
-      "link": null,
-      "made": true,
+      "late": false,
+      "left": 0,
+      "link": "",
+      "more": false,
       "names": [
         "X25519MLKEM768",
         "SecP256r1MLKEM768",
         "SecP384r1MLKEM1024"
       ],
-      "now": {
-        "curvePreferences": [],
-        "minVersion": ""
-      },
-      "off": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
+      "offer": true,
       "ok": true,
-      "on": {
-        "changes": [
-          {
-            "file": "dynamic.yml",
-            "lines": [
-              {
-                "kind": " ",
-                "text": "tls:"
-              },
-              {
-                "kind": " ",
-                "text": "  options:"
-              },
-              {
-                "kind": "gap",
-                "text": ""
-              },
-              {
-                "kind": "+",
-                "text": "    default:"
-              },
-              {
-                "kind": "+",
-                "text": "      minVersion: VersionTLS13"
-              },
-              {
-                "kind": "+",
-                "text": "      curvePreferences:"
-              },
-              {
-                "kind": "+",
-                "text": "        - X25519MLKEM768"
-              },
-              {
-                "kind": "+",
-                "text": "        - SecP256r1MLKEM768"
-              },
-              {
-                "kind": "+",
-                "text": "        - SecP384r1MLKEM1024"
-              }
-            ]
-          }
-        ],
-        "file": "dynamic.yml",
-        "left": [],
-        "offer": true,
-        "reasons": [],
-        "seen": "3b585d5185e98c8954d904e5",
-        "unsure": false
-      },
-      "own": {
+      "open": 0,
+      "profiles": false,
+      "prove": false,
+      "reasons": [],
+      "rows": [
+        {
+          "can": true,
+          "hosts": [
+            "api.example.com"
+          ],
+          "id": "api@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "name": "api",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": true,
+          "hosts": [
+            "app.example.com"
+          ],
+          "id": "app@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "name": "app",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": false,
+          "hosts": [
+            "whoami.example.com"
+          ],
+          "id": "whoami@docker",
+          "keep": false,
+          "label": "traefik.http.routers.whoami.tls.options=tm-compatible@file",
+          "listed": false,
+          "name": "whoami",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": "whoami@docker does not come from a config file, so Traefik Manager cannot give it a TLS profile of its own"
+        }
+      ],
+      "state": "off",
+      "strict": 3,
+      "tm": {
         "hosts": [],
         "label": "",
-        "points": [],
         "routes": [],
         "state": "none",
         "why": ""
       },
-      "passthrough": {
-        "all": 1,
-        "list": [
-          "db@file"
-        ]
-      },
-      "period": {
-        "classic": 0,
-        "days": 0,
-        "from": "",
-        "pq": 0,
-        "requests": 0,
-        "source": "log",
-        "to": ""
-      },
-      "result": "cannot_tell",
-      "signIn": "",
-      "silent": [],
-      "state": "off",
-      "undone": false,
-      "unkeep": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
-      "version": "3.8.0",
-      "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
+      "wait": false,
+      "went": ""
     }
   },
   {
@@ -187,150 +133,96 @@
     "status": 200,
     "type": "application/json",
     "json": {
-      "also": [],
-      "apart": {
-        "all": 0,
-        "list": []
-      },
-      "classic": 0,
-      "conflicts": [],
-      "covered": {
-        "all": 3,
-        "list": [
-          "api@file",
-          "app@file",
-          "whoami@docker"
-        ]
+      "counted": {
+        "bots": 0,
+        "classic": 0,
+        "days": 14,
+        "filling": false,
+        "from": "",
+        "known": false,
+        "names": false,
+        "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
+        "requests": 0
       },
       "errors": [],
-      "file": "dynamic.yml",
-      "files": [
-        "dynamic.yml"
-      ],
-      "folder": "{{TMP}}/config",
       "here": false,
       "idle": 180,
-      "keep": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
-      "kept": [],
-      "link": null,
-      "made": true,
+      "late": false,
+      "left": 0,
+      "link": "",
+      "more": false,
       "names": [
         "X25519MLKEM768",
         "SecP256r1MLKEM768",
         "SecP384r1MLKEM1024"
       ],
-      "now": {
-        "curvePreferences": [],
-        "minVersion": ""
-      },
-      "off": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
+      "offer": true,
       "ok": true,
-      "on": {
-        "changes": [
-          {
-            "file": "dynamic.yml",
-            "lines": [
-              {
-                "kind": " ",
-                "text": "tls:"
-              },
-              {
-                "kind": " ",
-                "text": "  options:"
-              },
-              {
-                "kind": "gap",
-                "text": ""
-              },
-              {
-                "kind": "+",
-                "text": "    default:"
-              },
-              {
-                "kind": "+",
-                "text": "      minVersion: VersionTLS13"
-              },
-              {
-                "kind": "+",
-                "text": "      curvePreferences:"
-              },
-              {
-                "kind": "+",
-                "text": "        - X25519MLKEM768"
-              },
-              {
-                "kind": "+",
-                "text": "        - SecP256r1MLKEM768"
-              },
-              {
-                "kind": "+",
-                "text": "        - SecP384r1MLKEM1024"
-              }
-            ]
-          }
-        ],
-        "file": "dynamic.yml",
-        "left": [],
-        "offer": true,
-        "reasons": [],
-        "seen": "3b585d5185e98c8954d904e5",
-        "unsure": false
-      },
-      "own": {
+      "open": 0,
+      "profiles": false,
+      "prove": false,
+      "reasons": [],
+      "rows": [
+        {
+          "can": true,
+          "hosts": [
+            "api.example.com"
+          ],
+          "id": "api@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "name": "api",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": true,
+          "hosts": [
+            "app.example.com"
+          ],
+          "id": "app@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "name": "app",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": false,
+          "hosts": [
+            "whoami.example.com"
+          ],
+          "id": "whoami@docker",
+          "keep": false,
+          "label": "traefik.http.routers.whoami.tls.options=tm-compatible@file",
+          "listed": false,
+          "name": "whoami",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": "whoami@docker does not come from a config file, so Traefik Manager cannot give it a TLS profile of its own"
+        }
+      ],
+      "state": "off",
+      "strict": 3,
+      "tm": {
         "hosts": [],
         "label": "",
-        "points": [],
         "routes": [],
         "state": "none",
         "why": ""
       },
-      "passthrough": {
-        "all": 1,
-        "list": [
-          "db@file"
-        ]
-      },
-      "period": {
-        "classic": 0,
-        "days": 0,
-        "from": "",
-        "pq": 0,
-        "requests": 0,
-        "source": "log",
-        "to": ""
-      },
-      "result": "cannot_tell",
-      "signIn": "",
-      "silent": [],
-      "state": "off",
-      "undone": false,
-      "unkeep": {
-        "changes": [],
-        "file": "",
-        "left": [],
-        "offer": false,
-        "reasons": [],
-        "seen": "a11282a303bc138726a5a86d",
-        "unsure": false
-      },
-      "version": "3.8.0",
-      "yaml": "tls:\n  options:\n    default:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n        - SecP384r1MLKEM1024\n"
+      "wait": false,
+      "went": ""
     }
   },
   {
@@ -348,18 +240,6 @@
         "pq": "unknown"
       },
       "ok": true
-    }
-  },
-  {
-    "name": "test the way",
-    "method": "GET",
-    "path": "/api/post-quantum-only?test=1",
-    "as": "session",
-    "status": 200,
-    "type": "application/json",
-    "json": {
-      "ok": true,
-      "way": []
     }
   },
   {
@@ -383,8 +263,7 @@
     "type": "application/json",
     "json": {
       "browser": "unknown",
-      "ok": true,
-      "reason": "not_seen"
+      "ok": true
     }
   },
   {
@@ -436,6 +315,111 @@
     }
   },
   {
+    "name": "an action nobody knows",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body",
+      "ok": false
+    }
+  },
+  {
+    "name": "look at the change",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "changes": [
+        {
+          "file": "dynamic.yml",
+          "lines": [
+            {
+              "kind": " ",
+              "text": "tls:"
+            },
+            {
+              "kind": " ",
+              "text": "  options:"
+            },
+            {
+              "kind": "gap",
+              "text": ""
+            },
+            {
+              "kind": "+",
+              "text": "    default:"
+            },
+            {
+              "kind": "+",
+              "text": "      minVersion: VersionTLS13"
+            },
+            {
+              "kind": "+",
+              "text": "      curvePreferences:"
+            },
+            {
+              "kind": "+",
+              "text": "        - X25519MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP256r1MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP384r1MLKEM1024"
+            }
+          ]
+        }
+      ],
+      "file": "dynamic.yml",
+      "folder": "{{TMP}}/config",
+      "here": false,
+      "idle": 180,
+      "made": true,
+      "next": true,
+      "ok": true,
+      "on": false,
+      "open": [],
+      "seen": "8ebc9c3c80115dd927f63078",
+      "strict": 3,
+      "tick": false
+    }
+  },
+  {
+    "name": "confirm when nothing waits",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "code": "too_late",
+      "message": "This was answered already. The card shows how it is now",
+      "ok": false
+    }
+  },
+  {
+    "name": "go back when nothing waits",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "changed": false,
+      "did": "back",
+      "file": "",
+      "next": false,
+      "ok": true
+    }
+  },
+  {
     "name": "switch without looking",
     "method": "POST",
     "path": "/api/post-quantum-only",
@@ -457,10 +441,10 @@
     "status": 200,
     "type": "application/json",
     "json": {
+      "changed": false,
       "did": "off",
       "file": "",
-      "kept": [],
-      "left": [],
+      "next": false,
       "ok": true
     }
   },
