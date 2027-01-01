@@ -349,6 +349,39 @@ function _serverNow() {
     return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
 }
 
+function _agentLinkSeen(input, res) {
+    const path = typeof input === 'string' ? _tmAppPath(input) : '', health = path.match(/^\/api\/agents\/([^/?]+)\/health$/);
+    if (res.status !== 502 && !health) return;
+    const server = health ? decodeURIComponent(health[1]) : _serverNow();
+    res.clone().json().then(d => {
+        if (!server || server !== _serverNow()) return;
+        if (d && d.reason === 'not_post_quantum') agentLinkBar(server);
+        else if (health && d && d.ok) agentLinkBar('');
+    }).catch(() => {});
+}
+
+function agentLinkBar(server) {
+    const old = document.getElementById('agentLinkBar');
+    if (!server) { old?.remove(); return; }
+    if (old?.dataset.server === server) return;
+    old?.remove();
+    document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="pqw-note pqw-bad agent-link-bar" id="agentLinkBar" role="alert"><span>${th('The address of this agent no longer offers post-quantum encryption, so Traefik Manager does not send its key')}.</span> <button type="button" class="btn-secondary text-xs">${th('Also accept older encryption')}</button></div>`);
+    const bar = document.getElementById('agentLinkBar');
+    bar.dataset.server = server;
+    bar.querySelector('button').onclick = async () => { if (await setAgentLink(server, 'allow')) { agentLinkBar(''); switchTab(_activeTab); } };
+}
+
+async function setAgentLink(id, link) {
+    try {
+        const res = await fetch('/api/agents/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ pq_link: link }) });
+        if (!res.ok) { showToast(await _errText(res, t('The change could not be saved')), 'error'); return false; }
+        const known = typeof _agentRegistry !== 'undefined' && _agentRegistry[id];
+        if (known) known.pq_link = link;
+        showToast(link === 'require' ? t('Its key is only sent over post-quantum encryption now') : t('This agent also accepts older encryption now'), 'success');
+        return true;
+    } catch (e) { showToast(_netErrText(e, t('The change could not be saved')), 'error'); return false; }
+}
+
 function _serverOffline() {
     const id = _serverNow(), health = id && typeof _agentHealthInfo !== 'undefined' ? _agentHealthInfo[id] : null;
     return !!health && health.ok === false;
@@ -956,6 +989,7 @@ function tabCacheClear() {
 }
 
 function tabCacheForgetAll() {
+    if (typeof agentLinkBar === 'function') agentLinkBar('');
     _tabCacheHydrated.clear();
 }
 
@@ -1225,6 +1259,7 @@ if (_tmWay.talk) _tmWay.talk.onmessage = e => { if (e.data === 'lost') _tmWayQui
             ? _afterUnavailable(res, send, String((init && init.method) || 'GET').toUpperCase()) : res));
         const twice = res => res.status !== 421 ? res : _tmWaySecond().then(open => open ? send().then(again => { if (again.status === 421) _tmWayQuiet(true); return again; }) : res);
         return send().then(twice).then(res => {
+            if (typeof _agentLinkSeen === 'function') _agentLinkSeen(input, res);
             if (_tmLockedShown && res.ok && typeof input === 'string' && _tmAppPath(input).startsWith('/api/routes')) {
                 _tmLockedShown = false;
                 refreshStorageBanner();

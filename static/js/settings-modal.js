@@ -2416,6 +2416,7 @@ async function loadAgentsList() {
                     <div class="flex items-center gap-1">
                         <span class="agent-url-label sc-set-d truncate">${_esc(a.url)}</span>
                     </div>
+                    <div class="agent-link" id="agent-link-${_esc(a.id)}"></div>
                 </div>
                 <div class="sc-set-v">
                     <button onclick="openAgentKeys(${_jsArg(a.id)},${_jsArg(a.name)})" class="btn-icon" title="${th('API Keys')}"><i class="ph-bold ph-key text-xs"></i></button>
@@ -2423,7 +2424,7 @@ async function loadAgentsList() {
                     <button onclick="deleteAgent(${_jsArg(a.id)},${_jsArg(a.name)})" class="btn-icon" title="${thc('tooltip', 'Remove')}" style="color:var(--red)"><i class="ph-bold ph-trash text-xs"></i></button>
                 </div>
             </div>`).join('');
-        agents.forEach(a => pingAgent(a.id, a.url));
+        agents.forEach(a => { _agentLinkDraw(a, null); pingAgent(a.id, a.url, a); });
         updateServerSwitcher(agents);
     } catch(e) {
         body.innerHTML = `<div class="text-center py-6 text-xs" style="color:var(--red)">${_esc(_netErrText(e, t('Failed to load agents')))}</div>`;
@@ -2631,13 +2632,33 @@ async function deleteActiveAgentKey(keyId, keyName) {
     } catch(e) { showToast(_netErrText(e, t('Revoke failed')), 'error'); }
 }
 
-async function pingAgent(id, url) {
+function _agentLinkDraw(a, d) {
+    const box = document.getElementById('agent-link-' + a.id);
+    if (!box) return;
+    const plain = !/^https:/i.test(a.url), only = a.pq_link === 'require', link = plain ? 'none' : d && d.link || '', refused = only && link === 'classic';
+    const [state, label] = plain ? ['unknown', t('Not TLS')] : link === 'pq' ? ['pq', t('Post-quantum')] : link === 'classic' ? ['classic', t('Classic')] : ['unknown', d ? t('Connection not known') : t('Checking…')];
+    const note = plain ? t('Traefik Manager cannot judge the network below an HTTP address, for example a VPN.')
+        : refused ? t('Its address no longer offers post-quantum encryption, so Traefik Manager does not send its key.')
+            : only ? t('Its key is only sent over post-quantum encryption.') : link === 'classic' ? t('Its address does not offer post-quantum encryption.') : t('It also accepts older encryption.');
+    box.innerHTML = `<span class="pq-seen pq-seen-${_esc(state)}">${_esc(label)}${d && d.curve ? ` <span dir="ltr">${_esc(d.curve)}</span>` : ''}</span><p class="${refused ? 'pqw-warn' : ''}">${_esc(note)}</p>`
+        + (refused ? `<button type="button" class="btn-secondary text-xs" data-agent-link="allow">${th('Also accept older encryption')}</button>`
+            : plain || !only && link !== 'pq' ? '' : `<div class="agent-link-only"><button type="button" class="toggle-switch${only ? ' on' : ''}" role="switch" aria-checked="${only}" aria-labelledby="agent-link-name-${_esc(a.id)}" data-agent-link="${only ? 'allow' : 'require'}"><span class="toggle-knob"></span></button><span id="agent-link-name-${_esc(a.id)}">${th('Post-quantum only')}</span></div>`);
+    const button = box.querySelector('[data-agent-link]');
+    if (button) button.onclick = async () => {
+        button.disabled = true;
+        const next = button.dataset.agentLink;
+        if (await setAgentLink(a.id, next)) { a.pq_link = next; _agentLinkDraw(a, d); pingAgent(a.id, a.url, a); box.querySelector('[data-agent-link]')?.focus(); } else button.disabled = false;
+    };
+}
+
+async function pingAgent(id, url, agent) {
     const dot = document.getElementById('agent-dot-' + id);
     if (!dot) return;
     try {
         const res  = await fetch('/api/agents/' + id + '/health');
         const data = await res.json();
         dot.style.background = data.ok ? 'var(--green)' : 'var(--red)';
+        if (agent) _agentLinkDraw(agent, data);
     } catch(e) { if (dot) dot.style.background = 'var(--red)'; }
 }
 
