@@ -33,9 +33,8 @@ func (p *pqSetting) rows(days *pqDays, c *gate.Call) (rows []pqRow, chosen []str
 		if s.Why != nil && !r.Can {
 			r.Why = i18n.Render(s.Why, c.T())
 		}
-		last := int64(0)
-		r.Seen, last = days.seen(s.Routes, c.T())
-		r.Keep = s.State == routes.SiteOpen || s.CanOpen && len(r.Seen) > 0 && (!remembered || last > p.note.At)
+		r.Seen = days.seen(s.Routes, c.T())
+		r.Keep = s.State == routes.SiteOpen || s.CanOpen && len(r.Seen) > 0 && !remembered
 		r.Listed = s.State == routes.SiteOpen || len(r.Seen) > 0 || r.SignIn
 		if rows = append(rows, r); r.Keep {
 			chosen = append(chosen, s.ID)
