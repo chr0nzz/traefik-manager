@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 14:27-0500\n"
+"POT-Creation-Date: 2027-01-01 15:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -1615,6 +1615,12 @@ msgid "After it finishes"
 msgstr ""
 
 #. Used in the browser
+msgid ""
+"Afterwards older devices cannot open Traefik Manager. You have to confirm it "
+"with a browser that can do post-quantum encryption."
+msgstr ""
+
+#. Used in the browser
 msgctxt "label"
 msgid "Agent"
 msgstr ""
@@ -1893,10 +1899,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Used in the browser
-msgid "Always stays open, so you can get back in"
-msgstr ""
-
-#. Used in the browser
 msgid ""
 "An NTLM or Negotiate Authorization header pins a backend transport that is "
 "never released, so unauthenticated clients can exhaust memory and connections"
@@ -1905,6 +1907,18 @@ msgstr ""
 msgid ""
 "An agent runs beside Traefik on a remote host so this instance can manage "
 "it. Pick how you want to install it."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Go back or press Change later, and keep that site open."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Press Change and keep that site open."
 msgstr ""
 
 #, python-format
@@ -2459,6 +2473,10 @@ msgstr ""
 msgid ""
 "BasicAuth request coalescing reintroduces a username enumeration timing "
 "oracle"
+msgstr ""
+
+#. Used in the browser
+msgid "Becomes strict:"
 msgstr ""
 
 msgctxt "heading"
@@ -8108,6 +8126,12 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"Not finished. All sites are open to every device until you go on. Without an "
+"answer, Traefik Manager goes back by itself."
+msgstr ""
+
+#. Used in the browser
+msgid ""
 "Not finished. The sites that stay open are ready, and nothing is strict yet."
 msgstr ""
 
@@ -8174,6 +8198,10 @@ msgid ""
 "Nothing came back from {v1_decisions}, so this list is unknown rather than "
 "empty. CrowdSec accepts only a bouncer API key on that endpoint and refuses "
 "the machine token there.{value}"
+msgstr ""
+
+#. Used in the browser
+msgid "Nothing changes. It is like this already."
 msgstr ""
 
 #. Used in the browser
@@ -8406,6 +8434,12 @@ msgstr ""
 msgid ""
 "Older .bak files are pruned automatically. 0 = keep all. Applies to dynamic "
 "and static config alike."
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"Older devices can then not open Traefik Manager any more. The way back "
+"without it is the file on the server."
 msgstr ""
 
 #. Used in the browser
@@ -8680,6 +8714,10 @@ msgid "Open this route"
 msgstr ""
 
 msgid "Opens the interactive API reference."
+msgstr ""
+
+#. Used in the browser
+msgid "Opens:"
 msgstr ""
 
 #. Used in the browser
@@ -11896,6 +11934,10 @@ msgstr ""
 msgid "Stays open"
 msgstr ""
 
+#. Used in the browser
+msgid "Stays open, so you can get back in"
+msgstr ""
+
 #, python-format
 msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
@@ -12552,6 +12594,11 @@ msgid "The access log does not contain the key exchange"
 msgstr ""
 
 msgid "The access log does not contain the names of the routes"
+msgstr ""
+
+msgid ""
+"The access log does not show which encryption a browser uses. So nobody "
+"could confirm it safely"
 msgstr ""
 
 #, python-format
@@ -13620,6 +13667,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"This browser did not show that it can do post-quantum encryption, so it "
+"could not open Traefik Manager any more. Nothing is strict yet"
+msgstr ""
+
+msgid ""
 "This browser did not show that it can do post-quantum encryption. Confirm "
 "from another browser or device, or go back"
 msgstr ""
@@ -13826,6 +13878,12 @@ msgid "Timeout"
 msgstr ""
 
 msgid "Timeouts"
+msgstr ""
+
+#. Used in the browser
+msgid ""
+"To get there, all sites are open to every device until this page is back in "
+"contact."
 msgstr ""
 
 #. Used in the browser
@@ -14116,6 +14174,11 @@ msgstr ""
 msgid "Traefik Manager could not go back yet. It tries again."
 msgstr ""
 
+msgid ""
+"Traefik Manager could not reach this agent with post-quantum encryption, so "
+"it would lose it. Nothing is strict yet"
+msgstr ""
+
 msgid "Traefik Manager documentation."
 msgstr ""
 
@@ -14184,6 +14247,10 @@ msgid ""
 "Traefik Manager reads your routes, services and middlewares from the Traefik "
 "API. With it disabled those tabs will be empty until you turn it back on and "
 "restart Traefik."
+msgstr ""
+
+#. Used in the browser
+msgid "Traefik Manager refuses older devices too"
 msgstr ""
 
 #. Used in the browser
@@ -14330,6 +14397,10 @@ msgstr ""
 msgid ""
 "Traefik opens a TLS connection to the backend. Adds tls via a named "
 "serversTransport."
+msgstr ""
+
+msgid ""
+"Traefik passes the encryption of Traefik Manager through and cannot change it"
 msgstr ""
 
 #. Used in the browser
@@ -15276,6 +15347,11 @@ msgstr ""
 #. Used in the browser
 msgctxt "label"
 msgid "Yes"
+msgstr ""
+
+msgid ""
+"You can only change this when you open Traefik Manager through this Traefik. "
+"Otherwise nobody could test that you get back in"
 msgstr ""
 
 #. Used in the browser
@@ -17361,6 +17437,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "referenced by no router"
+msgstr ""
+
+#. Used in the browser
+msgid "refused now"
 msgstr ""
 
 #. Used in the browser

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 14:27-0500\n"
+"POT-Creation-Date: 2027-01-01 15:41-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1881,6 +1881,15 @@ msgid "After it finishes"
 msgstr "Une fois terminé"
 
 #. Used in the browser
+msgid ""
+"Afterwards older devices cannot open Traefik Manager. You have to confirm it "
+"with a browser that can do post-quantum encryption."
+msgstr ""
+"Ensuite, les appareils anciens ne peuvent plus ouvrir Traefik Manager. Vous "
+"devez confirmer avec un navigateur qui prend en charge le chiffrement post-"
+"quantique."
+
+#. Used in the browser
 msgctxt "label"
 msgid "Agent"
 msgstr "Agent"
@@ -2191,10 +2200,6 @@ msgstr[1] ""
 "appliquer durablement la modification"
 
 #. Used in the browser
-msgid "Always stays open, so you can get back in"
-msgstr "Reste toujours ouvert, pour que vous puissiez y revenir"
-
-#. Used in the browser
 msgid ""
 "An NTLM or Negotiate Authorization header pins a backend transport that is "
 "never released, so unauthenticated clients can exhaust memory and connections"
@@ -2209,6 +2214,24 @@ msgid ""
 msgstr ""
 "Un agent s’exécute à côté de Traefik sur un hôte distant pour que cette "
 "instance puisse le gérer. Choisissez sa méthode d’installation."
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Go back or press Change later, and keep that site open."
+msgstr ""
+"Une application signale une erreur de certificat ou de connexion ? Son "
+"appareil est probablement trop ancien. Revenez en arrière ou appuyez plus "
+"tard sur Modifier, et gardez ce site ouvert."
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Press Change and keep that site open."
+msgstr ""
+"Une application signale une erreur de certificat ou de connexion ? Son "
+"appareil est probablement trop ancien. Appuyez sur Modifier et gardez ce "
+"site ouvert."
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -2815,6 +2838,10 @@ msgid ""
 msgstr ""
 "Le regroupement des requêtes BasicAuth réintroduit un canal auxiliaire "
 "temporel permettant d’énumérer les noms d’utilisateur"
+
+#. Used in the browser
+msgid "Becomes strict:"
+msgstr "Devient strict :"
 
 msgctxt "heading"
 msgid "Behaviour"
@@ -9009,6 +9036,14 @@ msgstr "Non téléchargé"
 
 #. Used in the browser
 msgid ""
+"Not finished. All sites are open to every device until you go on. Without an "
+"answer, Traefik Manager goes back by itself."
+msgstr ""
+"Pas terminé. Tous les sites sont ouverts à tous les appareils jusqu’à ce que "
+"vous continuiez. Sans réponse, Traefik Manager revient de lui-même."
+
+#. Used in the browser
+msgid ""
 "Not finished. The sites that stay open are ready, and nothing is strict yet."
 msgstr ""
 "Pas terminé. Les sites qui restent ouverts sont prêts, et rien n’est encore "
@@ -9085,6 +9120,10 @@ msgstr ""
 "Aucune donnée n’est revenue de {v1_decisions} ; cette liste est donc "
 "inconnue plutôt que vide. CrowdSec accepte uniquement une clé d’API de "
 "bouncer sur ce point de terminaison et y refuse le jeton de machine.{value}"
+
+#. Used in the browser
+msgid "Nothing changes. It is like this already."
+msgstr "Rien ne change. C’est déjà le cas."
 
 #. Used in the browser
 msgid "Nothing configured"
@@ -9350,6 +9389,14 @@ msgstr ""
 "Les anciens fichiers .bak sont supprimés automatiquement. 0 = tout "
 "conserver. S’applique aussi bien à la configuration dynamique qu’à la "
 "configuration statique."
+
+#. Used in the browser
+msgid ""
+"Older devices can then not open Traefik Manager any more. The way back "
+"without it is the file on the server."
+msgstr ""
+"Les appareils anciens ne pourront alors plus ouvrir Traefik Manager. Sans "
+"lui, le seul moyen de revenir est le fichier sur le serveur."
 
 #. Used in the browser
 msgid "Older lines were not read."
@@ -9694,6 +9741,10 @@ msgstr "Ouvrir cette route"
 
 msgid "Opens the interactive API reference."
 msgstr "Ouvre la documentation interactive de l’API."
+
+#. Used in the browser
+msgid "Opens:"
+msgstr "S’ouvre :"
 
 #. Used in the browser
 msgctxt "title"
@@ -13273,6 +13324,10 @@ msgstr "Restent ouverts : {names}"
 msgid "Stays open"
 msgstr "Reste ouvert"
 
+#. Used in the browser
+msgid "Stays open, so you can get back in"
+msgstr "Reste ouvert, pour que vous puissiez y revenir"
+
 #, python-format
 msgid ""
 "Step 1 - Paste the static config snippet from the %(traefik_plugin_page)s"
@@ -14022,6 +14077,13 @@ msgstr "Le journal d’accès ne contient pas l’échange de clés"
 
 msgid "The access log does not contain the names of the routes"
 msgstr "Le journal d’accès ne contient pas les noms des routes"
+
+msgid ""
+"The access log does not show which encryption a browser uses. So nobody "
+"could confirm it safely"
+msgstr ""
+"Le journal d’accès ne montre pas quel chiffrement un navigateur utilise. "
+"Personne ne pourrait donc confirmer sans risque"
 
 #, python-format
 msgid ""
@@ -15440,6 +15502,14 @@ msgstr ""
 "n’atteint que ce qui reste ouvert"
 
 msgid ""
+"This browser did not show that it can do post-quantum encryption, so it "
+"could not open Traefik Manager any more. Nothing is strict yet"
+msgstr ""
+"Ce navigateur n’a pas montré qu’il prend en charge le chiffrement post-"
+"quantique, il ne pourrait donc plus ouvrir Traefik Manager. Rien n’est "
+"encore strict"
+
+msgid ""
 "This browser did not show that it can do post-quantum encryption. Confirm "
 "from another browser or device, or go back"
 msgstr ""
@@ -15719,6 +15789,14 @@ msgstr "Délai d’expiration"
 
 msgid "Timeouts"
 msgstr "Délais"
+
+#. Used in the browser
+msgid ""
+"To get there, all sites are open to every device until this page is back in "
+"contact."
+msgstr ""
+"Pour y arriver, tous les sites sont ouverts à tous les appareils jusqu’à ce "
+"que cette page retrouve le contact."
 
 #. Used in the browser
 #, python-brace-format
@@ -16094,6 +16172,13 @@ msgstr ""
 msgid "Traefik Manager could not go back yet. It tries again."
 msgstr "Traefik Manager n’a pas encore pu revenir. Il réessaie."
 
+msgid ""
+"Traefik Manager could not reach this agent with post-quantum encryption, so "
+"it would lose it. Nothing is strict yet"
+msgstr ""
+"Traefik Manager n’a pas pu atteindre cet agent avec un chiffrement post-"
+"quantique et le perdrait donc. Rien n’est encore strict"
+
 msgid "Traefik Manager documentation."
 msgstr "Documentation de Traefik Manager."
 
@@ -16185,6 +16270,10 @@ msgstr ""
 "Traefik Manager lit vos routes, services et middlewares depuis l’API "
 "Traefik. Si elle est désactivée, ces onglets resteront vides jusqu’à sa "
 "réactivation et au redémarrage de Traefik."
+
+#. Used in the browser
+msgid "Traefik Manager refuses older devices too"
+msgstr "Traefik Manager refuse aussi les appareils anciens"
 
 #. Used in the browser
 msgid "Traefik Manager remembers which sites you kept open."
@@ -16357,6 +16446,12 @@ msgid ""
 msgstr ""
 "Traefik ouvre une connexion TLS vers le backend. Ajoute tls via un "
 "serversTransport nommé."
+
+msgid ""
+"Traefik passes the encryption of Traefik Manager through and cannot change it"
+msgstr ""
+"Traefik laisse passer le chiffrement de Traefik Manager et ne peut pas le "
+"modifier"
 
 #. Used in the browser
 msgid ""
@@ -17440,6 +17535,13 @@ msgstr "Yaegi v2 (expérimental)"
 msgctxt "label"
 msgid "Yes"
 msgstr "Oui"
+
+msgid ""
+"You can only change this when you open Traefik Manager through this Traefik. "
+"Otherwise nobody could test that you get back in"
+msgstr ""
+"Vous ne pouvez modifier cela que si vous ouvrez Traefik Manager par ce "
+"Traefik. Sinon, personne ne pourrait tester que vous y revenez"
 
 #. Used in the browser
 msgid "You do not have to do anything."
@@ -19591,6 +19693,10 @@ msgstr "redirige vers {to}"
 #. Used in the browser
 msgid "referenced by no router"
 msgstr "référencé par aucun routeur"
+
+#. Used in the browser
+msgid "refused now"
+msgstr "refusé actuellement"
 
 #. Used in the browser
 msgctxt "label"
