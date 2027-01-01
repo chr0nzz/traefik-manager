@@ -1674,7 +1674,7 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqw-todo .no::before { content: '!'; border-color: var(--yellow, #d4a017); font: 700 10px/12px system-ui; text-align: center; color: var(--yellow, #d4a017); }
 .pqw-clock { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 13px 16px; border: 1px solid var(--yellow, #d4a017); border-radius: 10px; }
 .pqw-clock b { min-width: 44px; font-size: 26px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 560px) { .pqw-two { grid-template-columns: 1fr; } .pqw-foot button { flex: 1; justify-content: center; } .pqw-btns { width: 100%; } }
+@media (max-width: 560px) { .pqw-list li { flex-wrap: wrap; } .pqw-list .pqw-name { flex: 1 1 60%; } .pqw-list .pqw-state { order: 3; flex-basis: 100%; margin-top: -6px; text-align: start; } .pqw-two { grid-template-columns: 1fr; } .pqw-foot button { flex: 1; justify-content: center; } .pqw-btns { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .pqw-todo .run::before { animation: none; } }
 #tmWayLost { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); }
 .way-card { max-width: 480px; padding: 20px 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font-size: 13.5px; line-height: 1.6; }

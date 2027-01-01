@@ -31,7 +31,7 @@ const { x } = c, act = what => x._pqActs[what]();
 const row = (name, more = {}) => ({ id: name + '@file', name, hosts: [name + '.test'], state: 'default', can: true, keep: false, listed: false, signIn: false, why: '', label: '', profile: 'default', seen: [], ...more });
 const card = (more = {}) => ({ ok: true, state: 'off', left: 0, more: false, wait: false, went: '', late: false, strict: 3, open: 0, rows: [row('zebra', { keep: true, listed: true, seen: [{ device: 'TV <x>', home: true, ago: 0 }] }), row('yak'), row('ox', { can: false, why: 'From <i>Docker</i>', label: 'traefik.x=1', listed: true, signIn: true })],
     tm: { state: 'keep', hosts: ['tm.test'], routes: ['tm@file'], why: '', label: '', strict: false, can: true }, here: true, prove: false, offer: true, reasons: [], link: '', errors: [], counted: { known: true, filling: false, reason: '', requests: 1000, classic: 10, days: 14, bots: 7, names: true }, idle: 180, profiles: false, ...more });
-const look = (more = {}) => ({ ok: true, strict: 2, open: ['zebra@file'], next: true, on: false, tick: false, seen: 'abc', file: 'a.yml', folder: '/conf', changes: [{ file: 'a.yml', lines: [{ kind: '+', text: '<img src=x>' }, { kind: 'gap', text: '' }] }], idle: 180, here: true, opens: [], closes: [], ...more });
+const look = (more = {}) => ({ ok: true, strict: 2, open: ['zebra@file'], next: true, on: false, tick: false, seen: 'abc', file: 'a.yml', folder: '/conf', changes: [{ file: 'a.yml', lines: [{ kind: '+', text: '<img src=x>' }, { kind: 'gap', text: '' }] }], idle: 180, here: true, opens: [], closes: [], merged: [], profile: 'compatible', instead: '', ...more });
 const shown = more => { x._pq.card = card(more); x._pq.error = ''; x._pq.said = null; return x._pqCardHtml(); };
 const settle = async () => { for (let i = 0; i < 90; i++) await new Promise(r => setTimeout(r, 1)); };
 
@@ -39,12 +39,16 @@ const run = async () => {
     const off = shown();
     check(off.includes('data-pq="start"') && off.includes('Set up') && off.includes('99%') && !off.includes('data-pq="off"') && !off.includes('Not ready'), 'off', off);
     const on = shown({ state: 'on', open: 4, tm: { state: 'open', hosts: [], routes: [], why: '', label: '' } });
-    check(on.includes('3 sites refuse older devices') && on.includes('4 sites and Traefik Manager stay open') && on.includes('Change') && on.includes('Turn off') && !on.includes('Not ready'), 'on', on);
+    check(on.includes('3 sites are post-quantum only. 4 sites and Traefik Manager also accept older devices.') && on.includes('Change') && on.includes('Turn off') && !on.includes('Not ready'), 'on', on);
     check(on.includes('certificate or connection error') && !off.includes('certificate or connection error'), 'on: what a refused app looks like', on);
+    const says = (strict, open, tm) => shown({ state: 'on', strict, open, tm: { state: 'open', strict: false, can: true, ...tm } });
+    check(says(1, 1).includes('1 site is post-quantum only. 1 site and Traefik Manager also accept older devices.') && says(0, 0).includes('No site is post-quantum only. Only Traefik Manager also accepts older devices.')
+        && says(2, 1, { strict: true }).includes('2 sites and Traefik Manager are post-quantum only. 1 site also accepts older devices.') && says(0, 0, { strict: true }).includes('Traefik Manager is post-quantum only. No site accepts older devices.') && says(5, 2, { state: 'none' }).includes('5 sites are post-quantum only. 2 sites also accept older devices.'), 'good sentences for 0, 1 and more', [says(1, 1), says(0, 0)]);
+    check(shown({ state: 'on', undo: true }).includes('Not finished') && shown({ state: 'on', undo: true }).includes('data-pq="back"'), 'on and not finished', '');
     const waits = shown({ state: 'on', left: 40 });
     check(waits.includes('data-pq="answer"') && !waits.includes('data-pq="start"'), 'an open question comes first', waits);
     const half = shown({ wait: true });
-    check(half.includes('Go on') && half.includes('data-pq="drop"') && half.includes('nothing is strict yet'), 'left in the middle', half);
+    check(half.includes('Go on') && half.includes('data-pq="drop"') && half.includes('nothing is post-quantum only yet'), 'left in the middle', half);
     const no = shown({ offer: false, reasons: [{ code: 'x', text: 'Because <b>' }] });
     check(!no.includes('data-pq="start"') && no.includes('Because &lt;b&gt;'), 'not possible: the reason', no);
     check(shown({ went: 'auto' }).includes('went back by itself') && shown({ state: 'on', went: 'changed' }).includes('somebody changed') && shown({ state: 'on', left: 1, late: true }).includes('tries again'), 'how the last change ended', '');
@@ -52,7 +56,7 @@ const run = async () => {
     x._pq.card = card();
     act('start');
     const one = panel();
-    check(one.includes('>zebra<') && one.includes('TV &lt;x&gt; at home, today') && !one.includes('>yak</b>') && one.includes('<option value="yak@file">') && one.includes('Your sign-in page') && one.includes('From &lt;i&gt;Docker') && one.includes('traefik.x=1') && one.includes('Stays open, so you can get back in') && one.includes('7 requests from bots') && !one.includes('<i>Docker'), 'step 1', one);
+    check(one.includes('>zebra<') && one.includes('TV &lt;x&gt; on your network, today') && !one.includes('>yak</b>') && one.includes('<option value="yak@file">') && one.includes('Your sign-in page') && one.includes('From &lt;i&gt;Docker') && one.includes('traefik.x=1') && one.includes('Accepts older devices, so you can always get back in') && one.includes('7 requests from bots') && !one.includes('<i>Docker'), 'step 1', one);
     check((one.match(/role="switch"/g) || []).length === 2 && one.includes('aria-checked="true"') && !one.includes('User-Agent'), 'only what can be switched has a switch', one);
     x._pq.card = card({ rows: [row('left'), row('right')], counted: { known: false, filling: false, reason: 'No JSON <x>', requests: 0, classic: 0, days: 14, bots: 0, names: false } });
     act('start');
@@ -67,7 +71,7 @@ const run = async () => {
     check(panel().includes('Added by you') && (panel().match(/aria-checked="true"/g) || []).length === 3, 'a site added by hand', panel());
     const button = { dataset: { pqRow: '0' }, classList: shape(), setAttribute(k, v) { this[k] = v; } };
     heard.click.forEach(f => f({ target: { closest: q => (q === '[data-pq-row]' ? button : null) } }));
-    check(button['aria-checked'] === 'false' && node('pqState0').textContent === 'Strict', 'a switch says what it does', button);
+    check(button['aria-checked'] === 'false' && node('pqState0').textContent === 'Post-quantum only', 'a switch says what it does', button);
 
     act('start');
     calls.length = 0;
@@ -119,8 +123,17 @@ const run = async () => {
     answers = [{ ok: true, mark: 'c'.repeat(32) }, { ok: true }, { ok: true, browser: 'classic' }, { code: 'not_proven', ok: false, message: 'Confirm <elsewhere>' }];
     await act('keep');
     check(calls.at(-1).sent.mark === 'c'.repeat(32) && node('pqSaid').textContent === 'Confirm <elsewhere>' && node('pqPanel').classList.contains('open'), 'and cannot confirm', calls.at(-1));
-    answers = [{ ok: true }];
-    await act('back');
+    answers = [{ ok: true, moved: true }, {}, card()];
+    lost = true;
+    const gone = act('back');
+    await settle();
+    clock += 99000;
+    timers.forEach(f => f());
+    await settle();
+    check(x._pq.step === 'answer' && node('pqSaid').textContent === 'Going back…', 'the countdown stops once it was answered', node('pqSaid').textContent);
+    lost = false;
+    comeBack();
+    await gone;
     check(x._pq.said.text.startsWith('Went back'), 'go back', x._pq.said);
 
     x._pq.card = card();
@@ -134,7 +147,7 @@ const run = async () => {
     await act('two');
     answers = [{ ok: true, next: true }, {}, { code: 'test_failed', ok: false, failed: [{ name: 'zebra', host: 'z.test', text: 'Refused <421>' }] }];
     await act('run');
-    check(panel().includes('Nothing is strict yet') && panel().includes('Refused &lt;421&gt;') && panel().includes('data-pq="anyway"') && panel().includes('data-pq="one"'), 'a site that fails is named before', panel());
+    check(panel().includes('Nothing is post-quantum only yet') && panel().includes('Refused &lt;421&gt;') && panel().includes('data-pq="anyway"') && panel().includes('data-pq="one"'), 'a site that fails is named before', panel());
     answers = [{ code: 'changed_since', ok: false, message: 'Changed' }];
     calls.length = 0;
     await act('anyway');
@@ -150,25 +163,32 @@ const run = async () => {
 
     x._pq.card = card({ state: 'on', rows: [row('door', { listed: true, signIn: true, seen: [{ device: 'Chrome', home: false, ago: 1 }] })] });
     act('start');
-    check(panel().includes('id="pqState0">Strict<') && panel().includes('Chrome on the internet, 1 day ago') && panel().includes('refused now'), 'on: a device is a hint, the switch shows what is in place', panel());
+    check(panel().includes('id="pqState0">Post-quantum only<') && panel().includes('Chrome from the internet, 1 day ago') && panel().includes('refused now'), 'on: a device is a hint, the switch shows what is in place', panel());
     answers = [look({ on: true, next: false, open: [], changes: [] })];
     await act('two');
     check(panel().includes('Nothing changes') && !panel().includes('data-pq="run"'), 'nothing to change: nothing to save', panel());
     act('start');
+    answers = [look({ on: true, merged: ['<tm>', 'news'], instead: 'Because <x>' })];
+    await act('two');
+    check(panel().includes('&lt;tm&gt;, news') && panel().includes('<code>tm-compatible</code> to <code>compatible</code>') && panel().includes('Because &lt;x&gt;') && panel().includes('data-pq="run"'), 'step 2 names the routes that move', panel());
+    act('start');
     const lock = { dataset: { pqRow: 'tm' }, classList: shape(), setAttribute(k, v) { this[k] = v; } };
     heard.click.forEach(f => f({ target: { closest: q => (q === '[data-pq-row]' ? lock : null) } }));
-    check(lock['aria-checked'] === 'false' && node('pqTm').innerHTML.includes('file on the server') && node('pqStatetm').textContent === 'Strict', 'Traefik Manager strict: one clear warning', node('pqTm').innerHTML);
+    check(lock['aria-checked'] === 'false' && node('pqTm').innerHTML.includes('file on the server') && node('pqStatetm').textContent === 'Post-quantum only', 'Traefik Manager strict: one clear warning', node('pqTm').innerHTML);
     answers = [look({ on: true, opens: ['<b>'], closes: ['Traefik Manager'], reopens: true })];
     calls.length = 0;
     await act('two');
-    check(calls[0].sent.tmStrict === true && panel().includes('Opens:</b> &lt;b&gt;') && panel().includes('Becomes strict:</b> Traefik Manager') && panel().includes('all sites are open') && panel().includes('confirm it with a browser'), 'step 2 names what changes', panel());
+    check(calls[0].sent.tmStrict === true && panel().includes('Will accept older devices:</b> &lt;b&gt;') && panel().includes('Becomes post-quantum only:</b> Traefik Manager') && panel().includes('all sites accept older devices') && panel().includes('confirm it with a browser'), 'step 2 names what changes', panel());
     calls.length = 0;
     answers = [{ ok: true, next: true }, {}, { ok: true, mark: 'e'.repeat(32) }, { ok: true }, { ok: true, browser: 'pq' }, { ok: false, code: 'not_proven', message: 'no' }];
     await act('run');
     const closing = calls.find(y => y.sent?.do === 'on')?.sent;
     check(closing?.tmStrict === true && closing.mark === 'e'.repeat(32), 'the browser shows what it can before TM becomes strict', closing);
     x.pqClose();
-    check(shown({ state: 'on', tm: { state: 'keep', strict: true, can: true } }).includes('Traefik Manager refuses older devices too') && shown({ wait: true, reopened: true }).includes('data-pq="back"'), 'the card says it', '');
+    check(shown({ state: 'on', tm: { state: 'keep', strict: true, can: true } }).includes('and Traefik Manager are post-quantum only.') && shown({ wait: true, reopened: true }).includes('data-pq="back"'), 'the card says it', '');
+    x._pq.card = card({ defined: false, profile: 'compatible' });
+    act('start');
+    check(panel().includes('First create a TLS profile named <code>compatible</code>') && panel().includes('traefik.x=1'), 'a label needs its profile first', panel());
     x._pq.card = card({ tm: { state: 'keep', strict: false, can: false, no: 'Because <i>' } });
     act('start');
     check(!panel().includes('data-pq-row="tm"') && panel().includes('Because &lt;i&gt;'), 'not offered: the reason', panel());
