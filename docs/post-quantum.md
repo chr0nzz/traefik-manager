@@ -123,28 +123,28 @@ The server counts, not the browser, and keeps no copy: no addresses, paths or he
 
 ## Post-quantum only
 
-Post-quantum only means: Traefik refuses every device that cannot do post-quantum encryption. The visitor sees a connection error, not a page. The card at the top of [TLS Options](tab-tls-options.md) switches it on for one server and lets you keep single sites open for older devices.
+Post-quantum only means: Traefik refuses every device that cannot do post-quantum encryption. The visitor sees a connection error, not a page. The card at the top of [TLS Options](tab-tls-options.md) switches it on for one server and lets you choose single sites that also accept older devices.
 
 Nothing is switched by an install or an update.
 
 | The card says | Meaning | Buttons |
 |---|---|---|
-| Off | Every device can connect | **Set up** |
-| Off, not finished | The sites that stay open are ready, nothing is strict | **Go on**, **Leave it off** |
+| Off | All sites also accept older devices | **Set up** |
+| Off, not finished | The sites that accept older devices are ready, nothing is post-quantum only yet | **Go on**, **Leave it off** |
 | On, waits for your answer | The 60 seconds are running | **Answer** |
-| On | How many sites refuse older devices, how many stay open | **Change**, **Turn off** |
+| On | How many sites are post-quantum only, how many also accept older devices | **Change**, **Turn off** |
 
-### 1. Choose who stays open
+### 1. Choose which sites must accept older devices
 
-The window lists the sites that were used by a device without post-quantum encryption in the last 14 days, the sites that are open already, and your sign-in page. Every switch that stays on keeps that site open to every device. **Keep another site open** adds one that is not in the list.
+The window lists the sites that were used by a device without post-quantum encryption in the last 14 days, the sites that accept older devices already, and your sign-in page. A switch that is on lets older devices reach that site, off makes it post-quantum only. **Accept older devices on another site** adds one that is not in the list.
 
-Only the very first time TM proposes which sites stay open. From then on, every switch shows what is really in place, or what you chose before you turned it off. A device that was seen since then is a hint in the row, the switch does not move by itself.
+Only the very first time TM proposes which sites accept older devices. From then on, every switch shows what is really in place, or what you chose before you turned it off. A device that was seen since then is a hint in the row, the switch does not move by itself.
 
 | Row | |
 |---|---|
-| Traefik Manager | Stays open, so you can get back in. You can switch it off, see [Traefik Manager itself](#traefik-manager-itself) |
+| Traefik Manager | Accepts older devices, so you can always get back in. You can switch it off, see [Traefik Manager itself](#traefik-manager-itself) |
 | Your sign-in page | Found through the OIDC setting and the `forwardAuth` middlewares of your routes. Older devices need it on every site that asks for a sign-in |
-| A site without a switch | It cannot be changed by TM. The row says why, and for a Docker route which label to set |
+| A site without a switch | It cannot be changed by TM. The row says why, and for a Docker route which label to set. The TLS profile in that label has to exist first, or Traefik stops the route |
 | Sites on the same host | One row. Traefik allows one TLS profile per host |
 
 A device that was not used in these days is not in the list. TVs, old phones and monitoring services are the usual surprises.
@@ -157,7 +157,7 @@ A device that was not used in these days is not in the list. TVs, old phones and
 | Kept | Requests per route and day, and the kind of device, for 14 days, in `pq_counts.json` next to `manager.yml`. The Host keeps the counts of its agents |
 | Never kept | Addresses, user agents, paths |
 | Left out | Bots, requests that matched no route, requests that were not encrypted |
-| At home | The address is in a private network. Behind a tunnel or some Docker setups every visitor looks like that, so the list can show too many sites. Devices from outside are listed only after at least 20 answered requests on one day. The front page, sign-in pages, redirects, scripts and styles do not count, so scanners stay out |
+| On your network | The address is private. That is also true for a VPN such as Tailscale from abroad. Behind a tunnel or some Docker setups every visitor looks like that, so the list can show too many sites. Devices from outside are listed only after at least 20 answered requests on one day. The front page, sign-in pages, redirects, scripts and styles do not count, so scanners stay out |
 | No log that can be read | The list starts empty and says why. Add the sites by hand |
 | Agents before 2.0.0-beta.4 | Cannot count days. Update the agent or add the sites by hand |
 
@@ -176,28 +176,28 @@ Do not use `defaultMode: keep` for this: it writes cookies and passwords into th
 
 ### 2. Look at the change
 
-The next step names the sites that open and the sites that become strict, and shows every line that is written. When nothing changes, it says so and nothing is saved.
+The next step names the sites that will accept older devices and those that become post-quantum only, and shows every line that is written. When nothing changes, it says so and nothing is saved.
 
 | Written | |
 |---|---|
-| Sites that stay open | Get the TLS profile `tm-compatible`, a copy of your `default` as it was before. A site that already has an open profile of its own keeps it |
+| Sites that accept older devices | Get the TLS profile `compatible`, see [One profile for older devices](#one-profile-for-older-devices). A site that already has such a profile of its own keeps it |
 | All others | `minVersion` and `curvePreferences` in `tls.options.default`. Everything else in it stays: client certificates, cipher suites, `sniStrict`, ALPN, comments |
 
 ### 3. Switch on
 
 | TM does | |
 |---|---|
-| Gets the sites ready that stay open | Nothing is strict yet |
-| Waits until your page is back in contact | See [Pages that lose contact](#pages-that-lose-contact). If it stays lost, nothing becomes strict |
-| Tests the sites that stay open | Over a new connection, like an older device. A site that fails is named before anything is strict: **Back** or **Go on anyway**. A site that only asks for a sign-in has passed |
+| Prepares the sites that accept older devices | Nothing is post-quantum only yet |
+| Waits until your page is back in contact | See [Pages that lose contact](#pages-that-lose-contact). If it stays lost, nothing becomes post-quantum only |
+| Tests the sites that accept older devices | Over a new connection, like an older device. A site that fails is named before anything is post-quantum only: **Back** or **Go on anyway**. A site that only asks for a sign-in has passed |
 | Switches the other sites | Now the 60 seconds start |
 
 Then open a few of your sites, also on your phone or TV. An app on a device that is too old often reports [a wrong certificate](#an-app-says-the-certificate-is-wrong) instead of the real cause.
 
 | | |
 |---|---|
-| **Keep it** | It stays on. When TM itself is strict, only a browser that shows post-quantum encryption over a new connection can confirm |
-| **Go back** | The same devices can connect as before. Sites that stayed open keep their profile, so your open pages keep working |
+| **Keep it** | It stays on. When TM itself is post-quantum only, only a browser that shows post-quantum encryption over a new connection can confirm |
+| **Go back** | The same devices can connect as before. Sites that accepted older devices keep their profile, so your open pages keep working |
 | **I need more time** | 5 minutes, once |
 | No answer, closed browser, lost connection | TM goes back by itself. It takes up to 15 seconds longer on an agent |
 | TM restarts meanwhile | It goes back as soon as it runs again |
@@ -208,31 +208,45 @@ Then open a few of your sites, also on your phone or TV. An app on a device that
 If TM is stopped within the 60 seconds and never started again, nothing goes back. The same is true for an agent that never comes back. Take it back [by hand](#back-in-without-the-page).
 :::
 
+### One profile for older devices
+
+TM uses one TLS profile for everything that accepts older devices: `compatible`.
+
+| | |
+|---|---|
+| You have a profile `compatible` | TM uses it when older devices get in with it and it differs from your `default`, as it was before, in nothing but the lowest TLS version. TM never changes or deletes it |
+| It asks for a client certificate, refuses older devices, has other settings, or Traefik may not read its file | TM leaves it alone, makes `tm-compatible` and says why in step 2 |
+| You have none | TM makes `compatible`, a copy of your `default` as it was before |
+| You have `tm-compatible` from an earlier version | An update changes nothing. The next time you save in **Change**, its routes move to `compatible`. Step 2 names them, and the 60 seconds run as always. After **Keep it**, TM removes `tm-compatible` when it made it and nothing uses it |
+| A Docker label or an entry point names `tm-compatible` | TM keeps using that one, or a host could end up with two profiles |
+
+**Details - Clean up** takes `compatible` only from routes TM gave it to, and removes the profile only when TM made it and nothing uses it.
+
 ### Traefik Manager itself
 
-TM stays open to every device unless you switch it off in step 1. One switch covers all its addresses. Afterwards older devices cannot open TM any more, and the way back without it is [the file on the server](#back-in-without-the-page).
+TM accepts older devices unless you switch it off in step 1. One switch covers all its addresses. Afterwards older devices cannot open TM any more, and the way back without it is [the file on the server](#back-in-without-the-page).
 
 | | |
 |---|---|
 | Needed | You opened TM through this Traefik, and the access log shows which encryption a browser uses. Otherwise the row says why it is not offered |
-| Before it becomes strict | Your browser has to show post-quantum encryption. If it cannot, nothing becomes strict |
-| The order | TM's route first moves to the profile `default` while that is open. Only then `default` becomes strict, and the 60 seconds start with it |
-| It was on already | `default` opens for that time, so all sites are open until your page is back in contact. If you do not go on, TM goes back by itself after about 13 minutes |
+| Before | Your browser has to show post-quantum encryption. If it cannot, nothing becomes post-quantum only |
+| The order | TM's route first moves to the profile `default` while that accepts older devices. Only then `default` becomes post-quantum only, and the 60 seconds start with it |
+| It was on already | `default` accepts older devices for that time, so all sites do, until your page is back in contact. If you do not go on, TM goes back by itself after about 13 minutes |
 | Confirming | Only from a browser that shows post-quantum encryption |
-| No answer | TM is open again, the other sites are strict as before |
-| Later changes | TM's own way in is not guarded while it is strict |
+| No answer | TM accepts older devices again, the other sites are as before |
+| Later changes | TM's own way in is not guarded while it is post-quantum only |
 
 ### Change and turn off
 
-**Change** opens the same window. Taking a site out gives it back its old profile, putting it back in keeps it open again. The 60 seconds run again.
+**Change** opens the same window. Taking a site out gives it back its old profile, putting it back in lets older devices reach it again. The 60 seconds run again.
 
-**Turn off** lets every device in again. TM remembers which sites you kept open. Their profile stays, it does no harm. **Details - Clean up** removes it.
+**Turn off** lets older devices reach all sites again. TM remembers which sites you chose. Their profile stays, it does no harm. **Details - Clean up** removes it.
 
 ### An app says the certificate is wrong
 
 "Couldn't verify the server's certificate", "connection failed", "SSL error" or "server unreachable" in an app, while the same site opens in your browser: most likely the certificate is fine and the device is too old. Traefik refuses it before any page is sent, and many apps call that a certificate problem. TM cannot show it, because a refused device is never in the access log.
 
-Press **Change** and keep that site open, or give its route an open TLS profile. Then try the app again.
+Press **Change** and let that site accept older devices, or give its route the TLS profile `compatible`. Then try the app again.
 
 | Example | |
 |---|---|
@@ -240,7 +254,7 @@ Press **Change** and keep that site open, or give its route an open TLS profile.
 | Browsers and apps on one device | Firefox and Chrome bring their own encryption, other apps use the one of the system. So the browser can work while an app is refused |
 | Android | Seen with post-quantum encryption: Android 17. Seen without: Android 15 |
 
-A route that you give an open TLS profile by hand while post-quantum only is on counts as open, and its switch stands on **Stays open**.
+A route that you give such a TLS profile by hand while post-quantum only is on counts as one that accepts older devices, and its switch is on.
 
 ### Pages that lose contact
 
@@ -248,7 +262,7 @@ Traefik remembers for each open connection which TLS profile it began with, and 
 
 | | |
 |---|---|
-| Who | Browsers that have TM or a site you just kept open loaded |
+| Who | Browsers that have TM or a site whose profile changed loaded |
 | How long | Until the old connection ends: 3 minutes without a request, or `idleTimeout` of the entry point |
 | What TM does | One refused request is sent again after 3 seconds. If that fails too, every open page of TM stops asking and comes back by itself |
 | A reload or a new tab until then | A white page with `Misdirected Request` |
@@ -264,7 +278,7 @@ With a wildcard certificate, browsers also share new connections between sites. 
 | Chrome 159, HTTP/2 and HTTP/3 | Recovers every time, pages never see the `421` |
 | Firefox 162, HTTP/2 | Recovers every time |
 | Firefox 157 and 162, HTTP/3 | On its own, Firefox sometimes shows the white page `Misdirected Request` when you open TM while other sites of this Traefik are open: 34 of 126 page loads. A reload helps. TM's service worker asks once more: 0 of 231 page loads. It is not there yet on the very first visit |
-| Chrome 119, which cannot do post-quantum encryption | Reaches TM. Does not reach strict sites, also not over the connection of TM |
+| Chrome 119, which cannot do post-quantum encryption | Reaches TM. Does not reach post-quantum only sites, also not over the connection of TM |
 | Separate certificates | Nothing is shared |
 
 ### Later changes
@@ -276,8 +290,8 @@ TM guards its own way in. It looks at the files as they would be after a save, t
 | A route without a TLS profile on TM's host | Gets the profile of TM's route, and the answer says so |
 | A route with another profile on TM's host, or one without a fixed host that could answer for it | Refused |
 | TM's route moves to a new host or gets a new name | The guard follows it. Refused when that host has another profile |
-| Changing, renaming or deleting `tm-compatible` | Refused. First **Turn off**, then **Details - Clean up** |
-| Saving a route without naming a profile | It keeps `tm-compatible` |
+| Renaming, deleting or making strict the TLS profile TM or your chosen sites use | Refused. For the sites: press **Change** first. For TM: first **Turn off**, then **Details - Clean up** |
+| Saving a route without naming a profile | It keeps `compatible` or `tm-compatible` |
 | Restoring a backup | Restored, with a warning |
 
 Files edited by hand and Docker labels are not guarded.
@@ -287,14 +301,14 @@ Files edited by hand and Docker labels are not guarded.
 | Reason | |
 |---|---|
 | The version is not known, or it accepts no post-quantum names | See the table at the top |
-| TM cannot be kept open, and the log does not show what your browser can do | Give TM's route the profile with the label TM shows, or set the access log to JSON |
+| Older devices cannot reach TM, and the log does not show what your browser can do | Give TM's route the profile with the label TM shows, or set the access log to JSON |
 | `default` is in two files, or a file cannot be read or written | Fix it first |
-| No file that Traefik provably reads | TM never puts the profile into a new file: if Traefik did not read it, every site that stays open would stop |
+| No file that Traefik provably reads | TM never puts the profile into a new file: if Traefik did not read it, every site that accepts older devices would stop |
 | No file provider | Traefik does not read TM's files |
 | Traefik also reads Redis, Consul, etcd, ZooKeeper, HTTP or Kubernetes CRDs, and TM's files have no `default` | A second `default` there makes Traefik drop both, and every route stops |
 | Template or YAML anchor in the profile | TM cannot change it safely |
 
-A route cannot be kept open when it has no fixed host (`PathPrefix`, `ClientIP`, `HostRegexp`, a wildcard), when another route on the host has another profile, or when a route without a fixed host could answer first because its priority is higher or the same.
+A route cannot accept older devices on its own when it has no fixed host (`PathPrefix`, `ClientIP`, `HostRegexp`, a wildcard), when another route on the host has another profile, or when a route without a fixed host could answer first because its priority is higher or the same.
 
 ### Back in without the page
 

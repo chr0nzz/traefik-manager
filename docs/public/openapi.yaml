@@ -2717,6 +2717,9 @@ paths:
                   late: { type: boolean, description: "The time is over, and Traefik Manager could not go back yet." }
                   wait: { type: boolean, description: "The sites that stay open are ready, nothing is strict yet." }
                   went: { type: string, enum: ["", auto, changed] }
+                  undo: { type: boolean, description: "Not finished, Traefik Manager goes back by itself." }
+                  profile: { type: string, description: The TLS profile for older devices. }
+                  defined: { type: boolean, description: The profile exists already. }
                   reopened: { type: boolean, description: "With `wait`: all sites are open until the next step, or until Traefik Manager goes back by itself." }
                   strict: { type: integer }
                   open: { type: integer }
@@ -2827,6 +2830,9 @@ paths:
                   tick: { type: boolean, description: "`lockout` is needed." }
                   opens: { type: array, items: { type: string }, description: Names of the sites that open. }
                   closes: { type: array, items: { type: string }, description: Names of the sites that become strict. }
+                  merged: { type: array, items: { type: string }, description: "Routes that move from `tm-compatible` to `profile`." }
+                  profile: { type: string }
+                  instead: { type: string, description: "Why `profile` is not `compatible`." }
                   reopens: { type: boolean, description: All sites are open between `prepare` and `on`. }
                   moved: { type: boolean, description: The TLS profile of Traefik Manager changed. }
                   seen: { type: string }

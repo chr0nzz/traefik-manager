@@ -259,7 +259,7 @@ Create or update a route. Accepts `application/x-www-form-urlencoded`.
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
-| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only. Empty removes it. When it is not sent, a route keeps the profile `tm-compatible` |
+| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only. Empty removes it. When it is not sent, a route keeps the profile `compatible` or `tm-compatible` |
 | `configFile` | string | Target config file (multi-config only) |
 | `agent_id` | string | Write to this agent instead of the Host. An unknown id is a `404`, nothing is written |
 | `isEdit` | boolean | `true` when updating an existing route |
@@ -866,6 +866,8 @@ The state of one server and its sites. Changes nothing.
 | `strict`, `open` | Number of sites |
 | `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: the switch: what is in place or was chosen, a proposal only before the first choice. `listed`: shown in the first step. `signIn`: a sign-in page. `seen`: devices without post-quantum encryption, `ago` in days |
 | `tm` | The way to TM: `state` is `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none`. `strict`: TM refuses older devices, or that was chosen before it was turned off. `can`: this can be changed, else see `no` |
+| `undo` | Not finished: without `on` TM goes back by itself |
+| `profile`, `defined` | The TLS profile for older devices, and whether it exists already. A label may name it only then |
 | `reopened` | With `wait`: all sites are open until `on`, or until TM goes back by itself |
 | `prove` | Confirming needs a mark from a browser with post-quantum encryption |
 | `offer`, `reasons` | Whether it can be switched, and why not |
@@ -882,14 +884,14 @@ Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `c
 
 | `do` | |
 |---|---|
-| `look` | What would be written when the sites in `open` stay open and all others are strict. Answers with `opens`, `closes` (names of the sites that change), `changes` and `seen`. Changes nothing |
+| `look` | What would be written when the sites in `open` stay open and all others are strict. Answers with `opens`, `closes` (names of the sites that change), `merged` (routes that move from `tm-compatible` to `profile`), `instead` (why `profile` is not `compatible`), `changes` and `seen`. Changes nothing |
 | `prepare` | Gives the sites in `open` and TM their TLS profile. `next` is `false` when nothing has to become strict afterwards |
 | `on` | Tests the sites in `open`, then switches all others. TM goes back after 60 seconds without `confirm` |
 | `confirm` | It stays on |
 | `more` | 5 more minutes, once |
 | `back` | The same devices can connect as before. `409` with `too_late` when somebody confirmed already |
 | `off` | Turns it off, the sites keep their profile |
-| `unkeep` | Removes `tm-compatible` from the routes, only while it is off |
+| `unkeep` | Removes the TLS profile TM gave to the routes, only while it is off |
 
 | Field | Description |
 |---|---|
