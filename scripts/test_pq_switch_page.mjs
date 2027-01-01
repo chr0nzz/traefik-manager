@@ -33,7 +33,7 @@ const card = (more = {}) => ({ ok: true, state: 'off', left: 0, more: false, wai
     tm: { state: 'keep', hosts: ['tm.test'], routes: ['tm@file'], why: '', label: '' }, here: true, prove: false, offer: true, reasons: [], link: '', errors: [], counted: { known: true, filling: false, reason: '', requests: 1000, classic: 10, days: 14, bots: 7, names: true }, idle: 180, profiles: false, ...more });
 const look = (more = {}) => ({ ok: true, strict: 2, open: ['zebra@file'], next: true, on: false, tick: false, seen: 'abc', file: 'a.yml', folder: '/conf', changes: [{ file: 'a.yml', lines: [{ kind: '+', text: '<img src=x>' }, { kind: 'gap', text: '' }] }], idle: 180, here: true, ...more });
 const shown = more => { x._pq.card = card(more); x._pq.error = ''; x._pq.said = null; return x._pqCardHtml(); };
-const settle = async () => { for (let i = 0; i < 40; i++) await new Promise(r => setTimeout(r, 1)); };
+const settle = async () => { for (let i = 0; i < 90; i++) await new Promise(r => setTimeout(r, 1)); };
 
 const run = async () => {
     const off = shown();
@@ -102,7 +102,7 @@ const run = async () => {
     await settle();
     check(!panel().includes('data-pq="more"'), 'more time only once', '');
     clock += 3000;
-    answers = [card({ state: 'on', left: 1 }), card({ went: 'auto' })];
+    answers = [...Array(30).fill({ code: 'gone', ok: false }), card({ state: 'on', left: 1 }), card({ went: 'auto' })];
     timers.forEach(f => f());
     await settle();
     check(x._pq.said.text.includes('went back by itself') && !node('pqPanel').classList.contains('open'), 'nobody answered', x._pq.said);

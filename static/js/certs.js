@@ -1074,7 +1074,7 @@ async function _pqAnswer() {
     const show = () => {
         const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), box = document.getElementById('pqLeft');
         if (box) box.textContent = left > 99 ? t('{n} min', { n: tmNumber(Math.ceil(left / 60)) }) : tmNumber(left);
-        if (left === 0) { clearInterval(_pq.timer); _pqOver(seq); }
+        if (left === 0) { clearInterval(_pq.timer); _pqOver(); }
     };
     show();
     _pq.timer = setInterval(show, 1000);
@@ -1104,10 +1104,10 @@ async function _pqBrowser() {
     } catch (e) { return ''; }
 }
 
-async function _pqOver(seq) {
+async function _pqOver() {
     const box = document.getElementById('pqSaid');
     if (box) box.textContent = t('Going back…');
-    for (let i = 0; i < 20 && _pq.step === 'answer'; i++) {
+    while (_pq.step === 'answer') {
         await new Promise(r => setTimeout(r, _pq.wait ?? 2000));
         const c = await _pqLoad();
         if (c && !c.left) { await _pqDone(c.went === 'auto' ? t('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.') : t('This was answered already. The card shows how it is now'), c.went === 'auto' ? '' : 'good'); return; }
@@ -1126,7 +1126,7 @@ async function _pqSend(what, good) {
     if (got.ok) return true;
     buttons.forEach(b => { b.disabled = false; });
     if (got.code === 'needs_confirm') _pq.sure = true;
-    if (got.code === 'too_late') await _pqOver(_pq.seq);
+    if (got.code === 'too_late') await _pqOver();
     else if (box) box.textContent = got.error;
     return false;
 }
