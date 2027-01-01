@@ -24,6 +24,7 @@ import (
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
+	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/readiness"
 	"github.com/chr0nzz/traefik-manager/internal/routes"
@@ -42,7 +43,8 @@ const (
 
 	wayPath    = "/api/way/"
 	wayWait    = 4 * time.Second
-	wayTests   = 6
+	testTime   = 12 * time.Second
+	testTries  = 4
 	leadWait   = 3 * time.Second
 	leadAtOnce = 32
 	marksKept  = 100
@@ -50,16 +52,7 @@ const (
 	markLines  = 400
 )
 
-type wayTest struct {
-	Host   string `json:"host"`
-	Point  string `json:"entryPoint"`
-	Result string `json:"result"`
-	Status int    `json:"status"`
-}
-
-func wayPassed(tests []wayTest) bool {
-	return len(tests) > 0 && !slices.ContainsFunc(tests, func(t wayTest) bool { return t.Result != wayOK && t.Result != wayFront })
-}
+var testPause = 2 * time.Second
 
 var wayKey = randomHex()
 
@@ -105,7 +98,7 @@ func together(n int, do func(i int)) {
 
 var wayDial = (&net.Dialer{}).DialContext
 
-func wayRequest(ctx context.Context, scheme, dial, host, base string) (result string, status int) {
+func wayRequest(ctx context.Context, scheme, dial, host, base, path string) (result string, status int) {
 	ctx, cancel := context.WithTimeout(ctx, wayWait)
 	defer cancel()
 	var asked atomic.Bool
@@ -120,7 +113,10 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 			}}}
 	defer tr.CloseIdleConnections()
 	token := randomHex()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+base+wayPath+token, nil)
+	if path == "" {
+		path = base + wayPath + token
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+host+path, nil)
 	if err != nil {
 		return wayUnknown, 0
 	}
@@ -149,61 +145,141 @@ func wayRequest(ctx context.Context, scheme, dial, host, base string) (result st
 	return wayFront, resp.StatusCode
 }
 
-func (a *API) testWay(c *gate.Call, ask pqAsk, p *pqSetting) []wayTest {
-	out := []wayTest{}
-	if p.own.State != routes.WayOpen {
-		return out
-	}
-	for _, point := range p.own.Points {
-		for _, host := range p.own.Hosts {
-			if len(out) < wayTests {
-				out = append(out, wayTest{Host: host, Point: point, Result: wayUnknown})
+type pqFailed struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Host   string `json:"host"`
+	Result string `json:"result"`
+	Text   string `json:"text"`
+}
+
+type wayGoal struct {
+	id, name, host, point string
+	tm                    bool
+	result                string
+	status                int
+}
+
+func (g *wayGoal) passed() bool {
+	return g.result == wayOK || g.result == wayFront || !g.tm && g.status > 0 && g.status != http.StatusMisdirectedRequest
+}
+
+func (a *API) testAll(c *gate.Call, ask pqAsk, p *pqSetting, stay []string) []pqFailed {
+	var goals []*wayGoal
+	if p.own.State == routes.WayOpen {
+		for _, point := range p.own.Points {
+			for _, host := range p.own.Hosts {
+				goals = append(goals, &wayGoal{name: "Traefik Manager", host: host, point: point, tm: true})
 			}
 		}
 	}
-	port := ask.port
+	for _, s := range p.sites {
+		if slices.Contains(stay, s.ID) {
+			name, _, _ := strings.Cut(s.ID, "@")
+			for _, host := range s.Hosts {
+				goals = append(goals, &wayGoal{id: s.ID, name: name, host: host, point: p.way.PointOf(host)})
+			}
+		}
+	}
+	ctx, cancel := context.WithTimeout(c.Request().Context(), testTime)
+	defer cancel()
+	for try := 0; try < testTries; try++ {
+		if try > 0 {
+			select {
+			case <-ctx.Done():
+			case <-time.After(testPause):
+			}
+		}
+		open := slices.DeleteFunc(slices.Clone(goals), (*wayGoal).passed)
+		if len(open) == 0 || ctx.Err() != nil {
+			break
+		}
+		together(len(open), func(i int) { a.testOne(ctx, c, ask, p, open[i]) })
+	}
+	failed := []pqFailed{}
+	for _, g := range goals {
+		if !g.passed() {
+			failed = append(failed, pqFailed{g.id, g.name, g.host, g.result, i18n.Render(g.said(), c.T())})
+		}
+	}
+	return failed
+}
+
+func (g *wayGoal) said() *i18n.Spec {
+	switch g.result {
+	case wayMoved:
+		return why("Traefik refuses the request (421)")
+	case wayNo:
+		return why("An older device is refused")
+	case wayCert:
+		return why("It cannot be tested, because Traefik asks for a client certificate")
+	}
+	if g.status > 0 {
+		return why("It could not be tested, the answer was HTTP %(status)s", i18n.Param{Key: "status", Value: int64(g.status)})
+	}
+	return why("It could not be tested, Traefik Manager got no connection to this address")
+}
+
+func (a *API) testOne(ctx context.Context, c *gate.Call, ask pqAsk, p *pqSetting, g *wayGoal) {
+	port, name := ask.port, g.host+"."
 	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
 		port = "443"
 	}
-	agentHost, agentPort := "", "443"
 	if p.data.ag != nil {
-		if u, err := url.Parse(strings.TrimSpace(p.data.ag.URL)); err == nil {
-			agentHost, agentPort = readiness.CleanHost(hostOfURL(p.data.ag.URL)), cmp.Or(u.Port(), agentPort)
+		if u, err := url.Parse(strings.TrimSpace(p.data.ag.URL)); err == nil && g.host == readiness.CleanHost(hostOfURL(p.data.ag.URL)) {
+			port, name = cmp.Or(u.Port(), "443"), g.host
 		}
 	}
-	ctx := c.Request().Context()
-	together(len(out), func(i int) {
-		t, at, name := &out[i], port, out[i].Host+"."
-		if t.Host == agentHost {
-			at, name = agentPort, t.Host
+	path := "/"
+	if g.tm {
+		path = ""
+	}
+	g.result, g.status = wayUnknown, 0
+	if address := a.probeAddress(p, g.point); address != "" {
+		g.result, g.status = wayRequest(ctx, "https", address, g.host, c.BasePath(), path)
+	}
+	if g.result == wayUnknown && g.status == 0 {
+		g.result, g.status = wayRequest(ctx, "https", net.JoinHostPort(name, port), g.host, c.BasePath(), path)
+	}
+	if g.tm && p.data.ag != nil && g.status == http.StatusNotFound {
+		g.result = wayFront
+	}
+}
+
+func serviceOf(r readiness.Router) string {
+	if strings.Contains(r.Service, "@") {
+		return r.Service
+	}
+	_, provider, _ := strings.Cut(r.Name, "@")
+	return r.Service + "@" + provider
+}
+
+func (a *API) liveList(c *gate.Call, ag *agentcfg.Agent, kind string) (out []yamlrt.Map) {
+	var all []any
+	if ag == nil {
+		all, _ = a.client(c).GetAll(c.Request().Context(), "/api/http/"+kind, nil).Value.([]any)
+	} else {
+		body, _ := a.agentAnswer(c, ag, "/api/traefik/"+kind, routes.NewBudget())
+		v, _ := body.Get("http")
+		all, _ = v.([]any)
+	}
+	for _, item := range all {
+		if m, isMap := item.(yamlrt.Map); isMap {
+			out = append(out, m)
 		}
-		if address := a.probeAddress(p, t.Point); address != "" {
-			t.Result, t.Status = wayRequest(ctx, "https", address, t.Host, c.BasePath())
-		}
-		if t.Result == wayUnknown && t.Status == 0 {
-			t.Result, t.Status = wayRequest(ctx, "https", net.JoinHostPort(name, at), t.Host, c.BasePath())
-		}
-		if t.Host == agentHost && t.Status == http.StatusNotFound {
-			t.Result = wayFront
-		}
-	})
+	}
 	return out
 }
 
-func (a *API) servicesHere(c *gate.Call) map[string][]string {
-	list, _ := a.client(c).GetAll(c.Request().Context(), "/api/http/services", nil).Value.([]any)
+func (a *API) servicesHere(c *gate.Call, ag *agentcfg.Agent) map[string][]string {
 	urls := map[string][]string{}
-	for _, item := range list {
-		m, _ := item.(yamlrt.Map)
-		name, _ := m.Get("name")
-		lb, _ := m.Get("loadBalancer")
-		block, _ := lb.(yamlrt.Map)
-		servers, _ := block.Get("servers")
-		each, _ := servers.([]any)
-		for _, s := range each {
+	for _, m := range a.liveList(c, ag, "services") {
+		name := settings.PyStr(inside(m, "name"))
+		servers, _ := inside(m, "loadBalancer", "servers").([]any)
+		for _, s := range servers {
 			server, _ := s.(yamlrt.Map)
 			if v, _ := server.Get("url"); v != nil {
-				urls[settings.PyStr(name)] = append(urls[settings.PyStr(name)], settings.PyStr(v))
+				urls[name] = append(urls[name], settings.PyStr(v))
 			}
 		}
 	}
@@ -211,27 +287,22 @@ func (a *API) servicesHere(c *gate.Call) map[string][]string {
 }
 
 type lead struct {
-	url          *url.URL
-	hosts        []string
-	mine         bool
-	here, silent bool
+	url        *url.URL
+	hosts      []string
+	mine, here bool
 }
 
-func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) (here, silent []string) {
+func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string, services map[string][]string) (here []string) {
 	if d.ag != nil {
-		return nil, nil
+		return nil
 	}
-	services, at, leads := a.servicesHere(c), map[string]int{}, []*lead{}
+	at, leads := map[string]int{}, []*lead{}
 	for _, r := range readiness.RealNames(d.in.Routers) {
-		name := r.Service
-		if _, provider, _ := strings.Cut(r.Name, "@"); !strings.Contains(name, "@") {
-			name += "@" + provider
-		}
 		hosts := cleanHosts(readiness.ReachOf(r.Rule).Hosts...)
 		if r.Proto != "http" || !r.TLS || len(hosts) == 0 {
 			continue
 		}
-		for _, address := range services[name] {
+		for _, address := range services[serviceOf(r)] {
 			i, known := at[address]
 			if !known {
 				u, err := url.Parse(address)
@@ -252,11 +323,9 @@ func (a *API) leadingHere(c *gate.Call, d *readinessData, used []string) (here, 
 	for _, l := range leads {
 		if l.here {
 			here = union(here, l.hosts)
-		} else if l.silent {
-			silent = union(silent, l.hosts)
 		}
 	}
-	return here, slices.DeleteFunc(silent, func(h string) bool { return slices.Contains(here, h) || slices.Contains(used, h) })
+	return here
 }
 
 func (l *lead) ask(ctx context.Context, own map[string]bool, base string) {
@@ -265,15 +334,14 @@ func (l *lead) ask(ctx context.Context, own map[string]bool, base string) {
 		if net.ParseIP(host) != nil {
 			return
 		}
-		list, err := net.DefaultResolver.LookupHost(ctx, host)
+		list, _ := net.DefaultResolver.LookupHost(ctx, host)
 		if !slices.ContainsFunc(list, func(ip string) bool { return own[ip] }) {
-			l.silent = err != nil && ctx.Err() != nil
 			return
 		}
 	}
 	port := cmp.Or(l.url.Port(), map[string]string{"https": "443", "http": "80"}[l.url.Scheme])
-	result, status := wayRequest(ctx, l.url.Scheme, net.JoinHostPort(host, port), host, base)
-	l.here, l.silent = result == wayOK, result == wayUnknown && status == 0
+	result, _ := wayRequest(ctx, l.url.Scheme, net.JoinHostPort(host, port), host, base, "")
+	l.here = result == wayOK
 }
 
 func ownNames() map[string]bool {
@@ -396,7 +464,7 @@ func behindProxy(h http.Header) bool {
 
 func (a *API) pqMark(c *gate.Call, mark string) (gate.Reply, bool) {
 	if mark == "new" {
-		return jsonReply(200, map[string]any{"ok": true, "mark": a.marks.make(time.Now())})
+		return jsonReply(200, map[string]any{"ok": true, "mark": a.marks.make(a.now())})
 	}
 	if !a.marks.use(mark, behindProxy(c.Request().Header)) {
 		return jsonReply(404, map[string]any{"ok": false, "error": "unknown mark"})
@@ -404,18 +472,22 @@ func (a *API) pqMark(c *gate.Call, mark string) (gate.Reply, bool) {
 	return jsonReply(200, map[string]any{"ok": true})
 }
 
-func (a *API) pqCurve(c *gate.Call, ask pqAsk, mark string) (gate.Reply, bool) {
-	browser, reason := probeUnknown, "not_seen"
-	if found := a.marks.take(mark); found != nil {
-		if found.proxy {
-			reason = "proxy"
-		} else if lines, ok := a.markedLines(c, ask.server); !ok {
-			reason = "no_log"
-		} else {
-			browser, reason = curveOfMark(lines, mark)
+func (a *API) markedCurve(c *gate.Call, ask pqAsk, after int64) string {
+	found := a.marks.take(ask.mark)
+	if found == nil || found.proxy || found.made.Unix() < after {
+		return probeUnknown
+	}
+	for try := 0; try < testTries; try++ {
+		if try > 0 {
+			time.Sleep(time.Second)
+		}
+		if lines, ok := a.markedLines(c, ask.server); ok {
+			if curve, reason := curveOfMark(lines, ask.mark); reason != "not_in_log" {
+				return curve
+			}
 		}
 	}
-	return jsonReply(200, map[string]any{"ok": true, "browser": browser, "reason": reason})
+	return probeUnknown
 }
 
 func (a *API) markedLines(c *gate.Call, server string) ([]string, bool) {

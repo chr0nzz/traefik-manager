@@ -7,7 +7,7 @@ import (
 )
 
 type entry struct {
-	router, entryPoint, curve, version, cipher, scheme, status, at []byte
+	router, entryPoint, curve, version, cipher, scheme, status, at, agent, client, path []byte
 }
 
 func (e *entry) set(key, value []byte) {
@@ -26,6 +26,12 @@ func (e *entry) set(key, value []byte) {
 		e.status = value
 	case "RequestScheme":
 		e.scheme = value
+	case "request_User-Agent":
+		e.agent = value
+	case "ClientHost":
+		e.client = value
+	case "RequestPath":
+		e.path = value
 	case "StartUTC":
 		e.at = value
 	case "time":

@@ -156,6 +156,8 @@ func value(m yamlrt.Map, key string) any {
 	return v
 }
 
+const mostDays = 16 << 20
+
 func (a *API) PqCount(c *gate.Call, id string) []byte {
 	const path = "/api/logs/pq"
 	st := &proxied{agent: a.find(id), path: path}
@@ -178,4 +180,29 @@ func (a *API) PqCount(c *gate.Call, id string) []byte {
 		return nil
 	}
 	return resp.Body
+}
+
+func (a *API) DayCounts(ctx context.Context, id string) (d *pqlog.Daily, old, ok bool) {
+	ag := a.find(id)
+	if ag == nil {
+		return nil, false, false
+	}
+	resp, err := a.Reach.Send(ctx, ag.Request(http.MethodGet, "/api/logs/pq?days=1", nil))
+	if err != nil || resp.Status >= 500 || len(resp.Body) > mostDays {
+		return nil, false, false
+	}
+	var said struct {
+		Daily json.RawMessage `json:"daily"`
+	}
+	if json.Unmarshal(resp.Body, &said) != nil || said.Daily == nil {
+		return nil, true, false
+	}
+	all := pqlog.NewDaily()
+	if json.Unmarshal(said.Daily, all) != nil {
+		return nil, false, false
+	}
+	clean := pqlog.NewDaily()
+	clean.Add(all)
+	clean.Filling = all.Filling
+	return clean, false, true
 }

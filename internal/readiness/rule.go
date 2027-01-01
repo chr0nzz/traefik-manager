@@ -11,6 +11,7 @@ type Reach struct {
 	Patterns []string
 	Any      bool
 	Part     bool
+	Whole    bool
 }
 
 var plainHost = regexp.MustCompile(`^[a-z0-9._-]+$`)
@@ -39,7 +40,7 @@ func (p *ruleRead) either() Reach {
 	for p.next() == "||" {
 		p.at++
 		more := p.both()
-		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: append(out.Patterns, more.Patterns...), Any: out.Any || more.Any, Part: out.Part && more.Part}
+		out = Reach{Hosts: joined(out.Hosts, more.Hosts), Patterns: append(out.Patterns, more.Patterns...), Any: out.Any || more.Any, Part: out.Part && more.Part, Whole: out.Whole && more.Whole}
 	}
 	return out
 }
@@ -92,6 +93,7 @@ func (p *ruleRead) one() Reach {
 				out.Any = true
 			}
 		}
+		out.Whole = out.Plain()
 		return out
 	case "path", "pathprefix":
 		return Reach{Any: true, Part: len(values) > 0 && !slices.ContainsFunc(values, func(v string) bool { return !below.MatchString(v) })}

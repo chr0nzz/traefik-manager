@@ -1,0 +1,103 @@
+package pqlog
+
+import (
+	"encoding/json"
+	"log"
+	"sync"
+	"time"
+
+	"github.com/chr0nzz/traefik-manager/internal/fileio"
+)
+
+const (
+	StoreName = "pq_counts.json"
+	mostStore = 64 << 20
+)
+
+type Store struct {
+	Path string
+	Info *log.Logger
+
+	mu      sync.Mutex
+	read    bool
+	servers map[string]*Daily
+}
+
+type stored struct {
+	Version int               `json:"version"`
+	Servers map[string]*Daily `json:"servers"`
+}
+
+func (s *Store) load() {
+	if s.read {
+		return
+	}
+	s.read, s.servers = true, map[string]*Daily{}
+	raw, err := fileio.ReadRegular(s.Path, mostStore)
+	var all stored
+	if err != nil || json.Unmarshal(raw, &all) != nil || all.Version != 1 {
+		return
+	}
+	for id, d := range all.Servers {
+		if d != nil {
+			own := NewDaily()
+			own.Add(d)
+			own.Filling = false
+			s.servers[id] = own
+		}
+	}
+}
+
+func (s *Store) Of(server string) (*Daily, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.load()
+	d, known := s.servers[server]
+	if !known {
+		return NewDaily(), false
+	}
+	out := NewDaily()
+	out.Add(d)
+	out.Filling = d.Filling
+	return out, true
+}
+
+func (s *Store) Put(server string, d *Daily, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.load()
+	before, _ := json.Marshal(s.servers)
+	mine := s.servers[server]
+	if mine == nil {
+		mine = NewDaily()
+		s.servers[server] = mine
+	}
+	mine.Keep(d)
+	mine.Filling = d.Filling
+	mine.Trim(now)
+	return s.save(before)
+}
+
+func (s *Store) Only(servers map[string]bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.load()
+	before, _ := json.Marshal(s.servers)
+	for id := range s.servers {
+		if !servers[id] {
+			delete(s.servers, id)
+		}
+	}
+	return s.save(before)
+}
+
+func (s *Store) save(before []byte) error {
+	if after, _ := json.Marshal(s.servers); string(after) == string(before) {
+		return nil
+	}
+	raw, err := json.Marshal(stored{1, s.servers})
+	if err != nil {
+		return err
+	}
+	return fileio.WriteAtomic(s.Path, raw, fileio.Options{Private: true, Logger: s.Info})
+}

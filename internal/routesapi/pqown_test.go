@@ -142,3 +142,50 @@ func TestHandshakesTellWhatTraefikTakes(t *testing.T) {
 		t.Errorf("no TLS: %s", got)
 	}
 }
+
+func TestOtherSites(t *testing.T) {
+	with := func(r readiness.Router, priority int64) readiness.Router { r.Priority = priority; return r }
+	down := func(r readiness.Router) readiness.Router { r.Down = true; return r }
+	site, all := with(route("film@file", "Host(`film.test`)", ""), 17), with(route("lost@file", "HostRegexp(`.+`)", ""), 5)
+	tcp := route("any@file", "HostSNI(`*`)", "")
+	tcp.Proto = "tcp"
+	for name, tc := range map[string]struct {
+		routers []readiness.Router
+		want    string
+	}{
+		"alone":                         {[]readiness.Router{site}, "film:default:open"},
+		"a catch-all below it":          {[]readiness.Router{site, all}, "film:default:open lost:default"},
+		"a catch-all above it":          {[]readiness.Router{site, with(all, 99)}, "film:default lost:default"},
+		"a catch-all with the same":     {[]readiness.Router{site, with(all, 17)}, "film:default lost:default"},
+		"a catch-all of unknown weight": {[]readiness.Router{site, with(all, 0)}, "film:default lost:default"},
+		"the whole-host route is off":   {[]readiness.Router{down(site), all}, "film:default lost:default"},
+		"only a part of the host":       {[]readiness.Router{with(route("film@file", "Host(`film.test`) && PathPrefix(`/a`)", ""), 30), all}, "film:default lost:default"},
+		"a part beside the whole":       {[]readiness.Router{site, with(route("api@file", "Host(`film.test`) && PathPrefix(`/a`)", ""), 30), all}, "api+film:default:open lost:default"},
+		"TCP for every name":            {[]readiness.Router{site, tcp}, "any:default film:default:open"},
+		"open, a catch-all below":       {[]readiness.Router{with(route("film@file", "Host(`film.test`)", "open"), 17), all}, "film:open lost:default"},
+		"joined by a shared host":       {[]readiness.Router{route("a@file", "Host(`a.test`) || Host(`b.test`)", ""), route("b@file", "Host(`b.test`) || Host(`c.test`)", ""), route("c@file", "Host(`c.test`)", "")}, "a+b+c:default:open"},
+		"two profiles on one host":      {[]readiness.Router{route("a@file", "Host(`a.test`)", "open"), route("b@file", "Host(`a.test`) && Path(`/x`)", "")}, "a+b:default"},
+		"Docker":                        {[]readiness.Router{route("a@docker", "Host(`a.test`)", "")}, "a:default"},
+		"a strict profile of its own":   {[]readiness.Router{route("a@file", "Host(`a.test`)", "hard")}, "a:strict"},
+		"the one of Traefik Manager":    {[]readiness.Router{route("tm@file", "Host(`tm.test`)", ""), site}, "film:default:open"},
+	} {
+		var got []string
+		for _, s := range wayOf(tc.routers).Sites([]string{"tm.test"}, nil) {
+			text := strings.ReplaceAll(strings.Join(s.Routes, "+"), "@file", "")
+			text = strings.ReplaceAll(text, "@docker", "") + ":" + s.State
+			if s.CanOpen {
+				text += ":open"
+			}
+			if s.CanClose {
+				text += ":close"
+			}
+			if !s.CanOpen && !s.CanClose && s.Why == nil {
+				t.Errorf("%s: %s has no reason", name, text)
+			}
+			got = append(got, text)
+		}
+		if strings.Join(got, " ") != tc.want {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+}

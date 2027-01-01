@@ -285,7 +285,7 @@ func TestARefusalNamesTheWayOut(t *testing.T) {
 		"moved to a host with another": {editTM(h, "y", "tm-compatible"), other},
 		"another profile on the host":  {h.do("POST", "/save", guardForm("tm.test", "mtls").Encode(), formHeaders), "Choose no profile or tm-compatible"},
 		"another profile, two hosts":   {h.do("POST", "/save", form("mtls"), formHeaders), "Choose no profile or tm-compatible"},
-		"a change of the profile":      {h.saveTLS(map[string]any{"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13"}), "first use Allow all devices again, then Remove the profile again"},
+		"a change of the profile":      {h.saveTLS(map[string]any{"name": "tm-compatible", "originalName": "tm-compatible", "minVersion": "VersionTLS13"}), "first use Turn off, then Remove the profiles"},
 	} {
 		if tc.w.Code != 409 || !strings.Contains(tc.w.Body.String(), tc.want) {
 			t.Errorf("%s: %d %s", name, tc.w.Code, tc.w.Body)

@@ -42,7 +42,8 @@ type WayLive struct {
 type wayRoute struct {
 	file, name, provider, proto, rule, options string
 	points                                     []string
-	tls, block, through, down, free            bool
+	tls, block, through, down, free, live      bool
+	priority                                   int64
 	reach                                      readiness.Reach
 }
 
@@ -52,10 +53,12 @@ type WayFiles struct {
 	profiles map[string][]*Dict
 	support  tlsnames.Support
 	lost     string
+	sites    bool
+	held     map[string][]string
 }
 
 func NewWay(files []*Parsed, live WayLive, gone *WayFiles) *WayFiles {
-	w := &WayFiles{points: slices.Clone(live.Points), profiles: map[string][]*Dict{}, support: live.Support}
+	w := &WayFiles{points: slices.Clone(live.Points), profiles: map[string][]*Dict{}, held: map[string][]string{}, support: live.Support}
 	for _, f := range files {
 		if f.Unusable() {
 			w.lost = f.Path
@@ -64,6 +67,7 @@ func NewWay(files []*Parsed, live WayLive, gone *WayFiles) *WayFiles {
 		options := sectionOf(f.Display, "tls", "options")
 		for _, name := range options.keys() {
 			w.profiles[name] = append(w.profiles[name], asDict(options.M[name]))
+			w.held[f.Path] = append(w.held[f.Path], name)
 		}
 		for _, proto := range []string{"http", "tcp"} {
 			routers := sectionOf(f.Display, proto, "routers")
@@ -84,7 +88,7 @@ func NewWay(files []*Parsed, live WayLive, gone *WayFiles) *WayFiles {
 				o = w.find(r.Proto, short)
 			}
 			if o != nil {
-				o.down = o.down || r.Down
+				o.down, o.live, o.priority = o.down || r.Down, true, max(o.priority, r.Priority)
 				if before := gone.find(r.Proto, o.name); o.free && (gone == nil || before != nil && before.free) {
 					o.points = append(o.points, r.EntryPoints...)
 				}
@@ -94,7 +98,7 @@ func NewWay(files []*Parsed, live WayLive, gone *WayFiles) *WayFiles {
 			}
 		}
 		w.routes = append(w.routes, wayRoute{name: name, provider: provider, proto: r.Proto, rule: r.Rule, options: ownName(r.Options, provider), points: r.EntryPoints,
-			tls: r.TLS && r.Proto != "udp", block: r.TLS, through: r.Passthrough, down: r.Down, reach: readiness.ReachOf(r.Rule)})
+			tls: r.TLS && r.Proto != "udp", block: r.TLS, through: r.Passthrough, down: r.Down, live: true, priority: r.Priority, reach: readiness.ReachOf(r.Rule)})
 	}
 	for _, r := range w.routes {
 		for _, p := range r.points {
@@ -170,6 +174,17 @@ func (r wayRoute) on(p EntryPoint) (options string, yes bool) {
 	return "", false
 }
 
+func (w *WayFiles) PointOf(host string) string {
+	for _, r := range w.routes {
+		for _, e := range w.points {
+			if _, on := r.on(e); on && r.live && slices.Contains(r.reach.Hosts, host) {
+				return e.Name
+			}
+		}
+	}
+	return ""
+}
+
 func saying(id string, params ...i18n.Param) *i18n.Spec { return &i18n.Spec{ID: id, Params: params} }
 
 func (w *WayFiles) open(profile string) (why *i18n.Spec) {
@@ -192,7 +207,7 @@ func (w *WayFiles) At(host string, point EntryPoint) (out Way) {
 		group, out.Routes = append(group, r), sortedSet(append(out.Routes, r.shown()))
 	}
 	for _, r := range w.routes {
-		if _, on := r.on(point); on && r.reach.May(host) {
+		if _, on := r.on(point); on && r.reach.May(host) && !(w.sites && w.beaten(r, host, point)) {
 			add(r)
 		}
 	}

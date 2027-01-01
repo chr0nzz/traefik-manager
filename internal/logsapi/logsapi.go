@@ -42,6 +42,7 @@ type API struct {
 	Now      func() time.Time
 	Traefik  func(c *gate.Call) string
 	counter  pqlog.Counter
+	days     pqlog.Days
 	database geoip.Database
 	updater  geoip.Updater
 }
@@ -187,6 +188,18 @@ func (a *API) PqCount(c *gate.Call) []byte {
 	}
 	body, _ := json.Marshal(a.countLog(c, p.real, 0))
 	return body
+}
+
+func (a *API) DayCounts(c *gate.Call) (*pqlog.Daily, bool) {
+	s, ok := a.settings()
+	if !ok {
+		return nil, false
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok || p.real == "" {
+		return nil, false
+	}
+	return a.days.Ask(p.real, c.Now()), true
 }
 
 func (a *API) LastLines(c *gate.Call, n int64) ([]string, bool) {

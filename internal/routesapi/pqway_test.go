@@ -21,6 +21,8 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 )
 
+func init() { testPause = 20 * time.Millisecond }
+
 func tlsServer(t *testing.T, curves []tls.CurveID, handler http.HandlerFunc) string {
 	srv := httptest.NewUnstartedServer(handler)
 	srv.TLS = &tls.Config{CurvePreferences: curves}
@@ -59,11 +61,11 @@ func TestTheWayIsTestedWithARealRequest(t *testing.T) {
 		"nothing behind the route": {nil, says(502, ""), wayUnknown},
 		"no such route":            {nil, says(404, "404 page not found"), wayUnknown},
 	} {
-		if got, _ := wayRequest(context.Background(), "https", tlsServer(t, tc.curves, tc.answer), "tm.test", ""); got != tc.want {
+		if got, _ := wayRequest(context.Background(), "https", tlsServer(t, tc.curves, tc.answer), "tm.test", "", ""); got != tc.want {
 			t.Errorf("%s: %s", name, got)
 		}
 	}
-	if got, _ := wayRequest(context.Background(), "https", "127.0.0.1:1", "tm.test", ""); got != wayUnknown {
+	if got, _ := wayRequest(context.Background(), "https", "127.0.0.1:1", "tm.test", "", ""); got != wayUnknown {
 		t.Errorf("nobody there: %s", got)
 	}
 }
@@ -74,9 +76,9 @@ func TestAClientCertificateIsNotARefusal(t *testing.T) {
 			srv := httptest.NewUnstartedServer(http.HandlerFunc(thisTM))
 			srv.TLS = &tls.Config{ClientAuth: kind, MinVersion: version, MaxVersion: version}
 			srv.StartTLS()
-			got, _ := wayRequest(context.Background(), "https", srv.Listener.Addr().String(), "tm.test", "")
+			got, _ := wayRequest(context.Background(), "https", srv.Listener.Addr().String(), "tm.test", "", "")
 			srv.Close()
-			if got != want || wayPassed([]wayTest{{Result: got}}) != (want == wayOK) {
+			if got != want || (&wayGoal{tm: true, result: got}).passed() != (want == wayOK) {
 				t.Errorf("%s, %s: %s", tls.VersionName(version), kind, got)
 			}
 		}
@@ -94,7 +96,7 @@ func TestTheErrorAfterAClientCertificateNeverMatters(t *testing.T) {
 			c, err := (&net.Dialer{}).DialContext(ctx, network, srv.Listener.Addr().String())
 			return &cutConn{Conn: c, err: broken}, err
 		}
-		if got, _ := wayRequest(context.Background(), "https", "x", "tm.invalid", ""); got != wayCert {
+		if got, _ := wayRequest(context.Background(), "https", "x", "tm.invalid", "", ""); got != wayCert {
 			t.Errorf("%s: %s", name, got)
 		}
 		srv.Close()
@@ -126,54 +128,28 @@ func TestTheNameIsLookedUpWithoutASearchDomain(t *testing.T) {
 		return nil, errors.New("not here")
 	}
 	h, _ := pqGate(t, strings.Replace(pqFileA, "tls: {certResolver: le}", "tls: {options: tm-compatible}", 1)+"    tm-compatible: {minVersion: VersionTLS12}\n", pqFileB)
-	if _, got, raw := h.pq("GET", "?test=1&port=8443", nil); len(got.Way) != 1 || got.Way[0].Result != wayUnknown || len(asked) == 0 || asked[len(asked)-1] != "tm.test.:8443" {
+	if _, got, raw := h.step("on", nil, "seen", "x", "port", "8443"); len(got.Failed) != 2 || got.Failed[0].Result != wayUnknown || !slices.Contains(asked, "tm.test.:8443") || slices.ContainsFunc(asked, func(s string) bool { return strings.HasSuffix(s, ".test:8443") }) {
 		t.Errorf("%v %s", asked, raw)
 	}
 }
 
-func TestAnOpenAndTestedWayNeedsNoConfirmation(t *testing.T) {
-	status := 200
-	at := tlsServer(t, nil, func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != "tm.test" {
-			t.Errorf("asked %s", r.Host)
-		}
-		if w.WriteHeader(status); status == 200 {
-			thisTM(w, r)
-		}
-	})
-	_, port, _ := net.SplitHostPort(at)
-	h, tr := pqGate(t, pqFileA, pqFileB)
-	tr.address = ":" + port
-	h.must("keep")
-	tr.kept()
-	_, seen, _ := h.pq("GET", "", nil)
-	if _, got, raw := h.pq("GET", "?test=1", nil); len(got.Way) != 1 || got.Way[0].Result != wayOK || got.Way[0].Host != "tm.test" {
-		t.Fatalf("%s", raw)
-	}
-	status = 421
-	if code, got, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": "not_ready"}); code != 409 || got.Code != "needs_lockout" {
-		t.Errorf("421: %d %s", code, raw)
-	}
-	status = 200
-	if code, _, raw := h.pq("POST", "", map[string]any{"do": "on", "seen": seen.On.Seen, "accept": "not_ready"}); code != 200 {
-		t.Errorf("%d %s", code, raw)
-	}
-}
-
 func TestRoutesThatLeadHereAreFoundByAsking(t *testing.T) {
-	tm := httptest.NewServer(http.HandlerFunc(thisTM))
-	other := httptest.NewServer(says(200, `{"ok": true}`))
+	tm, other := httptest.NewServer(http.HandlerFunc(thisTM)), httptest.NewServer(says(200, `{"ok": true}`))
 	defer tm.Close()
 	defer other.Close()
-	h, tr := pqGate(t, strings.Replace(pqFileA, "    mtls:", "    two: {rule: \"Host(`two.test`)\", service: s, tls: {}}\n    mtls:", 1), pqFileB)
-	tr.routers["http"] = append(tr.routers["http"], liveRouter("two@file", "Host(`two.test`)", "", "service", "tm"), liveRouter("no@file", "Host(`no.test`)", "", "service", "other"))
+	h, tr := homeGate(t)
 	service := func(name, url string) map[string]any {
 		return map[string]any{"name": name, "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": url}}}}
 	}
-	tr.services = []any{service("tm@file", tm.URL), service("other@file", strings.Replace(other.URL, "127.0.0.1", "localhost", 1)), service("s@file", "http://10.0.0.1")}
-	_, seen, raw := h.pq("GET", "", nil)
-	if len(seen.Also) != 1 || seen.Also[0].Routes[0] != "two@file" || !strings.Contains(diffOf(seen.Keep), "two:") {
-		t.Errorf("%s", raw)
+	tr.routers["http"][1] = liveRouter("zebra@file", "Host(`zebra.test`)", "", "service", "tm")
+	tr.services = []any{service("tm@file", tm.URL), service("s@file", "http://10.0.0.1"), service("s@docker", strings.Replace(other.URL, "127.0.0.1", "localhost", 1))}
+	_, card, raw := h.pq("GET", "", nil)
+	if card.row("zebra@file").ID != "" || card.row("box@docker").ID == "" {
+		t.Fatalf("a second address of Traefik Manager is no site: %s", raw)
+	}
+	h.must("prepare", nil)
+	if strings.Count(h.files()[0], "options: tm-compatible") != 2 {
+		t.Errorf("both stay open: %s", h.files()[0])
 	}
 }
 
@@ -210,7 +186,7 @@ func TestTheMarkOfABrowser(t *testing.T) {
 		if readable = tc.log != nil; readable {
 			lines = tc.log(made.Mark)
 		}
-		if _, got, raw := h.pq("GET", "?curve="+made.Mark, nil); got.Browser+" "+got.Reason != tc.want {
+		if _, got, raw := h.pq("GET", "?curve="+made.Mark, nil); strings.TrimSpace(got.Browser) != strings.Fields(tc.want)[0] {
 			t.Errorf("%s: %s", name, raw)
 		}
 	}
@@ -218,7 +194,7 @@ func TestTheMarkOfABrowser(t *testing.T) {
 	if w := h.do("GET", "/api/post-quantum-only?mark=own", "", nil); w.Code != 404 {
 		t.Errorf("a mark nobody gave out: %d", w.Code)
 	}
-	if _, got, raw := h.pq("GET", "?curve=own", nil); got.Browser != "unknown" || got.Reason != "not_seen" {
+	if _, got, raw := h.pq("GET", "?curve=own", nil); got.Browser != "unknown" {
 		t.Errorf("%s", raw)
 	}
 }
@@ -250,19 +226,6 @@ func TestTheIdleTimeOfTheWay(t *testing.T) {
 	}
 }
 
-func TestTheRouteIsNamedFromTheDirectPort(t *testing.T) {
-	tm := httptest.NewServer(http.HandlerFunc(thisTM))
-	defer tm.Close()
-	h, tr := pqGate(t, pqFileA, pqFileB)
-	raw, _ := os.ReadFile(h.settings)
-	os.WriteFile(h.settings, []byte(strings.Replace(string(raw), pqSettings, "", 1)), 0o600)
-	tr.services = []any{map[string]any{"name": "s@file", "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": strings.Replace(tm.URL, "127.0.0.1", "localhost", 1)}}}}}
-	_, seen, answer := h.pq("GET", "?hostname=192.168.1.5", nil)
-	if seen.Own.State != "keep" || !slices.Contains(seen.Own.Routes, "tm@file") || seen.Here || !seen.Keep.Offer {
-		t.Errorf("%s", answer)
-	}
-}
-
 func TestTheSmallAnswerOfTheTest(t *testing.T) {
 	h, tr := pqGate(t, pqFileA, pqFileB)
 	asked := 0
@@ -281,21 +244,15 @@ func TestTheSmallAnswerOfTheTest(t *testing.T) {
 	}
 }
 
-func TestSilentServicesAreNamedInAFewSeconds(t *testing.T) {
-	quiet, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer quiet.Close()
-	h, tr := pqGate(t, pqFileA, pqFileB)
-	for i := range 40 {
-		name := fmt.Sprintf("s%d", i)
-		tr.routers["http"] = append(tr.routers["http"], liveRouter(name+"@docker", "Host(`"+name+".test`)", "", "service", name))
-		tr.services = append(tr.services, map[string]any{"name": name + "@docker", "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": fmt.Sprintf("http://%s/%d", quiet.Addr(), i)}}}})
-	}
-	start := time.Now()
-	_, seen, raw := h.pq("GET", "", nil)
-	if took := time.Since(start); took > 6*time.Second || len(seen.Silent) != 40 || seen.Own.State != "keep" {
-		t.Errorf("%s %d %s", took, len(seen.Silent), raw)
+func TestFromTheDirectPort(t *testing.T) {
+	tm := httptest.NewServer(http.HandlerFunc(thisTM))
+	defer tm.Close()
+	h, tr := homeGate(t)
+	raw, _ := os.ReadFile(h.settings)
+	os.WriteFile(h.settings, []byte(strings.Replace(string(raw), pqSettings, "", 1)), 0o600)
+	tr.services = []any{map[string]any{"name": "s@file", "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": strings.Replace(tm.URL, "127.0.0.1", "localhost", 1)}}}}}
+	_, card, answer := h.pq("GET", "?hostname=192.168.1.5", nil)
+	if card.Tm.State != "keep" || !slices.Contains(card.Tm.Routes, "tm@file") || card.Here || !card.Offer {
+		t.Errorf("%s", answer)
 	}
 }

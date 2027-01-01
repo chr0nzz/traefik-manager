@@ -78,7 +78,7 @@ func GuardWay(ctx context.Context, t *i18n.Translations, before, after [][2]stri
 	}
 	if there && slices.ContainsFunc(leads, func(r wayRoute) bool { return r.options == OpenProfile }) && !was.sameProfile(now, OpenProfile) {
 		out.Refused = saying("The TLS profile %(name)s keeps the way to Traefik Manager open for every device. It cannot be changed, renamed or removed while it does. If you no longer need it, first use %(off)s, then %(unkeep)s", p("name", OpenProfile),
-			p("off", &i18n.Spec{ID: "Allow all devices again"}), p("unkeep", &i18n.Spec{ID: "Remove the profile again"}))
+			p("off", &i18n.Spec{ID: "Turn off"}), p("unkeep", &i18n.Spec{ID: "Remove the profiles"}))
 		return out
 	}
 	then := now.judgeAll(places)

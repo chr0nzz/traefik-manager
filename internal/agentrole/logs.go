@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/fileio"
 	"github.com/chr0nzz/traefik-manager/internal/logtail"
@@ -24,6 +25,7 @@ type logsArea interface {
 type logs struct {
 	*App
 	counter pqlog.Counter
+	days    pqlog.Days
 }
 
 func newLogs(a *App) logsArea { return &logs{App: a} }
@@ -67,6 +69,14 @@ func (s *logs) postQuantum(w http.ResponseWriter, c *call) {
 			fail(w, http.StatusBadRequest, "invalid_lines", nil, "Invalid lines parameter")
 			return
 		}
+	}
+	if c.URL.Query().Get("days") == "1" {
+		out := map[string]any{"ok": true, "daily": nil}
+		if s.cfg.AccessLogPath != "" {
+			out["daily"] = s.days.Ask(s.cfg.AccessLogPath, time.Now())
+		}
+		reply(w, out)
+		return
 	}
 	reply(w, s.counter.Answer(c.Context(), s.cfg.AccessLogPath, lines, func() string { return s.traefik.running(c.Context()) }))
 }

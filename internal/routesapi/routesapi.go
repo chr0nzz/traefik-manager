@@ -10,6 +10,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/configpaths"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/notify"
+	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/pyurl"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
@@ -30,6 +31,7 @@ type API struct {
 	Pushed    func(agentID, action string)
 	PqCount   func(c *gate.Call, server string) []byte
 	LogLines  func(c *gate.Call, n int64) ([]string, bool)
+	Days      *pqlog.Store
 	marks     wayMarks
 	storeOnce sync.Once
 	scans     configpaths.ScanCache

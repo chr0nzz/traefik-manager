@@ -1,6 +1,7 @@
 package routesapi
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
@@ -72,30 +74,79 @@ func pqAgentGate(t *testing.T) (*entityGate, *pqAgent) {
 	return &entityGate{helpGate: h, t: t}, f
 }
 
-func TestFourStepsOnAnAgent(t *testing.T) {
+func TestEveryStepOnAnAgent(t *testing.T) {
 	h, f := pqAgentGate(t)
-	_, seen, raw := h.pq("GET", "?server=a1", nil)
-	if !seen.Keep.Offer || !seen.On.Offer || seen.File != "b.yml" || seen.Own.State != "keep" || seen.Result != "cannot_tell" {
+	f.tr.routers = map[string][]any{"http": {liveRouter("tm@file", "Host(`tm.test`)", ""), liveRouter("mtls@file", "Host(`m.test`)", "clients@file")}}
+	now := time.Now()
+	h.api.Now = func() time.Time { return now }
+	f.files["b.yml"] = strings.Replace(pqFileB, "tls:\n", "http: {routers: {n: {rule: \"Host(`n.test`)\", service: s, tls: {}}}}\ntls:\n", 1)
+	f.tr.routers["http"] = append(f.tr.routers["http"], liveRouter("n@file", "Host(`n.test`)", ""))
+	before := f.files["b.yml"]
+	server := []any{"server", "a1", "lockout", true, "anyway", true}
+	open := []any{"n@file"}
+	_, card, raw := h.pq("GET", "?server=a1", nil)
+	if !card.Offer || card.Tm.State != "keep" || card.row("n@file").State != "default" {
 		t.Fatalf("%s", raw)
 	}
-	keep := map[string]any{"server": "a1", "do": "keep", "seen": seen.Keep.Seen}
+	_, look, _ := h.step("look", open, server...)
 	f.refuse = "a.yml"
-	if code, _, raw := h.pq("POST", "", keep); code != 500 || f.files["a.yml"] != pqFileA || strings.Contains(h.manager(), "post-quantum-only") {
+	if code, _, raw := h.step("prepare", open, append([]any{"seen", look.Seen}, server...)...); code != 500 || f.files["a.yml"] != pqFileA || strings.Contains(h.manager(), "post-quantum-only") {
 		t.Fatalf("the write failed: %d %s", code, raw)
 	}
-	f.refuse, f.silent = "", "a.yml"
-	if code, _, raw := h.pq("POST", "", keep); code != 200 || !strings.Contains(f.files["a.yml"], "tm-compatible") || !strings.Contains(h.manager(), "post-quantum-only") {
+	f.refuse, f.silent = "", "b.yml"
+	if code, _, raw := h.step("prepare", open, append([]any{"seen", look.Seen}, server...)...); code != 500 || !strings.Contains(f.files["a.yml"], "tm-compatible") {
 		t.Fatalf("the write arrived, its answer did not: %d %s", code, raw)
 	}
 	f.silent = ""
+	h.must("prepare", open, server...)
 	f.tr.kept()
-	h.must("on", "server", "a1")
+	f.tr.profile("n@file", "tm-compatible@file")
+	prepared := f.files["b.yml"]
+	h.must("on", open, server...)
 	if !strings.Contains(f.files["b.yml"], "VersionTLS13") || !strings.Contains(f.files["b.yml"], "sniStrict: true  # keep") {
 		t.Errorf("%s", f.files["b.yml"])
 	}
-	h.must("off", "server", "a1")
-	h.must("unkeep", "server", "a1")
-	if squeezed(f.files["a.yml"]) != squeezed(pqFileA) || strings.Contains(f.files["b.yml"], "VersionTLS13") || strings.Contains(h.manager(), "post-quantum-only") {
+	ctx, stop := context.WithCancel(context.Background())
+	over := make(chan struct{})
+	go func() { h.api.WatchPQ(ctx, h.g); close(over) }()
+	time.Sleep(1500 * time.Millisecond)
+	if !strings.Contains(f.files["b.yml"], "VersionTLS13") {
+		t.Error("it went back before the time was over")
+	}
+	stop()
+	<-over
+	h.api.Now = func() time.Time { return now.Add(2 * time.Minute) }
+	f.refuse = "b.yml"
+	ctx, stop = context.WithCancel(context.Background())
+	over = make(chan struct{})
+	go func() { h.api.WatchPQ(ctx, h.g); close(over) }()
+	wait := func(what string, yes func() bool) {
+		for i := 0; i < 50 && !yes(); i++ {
+			time.Sleep(200 * time.Millisecond)
+		}
+		if !yes() {
+			t.Errorf("%s\n%s\n%s", what, f.files["b.yml"], h.manager())
+		}
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if _, card, raw := h.pq("GET", "?server=a1", nil); !card.Late || card.State != "on" {
+		t.Errorf("the agent does not take it: the card says so: %s", raw)
+	}
+	stop()
+	<-over
+	f.mu.Lock()
+	f.refuse = ""
+	f.mu.Unlock()
+	ctx, stop = context.WithCancel(context.Background())
+	go h.api.WatchPQ(ctx, h.g)
+	wait("it goes back by itself", func() bool { f.mu.Lock(); defer f.mu.Unlock(); return f.files["b.yml"] == prepared })
+	stop()
+	time.Sleep(300 * time.Millisecond)
+	if _, card, raw := h.pq("GET", "?server=a1", nil); card.Went != "auto" || card.State != "off" || card.Left != 0 {
+		t.Errorf("%s", raw)
+	}
+	h.must("unkeep", nil, server...)
+	if squeezed(f.files["a.yml"]) != squeezed(pqFileA) || squeezed(f.files["b.yml"]) != squeezed(before) || strings.Contains(h.manager(), "post-quantum-only") {
 		t.Errorf("%s\n%s", f.files["a.yml"], f.files["b.yml"])
 	}
 }
@@ -106,7 +157,7 @@ func TestStrictSwitchOnAnAgentNobodyReaches(t *testing.T) {
 		if w := h.call("GET", "/api/post-quantum-only?server="+server, nil); w.Code != want {
 			t.Errorf("%s: %d %s", server, w.Code, w.Body)
 		}
-		for _, do := range []string{"keep", "on", "off", "unkeep"} {
+		for _, do := range []string{"look", "prepare", "on", "confirm", "back", "off", "unkeep"} {
 			if w := h.call("POST", "/api/post-quantum-only", map[string]any{"server": server, "do": do, "seen": "x"}); w.Code != want {
 				t.Errorf("%s %s: %d %s", server, do, w.Code, w.Body)
 			}
