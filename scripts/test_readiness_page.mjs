@@ -10,20 +10,13 @@ const check = (ok, label, got) => { if (!ok) { fails++; console.error('FAIL', la
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (s, v, f) => String(s).replace(/\{(\w+)\}/g, (_m, k) => { const x = (v || {})[k]; return x && x.html ? x.html : f(x); });
 
-const nodes = new Map(), focused = [];
-const node = (kind, id) => { const key = kind + id; if (!nodes.has(key)) nodes.set(key, { innerHTML: '', querySelector: () => null, querySelectorAll: () => [], contains: () => false, textContent: '', get disabled() { return this.aria === 'true'; }, setAttribute(_k, v) { this.aria = v; }, focus() { focused.push(id); }, getAttribute: () => id }); return nodes.get(key); };
-let ids = [''];
-const box = { innerHTML: '', scrollIntoView() {}, querySelectorAll: q => ids.map(id => node(q, id)) };
-const asked = [];
-let tab = '';
 const c = vm.createContext({
     Map, Number, String, Array, URLSearchParams, window: { TM_LOCALE: 'de' }, document: { activeElement: null, getElementById: id => (id === 'pqReady' ? box : null) }, _agentList: [], _activeAgent: null,
     t: (s, v) => fill(s, v, String), th: (s, v) => fill(s, v, esc), tc: (_c, s) => s, thc: (_c, s) => s, tn: (a, b, n, v) => fill(n === 1 ? a : b, v, String), thn: (a, b, n, v) => fill(n === 1 ? a : b, v, esc), tmHtml: html => ({ html }),
     tmNumber: String, tmDate: d => 'D' + String(d).slice(0, 10), pctText: (n, all) => Math.round(n / all * 100) + '%', _esc: esc, _tlsSrv: () => '', switchTab: x => { tab = x; }, _errText: async r => r.text, _netErrText: () => 'lost',
     fetch: url => new Promise((ok, no) => asked.push({ url, ok, no })),
 });
-vm.runInContext(src.slice(src.indexOf('const _pqr = {')), c);
-const tick = () => new Promise(r => setTimeout(r, 2));
+vm.runInContext(src.slice(src.indexOf('function _pqrDate(')), c);
 const none = { list: [], all: 0 };
 const answer = (more = {}) => ({ ok: true, result: 'ready', reasons: [], version: { version: '3.8.3', known: true, default: true, strict: ['X25519MLKEM768'], logsCurve: true }, period: { from: '2027-01-01', to: '2027-01-11', days: 10, requests: 4000, pq: 4000, classic: 0 },
     profiles: [{ name: 'default', state: 'default', routes: { list: ['web@file'], all: 1 } }], conflicts: [], classic: [], quiet: none, hidden: { tcp: none, unlogged: none, passthrough: none }, backends: [], clients: { checked: '2026-12-30', list: [{ name: 'curl', since: 'x', source: 'y' }] },
@@ -50,38 +43,5 @@ const noted = html({ notes: [{ code: 'part', text: 'Only a part <x>', since: '20
 check(noted.includes('Only a part &lt;x&gt; (since D2027-01-05)') && noted.includes('Not known</p>') && noted.includes('12 requests matched no route, 9 of them') && !ready.includes('pqr-note'), 'what the result does not cover is said', noted);
 check(!html({ period: { from: '', requests: 5, pq: 5 } }).includes('Counted:'), 'no share without a date', '');
 
-const run = async () => {
-    c._agentList = [{ id: 'a1', name: 'edge' }, { id: 'a2', name: 'dead' }];
-    ids = ['', 'a1', 'a2'];
-    c.pqReadyDraw();
-    check((box.innerHTML.match(/pqr-server/g) || []).length === 3 && box.innerHTML.includes('>edge<') && asked.length === 0, 'one block per server, nothing is asked by itself', asked);
-    c.document.activeElement = { closest: () => ({ dataset: { pqr: 'a1' } }) };
-    c.pqReadyDraw();
-    c.document.activeElement = null;
-    c.pqReadyDraw();
-    check(focused.join() === 'a1', 'a redraw keeps the focus on the button', focused);
-    const body = id => node('[data-pqr-body]', id).innerHTML, button = id => node('[data-pqr]', id);
-    c.pqReadyCheck('a2');
-    c.pqReadyCheck('a2');
-    c.pqReadyCheck('');
-    check(asked.length === 2 && asked[0].url === '/api/readiness?lang=de&server=a2' && asked[1].url === '/api/readiness?lang=de' && button('a2').disabled && !button('a1').disabled, 'one call per block', asked.map(a => a.url));
-    asked[1].ok({ ok: true, json: async () => answer() });
-    await tick();
-    check(body('').includes('pqr-ready') && body('a2').includes('Checking') && body('a1') === '', 'a server that does not answer keeps only its own block waiting', body('a2'));
-    asked[0].ok({ ok: false, text: 'Cannot reach agent <x>' });
-    await tick();
-    check(body('a2').includes('Cannot reach agent &lt;x&gt;') && body('').includes('pqr-ready') && !button('a2').disabled, 'and says why', body('a2'));
-    c.pqReadyCheck('a1');
-    c.pqReadyReset();
-    asked[2].ok({ ok: true, json: async () => answer() });
-    await tick();
-    check(['', 'a1', 'a2'].every(id => body(id) === '' && !button(id).disabled), 'a switch clears every block, and late answers are dropped', body('a1'));
-    c.pqReadyOpen();
-    check(tab === 'tls' && asked.at(-1).url === '/api/readiness?lang=de', 'the cards open the check of the server on screen', [tab, asked.at(-1).url]);
-    asked.at(-1).ok({ ok: true, json: async () => ({ ok: true }) });
-    await tick();
-    check(body('').includes('The check failed'), 'an answer nobody expects is no result', body(''));
-    if (fails) process.exit(1);
-    console.log('readiness page: all checks passed');
-};
-run();
+if (fails) process.exit(1);
+console.log('readiness page: all checks passed');

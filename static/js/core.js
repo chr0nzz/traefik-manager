@@ -184,6 +184,7 @@ const MODAL_CLOSERS = {
     detailPanel:     'closeRouteDetail',
     settingsModal:   'closeSettingsModal',
     tlsOptionsModal: 'closeTlsOptionModal',
+    pqPanel:         'pqClose',
     ipDiagModal:     'closeIpDiagModal',
     csBanModal:      'closeCsBanModal',
     trustedIpsModal: 'closeTrustedIpsModal',
@@ -1267,6 +1268,7 @@ function _isTyping() {
 function _closeTopModal() {
     const modals = [
         ['tlsOptionsModal', closeTlsOptionModal],
+        ['pqPanel', window.pqClose],
         ['csBanModal', window.closeCsBanModal],
         ['mwTplPanel', window.closeTemplatesPanel],
         ['pluginForm', window.closePluginForm],

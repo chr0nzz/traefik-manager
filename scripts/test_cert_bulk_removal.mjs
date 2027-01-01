@@ -22,7 +22,7 @@ function harness(deleteBody, mode) {
                   urls: [], manage: { available: true }, usage: { certs: [], unused_known: true } };
     const ctx = {
         console,
-        document: { getElementById: id => nodes[id] || null, querySelectorAll: () => [], body: { style: {} } },
+        document: { addEventListener() {}, getElementById: id => nodes[id] || null, querySelectorAll: () => [], body: { style: {} } },
         setTimeout, clearTimeout, Promise, JSON, Math, Set, Map, Array, Object, String, Number, Date, AbortSignal,
         URLSearchParams,
         setTabCount: () => {},
