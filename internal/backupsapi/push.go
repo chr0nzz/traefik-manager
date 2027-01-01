@@ -256,7 +256,7 @@ func agentURL(info *routesapi.AgentInfo) bool { return reach.Usable(info.URL + "
 
 func (a *API) agentGet(ctx context.Context, info *routesapi.AgentInfo, path string) (*reach.Response, error) {
 	return a.Reach.Send(ctx, &reach.Request{Method: "GET", URL: info.URL + path, Header: map[string]string{"X-Api-Key": settings.PyStrip(info.APIKey)},
-		Timeout: agentTimeout, Open: true})
+		Timeout: agentTimeout, Open: true, Strong: info.Strong})
 }
 
 func redirected(r *reach.Response) bool { return r.Status >= 300 && r.Status < 400 }

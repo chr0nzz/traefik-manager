@@ -35,6 +35,7 @@ const (
 	unknown verdict = iota
 	yes
 	no
+	refused
 )
 
 type server struct {
@@ -166,6 +167,8 @@ func (c *Checks) keyAccepted(ctx context.Context, a *server) verdict {
 		resp, err := c.ask(ctx, a, "/api/traefik/version", maxVersion)
 		switch {
 		case errors.Is(err, errSkip):
+		case reach.IsNotStrong(err):
+			a.keyOK = refused
 		case err == nil && resp.Status == http.StatusUnauthorized:
 			a.keyOK = no
 		default:

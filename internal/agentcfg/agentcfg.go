@@ -31,12 +31,13 @@ type Agent struct {
 	Name   string
 	URL    string
 	APIKey string
+	Strong bool
 
 	CertResolver string
 }
 
 func From(a *agentstore.Agent) *Agent {
-	return &Agent{ID: a.Text("id"), Name: a.Text("name"), URL: a.Text("url"), APIKey: a.Text("api_key"),
+	return &Agent{ID: a.Text("id"), Name: a.Text("name"), URL: a.Text("url"), APIKey: a.Text("api_key"), Strong: a.Text(agentstore.Link) == agentstore.LinkStrong,
 		CertResolver: a.Text("cert_resolver")}
 }
 
@@ -45,7 +46,7 @@ func (ag *Agent) Request(method, path string, body []byte) *reach.Request {
 	if body != nil {
 		h["Content-Type"] = "application/json"
 	}
-	return &reach.Request{Method: method, URL: ag.URL + path, Header: h, Body: body, Timeout: Timeout, Open: true}
+	return &reach.Request{Method: method, URL: ag.URL + path, Header: h, Body: body, Timeout: Timeout, Open: true, Strong: ag.Strong}
 }
 
 func Usable(url string) bool { return reach.Usable(url + configsPath) }

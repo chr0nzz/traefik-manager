@@ -100,6 +100,9 @@ func FailureReason(err error, rawURL string) *i18n.Spec {
 	if errors.As(err, &cred) {
 		return &i18n.Spec{Ctx: checkFailure, ID: CredentialText}
 	}
+	if IsNotStrong(err) {
+		return &i18n.Spec{Ctx: checkFailure, ID: notStrong}
+	}
 	switch kind := Kind(err); kind {
 	case "dns":
 		host := ""

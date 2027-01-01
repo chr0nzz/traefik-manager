@@ -398,7 +398,11 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 			return refuse(c, tr(c, "Re-enter the Traefik API password when changing the API URL"))
 		}
 	}
-	d, refusal := a.branches(c, id, target, agents, d)
+	link, refusal := linkChange(c, target, d)
+	if refusal != nil {
+		return *refusal
+	}
+	d, refusal = a.branches(c, id, target, agents, d)
 	if refusal != nil {
 		return *refusal
 	}
@@ -406,10 +410,36 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 		return notFound(c)
 	}
 	apply(target, d)
+	if link != nil {
+		target.Set(agentstore.Link, *link)
+	}
 	if err := a.Agents.Save(agents); err != nil {
 		return a.failed(c, err)
 	}
 	return answer(200, map[string]any{"ok": true})
+}
+
+func linkChange(c *gate.Call, target *agentstore.Agent, d yamlrt.Map) (*string, *gate.Reply) {
+	if target == nil {
+		return nil, nil
+	}
+	address, moved := target.Text("url"), false
+	if url, ok := yamlText(d, "url"); ok && url != agentstore.CleanURL(address) {
+		address, moved = url, true
+	}
+	v, sent := d.Get(agentstore.Link)
+	link := agentstore.LinkOf(v)
+	switch {
+	case sent && link == "":
+		r := refuse(c, tr(c, "Invalid value for %(field)s", p("field", agentstore.Link)))
+		return nil, &r
+	case link == agentstore.LinkStrong && !strings.HasPrefix(address, "https://"):
+		r := refuse(c, tr(c, "Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the network below an HTTP address"))
+		return nil, &r
+	case sent || moved:
+		return &link, nil
+	}
+	return nil, nil
 }
 
 func yamlText(d yamlrt.Map, key string) (string, bool) {

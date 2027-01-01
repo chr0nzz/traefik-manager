@@ -8,12 +8,20 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/reach"
 )
 
-const CodeUnreachable = "agent_unreachable"
+const (
+	CodeUnreachable = "agent_unreachable"
+	LinkRefused     = "not_post_quantum"
+)
+
+var LinkText = &i18n.Spec{ID: "The address of this agent no longer offers post-quantum encryption, so Traefik Manager does not send its key"}
 
 var NotUsable = &i18n.Spec{ID: "the answer is not the expected JSON"}
 
 func Failure(ag *Agent, resp *reach.Response, err error) any {
 	if err != nil {
+		if reach.IsNotStrong(err) {
+			return LinkText
+		}
 		if spec := reach.FailureReason(err, ag.URL); spec != nil {
 			return spec
 		}
@@ -27,9 +35,13 @@ func Failure(ag *Agent, resp *reach.Response, err error) any {
 
 func Unreachable(c *gate.Call, why any) gate.Reply {
 	spec := &i18n.Spec{ID: "Cannot reach agent (%(reason)s)", Params: []i18n.Param{{Key: "reason", Value: why}}}
-	if own, ok := why.(*i18n.Spec); ok && own.ID == redirectText {
-		spec = own
+	body := map[string]any{"ok": false, "code": CodeUnreachable}
+	if own, ok := why.(*i18n.Spec); ok && (own.ID == redirectText || own == LinkText) {
+		if spec = own; own == LinkText {
+			body["reason"] = LinkRefused
+		}
 	}
 	text := i18n.Render(spec, c.T())
-	return gate.JSONReply(http.StatusBadGateway, map[string]any{"ok": false, "error": text, "message": text, "code": CodeUnreachable})
+	body["error"], body["message"] = text, text
+	return gate.JSONReply(http.StatusBadGateway, body)
 }

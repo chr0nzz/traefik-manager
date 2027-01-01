@@ -28,6 +28,8 @@ type Request struct {
 	Open     bool
 	NoBody   bool
 	FullName bool
+	Strong   bool
+	Fresh    bool
 	Timeout  time.Duration
 	Connect  time.Duration
 	Total    time.Duration
@@ -132,6 +134,7 @@ type variantKey struct {
 	open     bool
 	own      bool
 	full     bool
+	strong   bool
 	timeout  time.Duration
 }
 
@@ -148,14 +151,14 @@ func dialTimeout(ctx context.Context) time.Duration {
 	return Timeout
 }
 
-func (g *HTTPGetter) clientFor(insecure, open, own, full bool, timeout time.Duration) *http.Client {
-	if !insecure && !open && !own && !full && timeout == Timeout {
+func (g *HTTPGetter) clientFor(insecure, open, own, full, strong bool, timeout time.Duration) *http.Client {
+	if !insecure && !open && !own && !full && !strong && timeout == Timeout {
 		return g.Client
 	}
 	if !sendTimeouts[timeout] {
 		return nil
 	}
-	k := variantKey{insecure: insecure, open: open, own: own, full: full, timeout: timeout}
+	k := variantKey{insecure: insecure, open: open, own: own, full: full, strong: strong, timeout: timeout}
 	g.variantsMu.Lock()
 	defer g.variantsMu.Unlock()
 	if c := g.variants[k]; c != nil {
@@ -172,6 +175,9 @@ func (g *HTTPGetter) clientFor(insecure, open, own, full bool, timeout time.Dura
 			return (&net.Dialer{Timeout: dialTimeout(ctx)}).DialContext(ctx, network, fullAddress(ctx, address))
 		}
 	}
+	if strong {
+		tr.TLSClientConfig = g.onlyStrong(tr.TLSClientConfig)
+	}
 	tr.TLSHandshakeTimeout = timeout
 	tr.ResponseHeaderTimeout = timeout
 	tr.DisableKeepAlives = own
@@ -187,7 +193,7 @@ func (g *HTTPGetter) pick(r *Request, connect, read time.Duration) (*http.Client
 	if r.custom() {
 		return g.customFor(r, connect, read)
 	}
-	if client := g.clientFor(r.Insecure, r.Open, r.changes(), r.FullName, read); client != nil {
+	if client := g.clientFor(r.Insecure, r.Open, r.changes() || r.Fresh, r.FullName, r.Strong, read); client != nil {
 		return client, nil
 	}
 	return nil, ErrTimeout
@@ -197,6 +203,9 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 	req, err := r.Prepare()
 	if err != nil {
 		return err
+	}
+	if r.Strong && (r.custom() || !g.mayBeStrong(req.URL)) {
+		return &NotStrongError{}
 	}
 	connect, idle, total := r.limits()
 	client, err := g.pick(r, connect, idle)
@@ -213,7 +222,7 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 	if err == nil && resp.StatusCode == http.StatusMisdirectedRequest {
 		fresh := client
 		if !r.custom() {
-			fresh = g.clientFor(r.Insecure, r.Open, true, r.FullName, idle)
+			fresh = g.clientFor(r.Insecure, r.Open, true, r.FullName, r.Strong, idle)
 		}
 		resp, err = onceMore(client, fresh, req, resp)
 	}
@@ -229,7 +238,7 @@ func (g *HTTPGetter) open(ctx context.Context, r *Request, read func(resp *Respo
 	}
 	reason := strings.TrimSpace(strings.TrimPrefix(resp.Status, strconv.Itoa(resp.StatusCode)))
 	return read(&Response{Status: resp.StatusCode, Reason: reason, Location: resp.Header.Get("Location"),
-		URL: withoutLogin(req.URL), Header: resp.Header}, body)
+		URL: withoutLogin(req.URL), Header: resp.Header, TLS: resp.TLS}, body)
 }
 
 func onceMore(kept, fresh *http.Client, req *http.Request, refused *http.Response) (*http.Response, error) {

@@ -67,12 +67,12 @@ func TestDialTimeoutFollowsTheRequest(t *testing.T) {
 	}
 	g := &HTTPGetter{Client: NewHTTPClient(func(string) string { return "" })}
 	for _, open := range []bool{false, true} {
-		tr := g.clientFor(false, open, false, false, 15*time.Second).Transport.(*http.Transport)
+		tr := g.clientFor(false, open, false, false, false, 15*time.Second).Transport.(*http.Transport)
 		if tr.ResponseHeaderTimeout != 15*time.Second || tr.TLSHandshakeTimeout != 15*time.Second {
 			t.Fatalf("open %v: header %s, handshake %s", open, tr.ResponseHeaderTimeout, tr.TLSHandshakeTimeout)
 		}
 	}
-	if g.clientFor(false, false, false, false, Timeout) != g.Client {
+	if g.clientFor(false, false, false, false, false, Timeout) != g.Client {
 		t.Fatal("default request does not use the base client")
 	}
 }

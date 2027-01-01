@@ -210,6 +210,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	parts.watch = func(ctx context.Context, g *gate.Gate) func(time.Duration) {
 		over := make(chan struct{})
 		go days.run(ctx, g)
+		go agentsAPI.WatchLinks(ctx, func(level string, note *i18n.Spec) { history.Add(level, notify.Translated(note), "agent", true) }, logger)
 		go func() {
 			defer close(over)
 			routesAPI.WatchPQ(ctx, g)

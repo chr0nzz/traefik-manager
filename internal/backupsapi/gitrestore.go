@@ -270,7 +270,7 @@ func (a *API) restoreAgent(c *gate.Call, info *routesapi.AgentInfo, sha string) 
 	if !agentURL(info) {
 		return a.restoreFailed(c, 500, spec("Could not read agent configs: %(error)s", param("error", "the agent URL cannot be used")))
 	}
-	client := agentcfg.Client{Reach: a.Reach, Agent: &agentcfg.Agent{ID: info.ID, Name: info.Name, URL: info.URL, APIKey: info.APIKey}}
+	client := agentcfg.Client{Reach: a.Reach, Agent: &agentcfg.Agent{ID: info.ID, Name: info.Name, URL: info.URL, APIKey: info.APIKey, Strong: info.Strong}}
 	live, hosts := a.keptWay(c, info.ID)
 	now, ok := client.List(c.Request().Context(), routes.NewBudget())
 	if !ok && now.Gone {
