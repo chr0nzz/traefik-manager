@@ -34,7 +34,7 @@ const (
 type Device struct {
 	N    int64 `json:"n"`
 	OK   bool  `json:"ok,omitempty"`
-	Used bool  `json:"used,omitempty"`
+	Real int64 `json:"real,omitempty"`
 }
 
 type RouteDay struct {
@@ -108,7 +108,7 @@ func (d *Daily) join(o *Daily, join func(a, b int64) int64) {
 				for code, x := range list {
 					if x != nil {
 						m := mine.device(code, home)
-						m.N, m.OK, m.Used = join(m.N, x.N), m.OK || x.OK, m.Used || x.Used
+						m.N, m.OK, m.Real = join(m.N, x.N), m.OK || x.OK, join(m.Real, x.Real)
 					}
 				}
 			}
@@ -187,7 +187,10 @@ func (d *dayReader) line(line []byte) {
 	x := r.device(deviceOf(e.agent), home)
 	x.N++
 	if ok := strings.HasPrefix(status, "2") || strings.HasPrefix(status, "3") || status == "101"; ok {
-		x.OK, x.Used = true, x.Used || realUse(e.path)
+		x.OK = true
+		if !strings.HasPrefix(status, "3") && realUse(e.path) {
+			x.Real++
+		}
 	}
 }
 
@@ -196,6 +199,10 @@ func realUse(path []byte) bool {
 	text := strings.Trim(strings.ToLower(string(path[:min(len(path), 200)])), "/")
 	switch head, _, _ := strings.Cut(text, "/"); head {
 	case "", "login", "signin", "sign-in", "auth", "robots.txt", "favicon.ico", "sitemap.xml", ".well-known":
+		return false
+	}
+	switch filepath.Ext(text) {
+	case ".css", ".js", ".mjs", ".map", ".ico", ".svg", ".woff", ".woff2", ".ttf", ".webmanifest":
 		return false
 	}
 	return true

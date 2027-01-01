@@ -73,7 +73,7 @@ func TestWhatADayKeeps(t *testing.T) {
 	if len(d.Days) != 1 || len(d.Days["2027-03-10"]) != 1 || r.PQ != 1 || r.Classic != 5 || d.Bots["2027-03-10"] != 3 || !d.Agents || d.Filling {
 		t.Fatalf("%+v %+v", d, r)
 	}
-	if x := r.Home["chromecast"]; x == nil || !x.OK || r.Home["player/android"] == nil || r.Home["unknown"] == nil || r.Home["unknown"].OK || r.Away["androidapp"] == nil || !r.Away["androidapp"].Used || r.Away["firefox/windows"] == nil || r.Away["firefox/windows"].Used {
+	if x := r.Home["chromecast"]; x == nil || !x.OK || r.Home["player/android"] == nil || r.Home["unknown"] == nil || r.Home["unknown"].OK || r.Away["androidapp"] == nil || r.Away["androidapp"].Real == 0 || r.Away["firefox/windows"] == nil || r.Away["firefox/windows"].Real > 0 {
 		t.Errorf("%+v %+v", r.Home, r.Away)
 	}
 	store := &Store{Path: filepath.Join(t.TempDir(), StoreName)}
@@ -245,5 +245,18 @@ func TestDeviceNames(t *testing.T) {
 	}
 	if got := DeviceName("<b>/evil", i18n.Null); got != "Unknown device" {
 		t.Errorf("%q", got)
+	}
+}
+
+func TestAVisitOfAScannerIsNoRealUse(t *testing.T) {
+	var lines strings.Builder
+	for _, path := range []string{"/", "/login", "/login?next=/", "/assets/app.css", "/assets/app.js", "/favicon.ico"} {
+		lines.WriteString(logged{route: "door@file", curve: "X25519", client: "203.0.113.9", agent: "Mozilla/5.0 (Windows NT 10.0) Chrome/109.0 Safari/537.36", path: path}.String())
+	}
+	log := filepath.Join(t.TempDir(), "access.log")
+	os.WriteFile(log, []byte(lines.String()), 0o644)
+	r := daysOf(t, log).Days["2027-03-10"]["door@file"]
+	if x := r.Away["chrome/windows"]; x == nil || !x.OK || x.N != 6 || x.Real != 0 {
+		t.Errorf("%+v", r.Away)
 	}
 }

@@ -12,7 +12,10 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/readiness"
 )
 
-const seenShown = 5
+const (
+	seenShown = 5
+	realUses  = 20
+)
 
 type pqSeen struct {
 	Device string `json:"device"`
@@ -34,7 +37,7 @@ func (a *API) pqDays(c *gate.Call, server string) *pqDays {
 	return d
 }
 
-func (d *pqDays) seen(routes []string, t *i18n.Translations) (out []pqSeen, last int64) {
+func (d *pqDays) seen(routes []string, t *i18n.Translations) (out []pqSeen) {
 	type key struct {
 		code string
 		home bool
@@ -52,7 +55,7 @@ func (d *pqDays) seen(routes []string, t *i18n.Translations) (out []pqSeen, last
 			}
 			note := func(list map[string]*pqlog.Device, home bool) {
 				for code, x := range list {
-					if k := (key{code, home}); (home && x.OK || !home && x.Used) && at.After(latest[k]) {
+					if k := (key{code, home}); (home && x.OK || !home && x.Real >= realUses) && at.After(latest[k]) {
 						latest[k] = at
 					}
 				}
@@ -63,13 +66,12 @@ func (d *pqDays) seen(routes []string, t *i18n.Translations) (out []pqSeen, last
 	}
 	out = []pqSeen{}
 	for k, at := range latest {
-		last = max(last, at.Unix())
 		out = append(out, pqSeen{pqlog.DeviceName(k.code, t), k.home, int(d.today.Sub(at) / (24 * time.Hour))})
 	}
 	slices.SortFunc(out, func(a, b pqSeen) int {
 		return cmp.Or(cmp.Compare(a.Ago, b.Ago), strings.Compare(a.Device, b.Device), cmp.Compare(b2i(b.Home), b2i(a.Home)))
 	})
-	return out[:min(len(out), seenShown)], last
+	return out[:min(len(out), seenShown)]
 }
 
 func b2i(b bool) int {
