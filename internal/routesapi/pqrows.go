@@ -18,6 +18,7 @@ type pqRow struct {
 	Keep    bool     `json:"keep"`
 	Listed  bool     `json:"listed"`
 	SignIn  bool     `json:"signIn"`
+	May     bool     `json:"maySignIn"`
 	Why     string   `json:"why"`
 	Label   string   `json:"label"`
 	Profile string   `json:"profile"`
@@ -29,13 +30,13 @@ func (p *pqSetting) rows(days *pqDays, c *gate.Call) (rows []pqRow, chosen []str
 	remembered := p.note.Chosen || p.strictNow()
 	for _, s := range p.sites {
 		name, _, _ := strings.Cut(s.ID, "@")
-		r := pqRow{ID: s.ID, Name: name, Hosts: append([]string{}, s.Hosts...), State: s.State, Label: s.Label, Profile: s.Profile, Can: s.CanOpen || s.CanClose, SignIn: slices.Contains(p.signs, s.ID), Seen: []pqSeen{}}
+		r := pqRow{ID: s.ID, Name: name, Hosts: append([]string{}, s.Hosts...), State: s.State, Label: s.Label, Profile: s.Profile, Can: s.CanOpen || s.CanClose, SignIn: slices.Contains(p.signs, s.ID), May: slices.Contains(p.maybe, s.ID), Seen: []pqSeen{}}
 		if s.Why != nil && !r.Can {
 			r.Why = i18n.Render(s.Why, c.T())
 		}
 		r.Seen = days.seen(s.Routes, c.T())
 		r.Keep = s.State == routes.SiteOpen || s.CanOpen && len(r.Seen) > 0 && !remembered
-		r.Listed = s.State == routes.SiteOpen || len(r.Seen) > 0 || r.SignIn
+		r.Listed = s.State == routes.SiteOpen || len(r.Seen) > 0 || r.SignIn || r.May
 		if rows = append(rows, r); r.Keep {
 			chosen = append(chosen, s.ID)
 		}
