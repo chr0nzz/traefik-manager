@@ -8,6 +8,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/notify"
 	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/tlsnames"
+	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
 const (
@@ -29,7 +30,7 @@ func (a *API) WatchPQ(ctx context.Context, g Background) {
 			ledger, _ := dictSetting(s, "managed_middlewares")
 			now := a.now()
 			for server, until := range routes.Waiting(ledger) {
-				if left := until - now.Unix(); left > 0 && left < farAhead || now.Before(next[server]) {
+				if left := until - now.Unix(); left > 0 && left < ahead(ledger, server) || now.Before(next[server]) {
 					continue
 				}
 				done := false
@@ -49,6 +50,13 @@ func (a *API) WatchPQ(ctx context.Context, g Background) {
 		case <-tick.C:
 		}
 	}
+}
+
+func ahead(ledger yamlrt.Map, server string) int64 {
+	if routes.NoteOf(ledger, server).Wait {
+		return idleMost + readyTime + 60
+	}
+	return farAhead
 }
 
 func (a *API) goBack(c *gate.Call, server string) bool {

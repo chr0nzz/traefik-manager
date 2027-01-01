@@ -119,11 +119,14 @@ type pqAnswer struct {
 	Idle                                                          int
 	Left, Strict                                                  int
 	More, Wait, Late, Offer, Next, On, Tick, Prove, Here          bool
+	Reopened, Reopens, Moved                                      bool
+	Opens, Closes                                                 []string
 	Open                                                          any
 	Rows                                                          []pqRow
 	Tm                                                            struct {
-		State, Why, Label string
-		Routes, Hosts     []string
+		State, Why, Label, No string
+		Routes, Hosts         []string
+		Strict, Can           bool
 	}
 	Reasons []struct{ Code, Text string }
 	Changes []struct {

@@ -46,7 +46,7 @@ const (
 
 var (
 	rowStrict = []string{"strict", "file", "made", "names", "minVersion", "curvePreferences"}
-	rowStep   = []string{"until", "step", "more"}
+	rowStep   = []string{"until", "step", "more", "before", "tmNew"}
 )
 
 type PQOnlyInput struct {
@@ -55,6 +55,9 @@ type PQOnlyInput struct {
 	Names             []string
 	Tm, TmAll, Hosts  []string
 	Open, Close, Read []string
+	Shut              []string
+	Strict            bool
+	Ready             int64
 	Agent             *SaveAgent
 	UnknownAgent      bool
 	Support           tlsnames.Support
@@ -67,11 +70,13 @@ type PQFileChange struct {
 
 type PQOnlyPlan struct {
 	State   string
+	Now     string
 	File    string
 	Made    bool
 	Next    bool
 	Unsure  bool
 	Changed bool
+	Moved   bool
 	Changes []PQFileChange
 	print   []any
 }
@@ -85,6 +90,8 @@ func (p *PQOnlyPlan) Print() string {
 type PQNote struct {
 	Until      int64
 	More, Wait bool
+	Tm, Prove  bool
+	Reopened   bool
 	Went       string
 	Sites      []string
 	Chosen     bool
@@ -97,6 +104,8 @@ func NoteOf(ledger yamlrt.Map, agentID string) (n PQNote) {
 	n.More, n.Wait = rowTrue(row, "more"), rowTrue(row, "wait")
 	n.Went, n.Sites = rowText(row, "went"), profileTexts(asPlainList(row, "sites"))
 	_, n.Chosen = row.Get("sites")
+	n.Tm, n.Reopened = rowTrue(row, "tm"), rowMap(row, "before") != nil
+	n.Prove = n.Tm && n.Until > 0 && !n.Wait && rowTrue(rowMap(row, "step"), "default")
 	return n
 }
 
@@ -236,6 +245,7 @@ type pqEdit struct {
 	plan *PQOnlyPlan
 	s    *entityFiles
 	row  yamlrt.Map
+	base yamlrt.Map
 	home *rawFile
 	def  *Dict
 }
@@ -266,6 +276,9 @@ func (e *pqEdit) open() *EditResult {
 		}
 	}
 	e.row = pqRow(er.env.Ledger, e.s.agentID)
+	if e.base = e.row; !strictRow(e.row) && rowMap(e.row, "before") != nil {
+		e.base = rowMap(e.row, "before")
+	}
 	holding := e.s.holding(defaultProfile, "tls", "options")
 	if len(holding) > 1 {
 		return e.no(PQTwoFiles, er.msg("The TLS profile default is in more than one file, and Traefik uses only one of them: %(files)s. Remove one of them first", p("files", strings.Join(fileNames(holding), ", "))))
@@ -280,6 +293,7 @@ func (e *pqEdit) open() *EditResult {
 	}
 	e.def = def
 	e.plan.State = e.state(def)
+	e.plan.Now = e.plan.State
 	return nil
 }
 
@@ -352,13 +366,13 @@ func (e *pqEdit) profile() (*Dict, bool) {
 
 func (e *pqEdit) state(def *Dict) string {
 	minimum, curves := shownText(field(def, "minVersion")), profileTexts(field(def, "curvePreferences"))
-	pq, ours := strictCurves(curves), strictRow(e.row)
+	pq, ours := strictCurves(curves), strictRow(e.base)
 	switch {
 	case !ours && pq:
 		return PQForeign
 	case !ours:
 		return PQOff
-	case minimum == strictVersion && slices.Equal(curves, profileTexts(asPlainList(e.row, "names"))) && rowText(e.row, "file") == e.plan.File:
+	case minimum == strictVersion && slices.Equal(curves, profileTexts(asPlainList(e.base, "names"))) && rowText(e.base, "file") == e.plan.File:
 		return PQOn
 	case pq, minimum == strictVersion && len(curves) > 0:
 		return PQChanged
@@ -436,13 +450,17 @@ func (e *pqEdit) target(beside *rawFile) (*rawFile, *EditResult) {
 
 func (e *pqEdit) change() *EditResult {
 	er, look := e.er, e.in.Do == PQLook
-	if rowNumber(e.row, "until") > 0 {
+	if rowNumber(e.row, "until") > 0 && !rowTrue(e.row, "wait") {
 		return e.no(PQWaiting, er.msg("The last change still waits for an answer"))
 	}
 	if holdsMark(e.def) {
 		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
 	}
 	before, row := e.openCopy(), yamlrt.Map(e.noted())
+	row, res := e.shut(row)
+	if res != nil {
+		return res
+	}
 	beside, row, res := e.give(row, before)
 	if res != nil {
 		return res
@@ -455,12 +473,17 @@ func (e *pqEdit) change() *EditResult {
 		return res
 	}
 	e.plan.Made, e.plan.Next = e.home == nil, e.plan.State == PQOff || len(e.in.Close) > 0
-	e.plan.print = []any{e.in.TmAll, e.in.Open, e.in.Close, e.in.Names, e.plan.File, dictPrint(before), e.plan.State}
+	e.plan.print = []any{e.in.TmAll, e.in.Open, e.in.Close, e.in.Names, e.plan.File, dictPrint(before), e.plan.State, e.in.Strict}
 	row = rowWith(row, map[string]any{"sites": anyList(sortedSet(slices.Clone(e.in.Open)))})
 	row = rowWithout(row, "wait", "went")
 	if e.in.Do == PQPrepare {
 		if e.plan.Next {
 			row = rowWith(row, map[string]any{"wait": true})
+			if rowMap(row, "before") != nil {
+				row = rowWith(row, map[string]any{"until": e.in.Ready})
+			}
+		} else if len(e.s.out) == 0 {
+			return er.result()
 		}
 		return e.done(row, true)
 	}
@@ -474,6 +497,49 @@ func (e *pqEdit) change() *EditResult {
 		return e.done(nil, false)
 	}
 	return e.done(row, true)
+}
+
+func (e *pqEdit) shut(row yamlrt.Map) (yamlrt.Map, *EditResult) {
+	if !e.in.Strict {
+		return rowWithout(row, "tm", "tmNew"), nil
+	}
+	if !rowTrue(row, "tm") {
+		row = rowWith(row, map[string]any{"tm": true, "tmNew": true})
+	}
+	was, routes := yamlrt.Map{}, []keptRoute{}
+	for _, name := range e.in.Shut {
+		k, res := e.route(name)
+		if res != nil {
+			return nil, res
+		}
+		if k.profile() != defaultProfile {
+			was, routes = setItem(was, name, k.profile()), append(routes, k)
+		}
+	}
+	if len(routes) == 0 {
+		return row, nil
+	}
+	switch e.plan.State {
+	case PQOn:
+		before := yamlrt.Map{{Key: "tm", Value: was}}
+		for _, key := range rowStrict {
+			if v, noted := e.base.Get(key); noted {
+				before = setItem(before, key, v)
+			}
+		}
+		e.soften()
+		row = rowWith(rowWithout(row, rowStrict...), map[string]any{"before": before})
+		e.plan.State = PQOff
+	case PQOff:
+	default:
+		return nil, e.no(PQNeedsForm, e.er.msg("Turn post-quantum only off first"))
+	}
+	for _, k := range routes {
+		e.s.changed(k.file)
+		popKey(k.tls, "options")
+	}
+	e.plan.Moved = true
+	return row, nil
 }
 
 func (e *pqEdit) give(row yamlrt.Map, before *Dict) (beside *rawFile, _ yamlrt.Map, _ *EditResult) {
@@ -518,6 +584,7 @@ func (e *pqEdit) give(row yamlrt.Map, before *Dict) (beside *rawFile, _ yamlrt.M
 	}
 	for _, k := range routes {
 		e.s.changed(k.file)
+		e.plan.Moved = e.plan.Moved || slices.Contains(e.in.Tm, k.name)
 		put(k.tls, "options", wants(k))
 		old = rowWithout(old, k.name)
 	}
@@ -559,7 +626,7 @@ func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResul
 			put(options, defaultProfile, NewDict())
 		}
 		setFields(options.M[defaultProfile].(*Dict), strictVersion, e.in.Names)
-		more["strict"], more["file"], more["made"], more["names"] = true, e.plan.File, e.plan.Made, anyList(e.in.Names)
+		more["strict"], more["file"], more["made"], more["names"] = true, e.plan.File, e.plan.Made || rowTrue(rowMap(row, "before"), "made"), anyList(e.in.Names)
 		more["minVersion"], more["curvePreferences"] = shownText(field(was, "minVersion")), anyList(profileTexts(field(was, "curvePreferences")))
 	}
 	return rowWith(row, more), nil
@@ -567,7 +634,7 @@ func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResul
 
 func (e *pqEdit) answer() *EditResult {
 	until := rowNumber(e.row, "until")
-	if until == 0 {
+	if until == 0 || rowTrue(e.row, "wait") {
 		return e.answered()
 	}
 	if until <= e.in.Now {
@@ -594,8 +661,15 @@ func (e *pqEdit) back() *EditResult {
 		}
 		return e.er.result()
 	}
-	row, old := rowWithout(e.row, rowStep...), copyMap(rowMap(e.row, "old"))
-	if rowTrue(step, "default") {
+	row, old, before := rowWithout(e.row, rowStep...), copyMap(rowMap(e.row, "old")), rowMap(e.row, "before")
+	if rowTrue(e.row, "tmNew") {
+		row = rowWithout(row, "tm")
+	}
+	safe := before != nil && e.regive(rowMap(before, "tm"))
+	if before != nil && !safe {
+		e.plan.Changed = true
+	}
+	if (rowTrue(step, "default") || before != nil) && !safe {
 		switch e.plan.State {
 		case PQOn:
 			if holdsMark(e.def) {
@@ -623,7 +697,24 @@ func (e *pqEdit) back() *EditResult {
 		}
 		old = rowWithout(old, it.Key)
 	}
-	more := map[string]any{"old": old, "sites": asPlainList(step, "sites")}
+	if safe {
+		switch {
+		case e.plan.State == PQOff && e.home != nil && !holdsMark(e.def):
+			e.s.changed(e.home)
+			setFields(e.def, strictVersion, profileTexts(asPlainList(before, "names")))
+			row = e.again(row, before)
+		case e.plan.State == PQOn:
+			row = e.again(row, before)
+		default:
+			e.plan.Changed = true
+		}
+	}
+	more := map[string]any{"old": old}
+	if step != nil {
+		more["sites"] = asPlainList(step, "sites")
+	} else {
+		row = rowWithout(row, "wait")
+	}
 	switch {
 	case e.plan.Changed:
 		more["went"] = WentChanged
@@ -631,6 +722,39 @@ func (e *pqEdit) back() *EditResult {
 		more["went"] = WentAuto
 	}
 	return e.done(rowWith(row, more), false)
+}
+
+func (e *pqEdit) again(row, before yamlrt.Map) yamlrt.Map {
+	for _, key := range rowStrict {
+		if v, noted := before.Get(key); noted {
+			row = rowWith(row, map[string]any{key: v})
+		}
+	}
+	return row
+}
+
+func (e *pqEdit) regive(was yamlrt.Map) bool {
+	safe, wanted := true, []keptRoute{}
+	for _, it := range was {
+		profile, _ := it.Value.(string)
+		k, res := e.route(it.Key)
+		switch {
+		case res == nil && k.profile() == defaultProfile && e.isOpen(profile):
+			wanted = append(wanted, k)
+		case res != nil || !e.isOpen(k.profile()):
+			safe = false
+		}
+	}
+	if !safe {
+		return false
+	}
+	for _, k := range wanted {
+		profile := rowText(was, k.name)
+		e.s.changed(k.file)
+		put(k.tls, "options", profile)
+		e.plan.Moved = true
+	}
+	return true
 }
 
 func (e *pqEdit) done(row yamlrt.Map, first bool) *EditResult {
@@ -659,12 +783,12 @@ func (e *pqEdit) noted() yamlrt.Map {
 }
 
 func (e *pqEdit) before() (minimum string, curves []string) {
-	curves = profileTexts(asPlainList(e.row, "curvePreferences"))
+	curves = profileTexts(asPlainList(e.base, "curvePreferences"))
 	if s := e.in.Support; s.Known && !s.Newer {
 		refused := s.Refused(curves)
 		curves = slices.DeleteFunc(curves, func(c string) bool { return slices.Contains(refused, c) })
 	}
-	return rowText(e.row, "minVersion"), curves
+	return rowText(e.base, "minVersion"), curves
 }
 
 func (e *pqEdit) stillOpen(f *rawFile) bool {
@@ -756,6 +880,9 @@ func (e *pqEdit) off() *EditResult {
 		e.reopen()
 	}
 	row := rowWithout(rowWithout(rowWithout(e.row, rowStrict...), rowStep...), "wait", "went")
+	if rowTrue(e.row, "tmNew") {
+		row = rowWithout(row, "tm")
+	}
 	if _, chosen := row.Get("sites"); !chosen && len(profileTexts(asPlainList(row, "keep"))) == 0 {
 		row = nil
 	}
@@ -763,9 +890,15 @@ func (e *pqEdit) off() *EditResult {
 }
 
 func (e *pqEdit) reopen() {
-	made, _ := e.row.Get("made")
+	if e.soften() && e.def.Len() == 0 {
+		e.dropEmpty(e.home, defaultProfile)
+	}
+}
+
+func (e *pqEdit) soften() (made bool) {
+	made = rowTrue(e.base, "made")
 	e.s.changed(e.home)
-	if strictRow(e.row) {
+	if strictRow(e.base) {
 		minimum, curves := e.before()
 		setFields(e.def, minimum, curves)
 	} else {
@@ -776,9 +909,7 @@ func (e *pqEdit) reopen() {
 		setFields(e.def, minimum, nil)
 		made = true
 	}
-	if made == true && e.def.Len() == 0 {
-		e.dropEmpty(e.home, defaultProfile)
-	}
+	return made
 }
 
 func (e *pqEdit) unkeep() *EditResult {
@@ -814,7 +945,7 @@ func (e *pqEdit) unkeep() *EditResult {
 		e.s.changed(at[0])
 		e.dropEmpty(at[0], OpenProfile)
 	}
-	row := rowWithout(e.row, "keep", "keepPrint", "hosts", "sites", "old", "wait", "went", "at")
+	row := rowWithout(e.row, "keep", "keepPrint", "hosts", "sites", "old", "wait", "went", "at", "tm", "tmNew")
 	if !strictRow(row) {
 		row = nil
 	}

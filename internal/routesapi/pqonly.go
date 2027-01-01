@@ -25,11 +25,14 @@ const (
 	pqShownNames = 50
 	diffLines    = 400
 	idleDefault  = 180
+	tmName       = "Traefik Manager"
 	confirmTime  = 60
 	moreTime     = 300
 	writeMargin  = 3
 	agentMargin  = 15
 	lateAfter    = 30
+	readyTime    = 600
+	idleMost     = 3600
 )
 
 var quietProviders = []string{"file", "docker", "swarm", "dockerswarm", "ecs", "nomad", "consulcatalog", "internal", "acme", "tailscale", "kubernetesingress", "kubernetesingressnginx", "kubernetesgateway", "knative", "traefik"}
@@ -37,7 +40,7 @@ var quietProviders = []string{"file", "docker", "swarm", "dockerswarm", "ecs", "
 type pqAsk struct {
 	server, hostname, port, seen, do, mark string
 	open                                   []string
-	force, lockout, anyway, auto           bool
+	force, lockout, anyway, auto, tm       bool
 }
 
 type pqSetting struct {
@@ -55,6 +58,9 @@ type pqSetting struct {
 	here     bool
 	why      *i18n.Spec
 	whyCode  string
+	tmStrict bool
+	tmShut   []string
+	tmNo     *i18n.Spec
 }
 
 func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, ok bool) {
@@ -76,7 +82,8 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	services := a.servicesHere(c, d.ag)
 	used := a.ownHosts(c, s, d.ag, ask)
 	p.own, p.also = findOwn(p.way, used, a.leadingHere(c, d, used, services))
-	p.sites = p.way.Sites(p.hosts(routes.WayKeep, routes.WayOpen, routes.WayBlocked), routes.DefaultBefore(d.files, p.ledger, ask.server))
+	own, before := p.hosts(routes.WayKeep, routes.WayOpen, routes.WayBlocked), routes.DefaultBefore(d.files, p.ledger, ask.server)
+	p.sites = p.way.Sites(own, before)
 	p.signs = a.signInSites(c, p, services)
 	for _, h := range cleanHosts(c.HostName(), ask.hostname) {
 		p.here = p.here || slices.Contains(p.own.Hosts, h)
@@ -86,10 +93,40 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	if p.why == nil && p.needsProof() && !p.provable() {
 		p.whyCode, p.why = "no_proof", why("Traefik Manager cannot keep its own address open here, and the access log does not show which encryption a browser uses. So nobody could confirm the switch safely")
 	}
+	p.shutTM(own, before)
 	return p, nil, true
 }
 
-func (p *pqSetting) needsProof() bool { return p.own.State == routes.WayBlocked && p.here }
+func (p *pqSetting) shutTM(own []string, before *routes.Dict) {
+	p.tmStrict = p.own.State == routes.WayKeep && (p.strictNow() || p.note.Tm)
+	var fixed *i18n.Spec
+	for _, s := range p.way.Sites(nil, before) {
+		if s.State != routes.SiteOpen || !slices.ContainsFunc(s.Hosts, func(h string) bool { return slices.Contains(own, h) }) {
+			continue
+		}
+		if p.tmShut = union(p.tmShut, s.Names); !s.CanClose {
+			fixed = s.Why
+		}
+	}
+	switch {
+	case !p.here:
+		p.tmNo = why("You can only change this when you open Traefik Manager through this Traefik. Otherwise nobody could test that you get back in")
+	case !p.provable():
+		p.tmNo = why("The access log does not show which encryption a browser uses. So nobody could confirm it safely")
+	case fixed != nil:
+		p.tmNo = fixed
+	case p.own.State == routes.WayOpen && len(p.tmShut) == 0:
+		p.tmNo = why("Traefik passes the encryption of Traefik Manager through and cannot change it")
+	}
+}
+
+func (p *pqSetting) closesTM(ask pqAsk) bool {
+	return ask.tm && (p.own.State == routes.WayOpen || p.own.State == routes.WayKeep && !p.strictNow())
+}
+
+func (p *pqSetting) needsProof() bool {
+	return p.here && (p.own.State == routes.WayBlocked || p.tmStrict && p.strictNow() && p.provable()) || p.note.Prove
+}
 
 func (p *pqSetting) provable() bool { return p.data.in.Count != nil && p.data.in.Count.Known }
 
@@ -201,6 +238,7 @@ func (a *API) pqShow(c *gate.Call) (*editState, bool) {
 	if !ok || no != nil {
 		return said(orReply(no), ok)
 	}
+	ask.tm = p.tmStrict
 	rows, chosen := p.rows(a.pqDays(c, ask.server), c)
 	pick, _ := p.pick(chosen)
 	plan, refused, st, ok := a.pqTry(c, ask, p, pick)
@@ -276,7 +314,7 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 	}
 	word := func(k string) string { s, _ := d.Get(k, "").(string); return settings.PyStrip(s) }
 	is := func(k string) bool { return d.Get(k, false) == true }
-	ask := pqAsk{server: word("server"), hostname: word("hostname"), port: word("port"), seen: word("seen"), do: word("do"), mark: word("mark"), force: is("force"), lockout: is("lockout"), anyway: is("anyway")}
+	ask := pqAsk{server: word("server"), hostname: word("hostname"), port: word("port"), seen: word("seen"), do: word("do"), mark: word("mark"), force: is("force"), lockout: is("lockout"), anyway: is("anyway"), tm: is("tmStrict")}
 	if open, _ := d.Get("open", nil).([]any); open != nil {
 		for _, id := range open {
 			name, isText := id.(string)
@@ -326,12 +364,18 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 		return refuse(p.whyCode, p.why)
 	case !known:
 		return refuse("changed_since", why("The config changed since you looked. Look at the change again"))
+	case p.closesTM(ask) && p.tmNo != nil:
+		return refuse("tm_open", p.tmNo)
 	case ask.do == routes.PQLook:
 		return a.pqPreview(c, ask, p, pick)
 	case ask.seen == "":
 		return refuse("not_seen", why("Look at the change first, then confirm it"))
 	case ask.do == routes.PQStrict && p.needsTick() && !ask.lockout:
 		return refuse("needs_lockout", why("It is not certain that you can still reach Traefik Manager afterwards. Confirm that you know the way back"))
+	case ask.do == routes.PQStrict && p.closesTM(ask) && a.markedCurve(c, ask, 0) != "pq":
+		return refuse("not_proven", why("This browser did not show that it can do post-quantum encryption, so it could not open Traefik Manager any more. Nothing is strict yet"))
+	case ask.do == routes.PQStrict && p.closesTM(ask) && !linkTakes(c, p):
+		return refuse("link", why("Traefik Manager could not reach this agent with post-quantum encryption, so it would lose it. Nothing is strict yet"))
 	case ask.do == routes.PQStrict && !ask.anyway:
 		if failed := a.testAll(c, ask, p, pick.stay); len(failed) > 0 {
 			return refuse("test_failed", why("The test did not work for every site"), "failed", failed)
@@ -356,6 +400,10 @@ func (a *API) pqInput(ask pqAsk, p *pqSetting, pick pqPick) routes.PQOnlyInput {
 	if p.way != nil {
 		in.Read = p.way.Proven()
 		in.Tm, in.TmAll = p.tm(routes.WayKeep, routes.WayOpen)
+		if in.Strict = ask.tm && p.own.State != routes.WayBlocked; in.Strict {
+			in.Tm, in.Shut = nil, sorted(p.tmShut)
+		}
+		in.Ready = now + int64(min(idleSeconds(p.points, p.own.Points), idleMost)+readyTime)
 		in.Hosts = p.hosts(routes.WayKeep, routes.WayOpen)
 	}
 	if in.Names = p.support.Strict(); len(in.Names) == 0 {
@@ -402,6 +450,7 @@ func (a *API) pqRun(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick, note fun
 		}
 		if res.Status == 200 {
 			res.Body["did"], res.Body["file"], res.Body["next"], res.Body["changed"] = ask.do, plan.File, plan.Next, plan.Changed
+			res.Body["moved"] = plan.Moved
 		}
 		return res, nil
 	}, func(res *routes.EditResult) (string, *i18n.Spec) {
@@ -482,10 +531,30 @@ func (a *API) pqPreview(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*ed
 	for _, f := range plan.Changes {
 		changes = append(changes, map[string]any{"file": f.File, "lines": routes.LineDiff(f.Before, f.After, diffLines)})
 	}
-	raw, err := json.Marshal(map[string]any{"ok": true, "strict": len(pick.strict), "open": list(pick.stay), "next": plan.Next, "on": plan.State != routes.PQOff, "tick": p.needsTick() && plan.Next, "seen": plan.Print(),
-		"file": plan.File, "folder": a.folderOf(plan, p), "made": plan.Made, "changes": changes, "idle": idleSeconds(p.points, nil), "here": p.here && p.own.State == routes.WayKeep})
+	opens, closes := p.changes(pick, ask.tm, plan.Now != routes.PQOff)
+	raw, err := json.Marshal(map[string]any{"ok": true, "strict": len(pick.strict), "open": list(pick.stay), "next": plan.Next, "on": plan.Now != routes.PQOff, "opens": opens, "closes": closes, "reopens": plan.Now != routes.PQOff && plan.State == routes.PQOff, "tick": p.needsTick() && plan.Next, "seen": plan.Print(),
+		"file": plan.File, "folder": a.folderOf(plan, p), "made": plan.Made, "changes": changes, "idle": idleSeconds(p.points, nil), "here": p.here && plan.Moved})
 	st.reply = gate.Reply{Status: 200, Ctype: "application/json", Body: raw}
 	return st, err == nil
+}
+
+func (p *pqSetting) changes(pick pqPick, tm, on bool) (opens, closes []string) {
+	opens, closes = []string{}, []string{}
+	if has := p.own.State == routes.WayOpen || p.own.State == routes.WayKeep; has && on && p.tmStrict && !tm {
+		opens = append(opens, tmName)
+	} else if has && tm && !(on && p.tmStrict) {
+		closes = append(closes, tmName)
+	}
+	for _, s := range p.sites {
+		name, _, _ := strings.Cut(s.ID, "@")
+		switch stays := slices.Contains(pick.stay, s.ID); {
+		case stays && on && s.State != routes.SiteOpen:
+			opens = append(opens, name)
+		case !stays && (s.State == routes.SiteOpen || !on && s.State == routes.SiteDefault):
+			closes = append(closes, name)
+		}
+	}
+	return opens, closes
 }
 
 func (a *API) folderOf(plan *routes.PQOnlyPlan, p *pqSetting) string {
@@ -515,14 +584,28 @@ func (a *API) pqCard(c *gate.Call, ask pqAsk, p *pqSetting, plan *routes.PQOnlyP
 		}
 	}
 	left := int64(0)
-	if p.note.Until > 0 {
+	if p.note.Until > 0 && !p.note.Wait {
 		left = max(1, p.note.Until-writeMargin-a.now().Unix())
 	}
-	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
-		"strict": len(rows) - open, "open": open, "rows": rows, "tm": wayShown(p.own, t), "here": p.here, "prove": p.needsProof(), "offer": len(reasons) == 0, "reasons": reasons,
+	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
+		"strict": len(rows) - open, "open": open, "rows": rows, "tm": p.tmShown(plan.State, t), "here": p.here, "prove": p.needsProof(), "offer": len(reasons) == 0, "reasons": reasons,
 		"names": list(p.support.Strict()), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers), "counted": a.pqCounted(c, ask.server, p), "idle": idleSeconds(p.points, p.own.Points), "profiles": p.note.Chosen || p.own.State == routes.WayOpen}
 	raw, err := json.Marshal(body)
 	return gate.Reply{Status: 200, Ctype: "application/json", Body: raw}, err == nil
+}
+
+func (p *pqSetting) tmShown(state string, t *i18n.Translations) map[string]any {
+	out := wayShown(p.own, t)
+	no := p.tmNo
+	if state == routes.PQChanged || state == routes.PQForeign {
+		no = why("Turn post-quantum only off first")
+	}
+	if no != nil {
+		out["no"] = i18n.Render(no, t)
+	}
+	out["strict"] = p.tmStrict
+	out["can"] = p.own.State == routes.WayOpen && no == nil || p.own.State == routes.WayKeep && (p.tmStrict || no == nil)
+	return out
 }
 
 func wayShown(o routes.Way, t *i18n.Translations) map[string]any {

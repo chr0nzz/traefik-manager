@@ -169,7 +169,7 @@ func (a *API) testAll(c *gate.Call, ask pqAsk, p *pqSetting, stay []string) []pq
 	if p.own.State == routes.WayOpen {
 		for _, point := range p.own.Points {
 			for _, host := range p.own.Hosts {
-				goals = append(goals, &wayGoal{name: "Traefik Manager", host: host, point: point, tm: true})
+				goals = append(goals, &wayGoal{name: tmName, host: host, point: point, tm: true})
 			}
 		}
 	}
@@ -203,6 +203,17 @@ func (a *API) testAll(c *gate.Call, ask pqAsk, p *pqSetting, stay []string) []pq
 		}
 	}
 	return failed
+}
+
+func linkTakes(c *gate.Call, p *pqSetting) bool {
+	if p.data.ag == nil || !slices.Contains(p.own.Hosts, readiness.CleanHost(hostOfURL(p.data.ag.URL))) {
+		return true
+	}
+	u, err := url.Parse(strings.TrimSpace(p.data.ag.URL))
+	if err != nil || u.Scheme != "https" {
+		return err == nil
+	}
+	return quantumHandshake(c.Request().Context(), net.JoinHostPort(u.Hostname(), cmp.Or(u.Port(), "443")), u.Hostname()) == "accepted"
 }
 
 func (g *wayGoal) said() *i18n.Spec {
