@@ -1657,6 +1657,8 @@ html.tm-nav-collapsed .drawer-srv-head:hover .drawer-srv-mark { color: var(--tex
 .pqw-state { font-size: 12px; color: var(--muted); text-align: end; }
 .pqw .toggle-switch { padding: 0; border: 0; cursor: pointer; }
 .pqw .toggle-switch.on { background: var(--green); }
+.pqw-tip { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.pqw-warn { color: var(--yellow, #d4a017); }
 .pqw-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .pqw-two div { padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
 .pqw-two b { display: block; font-size: 25px; line-height: 1.25; }
