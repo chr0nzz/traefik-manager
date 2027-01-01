@@ -62,6 +62,7 @@
       "profiles": false,
       "prove": false,
       "reasons": [],
+      "reopened": false,
       "rows": [
         {
           "can": true,
@@ -115,10 +116,13 @@
       "state": "off",
       "strict": 3,
       "tm": {
+        "can": false,
         "hosts": [],
         "label": "",
+        "no": "You can only change this when you open Traefik Manager through this Traefik. Otherwise nobody could test that you get back in",
         "routes": [],
         "state": "none",
+        "strict": false,
         "why": ""
       },
       "wait": false,
@@ -162,6 +166,7 @@
       "profiles": false,
       "prove": false,
       "reasons": [],
+      "reopened": false,
       "rows": [
         {
           "can": true,
@@ -215,10 +220,13 @@
       "state": "off",
       "strict": 3,
       "tm": {
+        "can": false,
         "hosts": [],
         "label": "",
+        "no": "You can only change this when you open Traefik Manager through this Traefik. Otherwise nobody could test that you get back in",
         "routes": [],
         "state": "none",
+        "strict": false,
         "why": ""
       },
       "wait": false,
@@ -377,6 +385,11 @@
           ]
         }
       ],
+      "closes": [
+        "api",
+        "app",
+        "whoami"
+      ],
       "file": "dynamic.yml",
       "folder": "{{TMP}}/config",
       "here": false,
@@ -386,7 +399,9 @@
       "ok": true,
       "on": false,
       "open": [],
-      "seen": "8ebc9c3c80115dd927f63078",
+      "opens": [],
+      "reopens": false,
+      "seen": "e7280ffe5d507154815906d9",
       "strict": 3,
       "tick": false
     }
@@ -415,6 +430,7 @@
       "changed": false,
       "did": "back",
       "file": "",
+      "moved": false,
       "next": false,
       "ok": true
     }
@@ -444,6 +460,7 @@
       "changed": false,
       "did": "off",
       "file": "",
+      "moved": false,
       "next": false,
       "ok": true
     }
