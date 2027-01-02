@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:15-0500\n"
+"POT-Creation-Date: 2027-01-01 22:43-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13635,26 +13635,10 @@ msgstr ""
 "액세스 로그에 브라우저가 어떤 암호화를 쓰는지 나오지 않습니다. 따라서 아무도 "
 "안전하게 확인할 수 없습니다"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"액세스 로그에 암호화된 요청이 있는 날이 %(days)s일 미만입니다. 드물게 접속하"
-"는 기기는 아직 없습니다"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr ""
 "액세스 로그가 JSON이 아닙니다. JSON일 때만 Traefik이 키 교환을 기록합니다"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"액세스 로그가 %(days)s일이 되기 전에 순환되며 이전 파일은 읽지 않습니다. 예"
-"를 들어 14일마다처럼 덜 자주 순환하세요"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "액세스 로그를 아직 읽는 중입니다. 잠시 후 다시 확인하세요"
@@ -14392,6 +14376,16 @@ msgstr ""
 "manager.yml에 저장된 비활성화된 라우트 %(name)s의 사본을 사용할 수 없어 아무"
 "것도 저장하지 않았습니다. 해당 라우트를 삭제하거나 manager.yml에서 수정하세요"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "저장된 날짜를 아직 집계하는 중입니다. 잠시 후 다시 확인하세요"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"저장된 날짜에는 어떤 양자 내성 키 교환이 사용되었는지 나오지 않습니다. 이 "
+"Traefik이 거부하는 키 교환은 현재 로그에서만 보입니다"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -14880,6 +14874,13 @@ msgid ""
 msgstr ""
 "이 에이전트는 자체 %(git_backup)s 환경 변수를 사용해 독립적으로 푸시할 수도 "
 "있습니다."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"이 에이전트는 날짜를 집계할 수 없습니다. 에이전트를 업데이트하면 Traefik "
+"Manager가 자동으로 집계합니다"
 
 #, python-format
 msgid ""
@@ -15615,6 +15616,14 @@ msgid ""
 msgstr ""
 "Traefik이 확실히 읽는 구성 파일을 찾지 못했습니다. 읽지 않는 파일에 프로필을 "
 "넣으면 이를 사용하는 라우트가 중단됩니다"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager가 암호화된 요청이 있는 날을 %(days)s일 중 %(n)s일 집계했습니"
+"다. 집계는 자동으로 계속됩니다"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

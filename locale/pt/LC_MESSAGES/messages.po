@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:15-0500\n"
+"POT-Creation-Date: 2027-01-01 22:43-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -14032,27 +14032,10 @@ msgstr ""
 "O registo de acesso não mostra que encriptação um navegador usa. Assim, "
 "ninguém poderia confirmar em segurança"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"O registo de acesso tem pedidos encriptados em menos de %(days)s dias "
-"diferentes. Os dispositivos que se ligam raramente ainda não estão nele"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr ""
 "O registo de acesso não é JSON. Só assim o Traefik escreve a troca de chaves"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"O registo de acesso é rodado antes de atingir %(days)s dias, e os ficheiros "
-"mais antigos não são lidos. Rode-o com menos frequência, por exemplo a cada "
-"14 dias"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr ""
@@ -14831,6 +14814,18 @@ msgstr ""
 "usada, por isso nada foi guardado. Eliminar essa rota, ou corrigi-la em "
 "manager.yml"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr ""
+"Os dias guardados ainda estão a ser contados. Verifique de novo dentro de "
+"momentos"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"Os dias guardados não dizem que troca de chaves pós-quântica foi usada. Uma "
+"que este Traefik recusa só se vê no registo atual"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15354,6 +15349,13 @@ msgid ""
 msgstr ""
 "Este agente também pode enviar de forma independente com as próprias "
 "variáveis de ambiente %(git_backup)s."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Este agente não consegue contar os dias. Atualize o agente e o Traefik "
+"Manager conta-os sozinho"
 
 #, python-format
 msgid ""
@@ -16122,6 +16124,14 @@ msgstr ""
 "O Traefik Manager não encontrou nenhum ficheiro de configuração que o "
 "Traefik leia de certeza. Um perfil num ficheiro que não é lido pararia as "
 "rotas que o usam"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"O Traefik Manager contou %(n)s de %(days)s dias com pedidos encriptados. "
+"Continua a contar sozinho"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:15-0500\n"
+"POT-Creation-Date: 2027-01-01 22:43-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13853,25 +13853,9 @@ msgstr ""
 "Adgangsloggen viser ikke, hvilken kryptering en browser bruger. Derfor kunne "
 "ingen bekræfte det sikkert"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"Adgangsloggen har krypterede forespørgsler på færre end %(days)s forskellige "
-"dage. Enheder, der sjældent forbinder, er endnu ikke i den"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr "Adgangsloggen er ikke JSON. Kun da skriver Traefik nøgleudvekslingen"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"Adgangsloggen roteres, før %(days)s dage er nået, og ældre filer læses ikke. "
-"Rotér den sjældnere, for eksempel hver 14. dag"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "Adgangsloggen læses stadig. Kontrollér igen om et øjeblik"
@@ -14627,6 +14611,16 @@ msgstr ""
 "Den gemte kopi af den deaktiverede rute %(name)s i manager.yml kan ikke "
 "bruges, så intet blev gemt. Slet ruten, eller ret den i manager.yml"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "De gemte dage tælles stadig. Kontrollér igen om et øjeblik"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"De gemte dage siger ikke, hvilken post-kvante-nøgleudveksling der blev "
+"brugt. En, som denne Traefik afviser, ses kun i den aktuelle log"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15138,6 +15132,13 @@ msgid ""
 msgstr ""
 "Denne agent kan også pushe selvstændigt med sine egne %(git_backup)s-"
 "miljøvariabler."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Denne agent kan ikke tælle dagene. Opdater agenten, så tæller Traefik "
+"Manager dem af sig selv"
 
 #, python-format
 msgid ""
@@ -15886,6 +15887,14 @@ msgstr ""
 "Traefik Manager fandt ingen konfigurationsfil, som Traefik med sikkerhed "
 "læser. En profil i en fil, der ikke læses, ville stoppe de ruter, der bruger "
 "den"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager har talt %(n)s af %(days)s dage med krypterede anmodninger. "
+"Den tæller videre af sig selv"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

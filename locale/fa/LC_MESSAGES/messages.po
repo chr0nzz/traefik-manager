@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:15-0500\n"
+"POT-Creation-Date: 2027-01-01 22:43-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -13831,25 +13831,9 @@ msgstr ""
 "لاگ دسترسی نشان نمی‌دهد مرورگر از چه رمزنگاری‌ای استفاده می‌کند. بنابراین کسی "
 "نمی‌تواند آن را با اطمینان تأیید کند"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"لاگ دسترسی در کمتر از %(days)s روز مختلف درخواست رمزنگاری‌شده دارد. "
-"دستگاه‌هایی که به‌ندرت وصل می‌شوند هنوز در آن نیستند"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr "لاگ دسترسی JSON نیست. فقط در آن صورت Traefik تبادل کلید را می‌نویسد"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"لاگ دسترسی پیش از رسیدن به %(days)s روز چرخش می‌یابد و فایل‌های قدیمی‌تر خوانده "
-"نمی‌شوند. آن را کمتر بچرخانید، برای مثال هر 14 روز"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "لاگ دسترسی هنوز در حال خوانده شدن است. کمی بعد دوباره بررسی کنید"
@@ -14593,6 +14577,16 @@ msgstr ""
 "نسخه ذخیره‌شده مسیر غیرفعال %(name)s در manager.yml قابل استفاده نیست، "
 "بنابراین چیزی ذخیره نشد. آن مسیر را حذف کنید، یا در manager.yml اصلاحش کنید"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "روزهای ذخیره‌شده هنوز در حال شمارش هستند. کمی بعد دوباره بررسی کنید"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"روزهای ذخیره‌شده نمی‌گویند کدام تبادل کلید پساکوانتومی استفاده شده است. تبادلی "
+"که این Traefik رد می‌کند فقط در لاگ فعلی دیده می‌شود"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15107,6 +15101,13 @@ msgid ""
 msgstr ""
 "این ایجنت می‌تواند با متغیرهای محیطی %(git_backup)s خودش نیز به‌طور مستقل push "
 "کند."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"این ایجنت نمی‌تواند روزها را بشمارد. ایجنت را به‌روزرسانی کنید تا Traefik "
+"Manager خودش آن‌ها را بشمارد"
 
 #, python-format
 msgid ""
@@ -15862,6 +15863,14 @@ msgstr ""
 "Traefik Manager فایل پیکربندی‌ای پیدا نکرد که Traefik حتماً آن را بخواند. "
 "پروفایل در فایلی که خوانده نمی‌شود مسیرهایی را که از آن استفاده می‌کنند متوقف "
 "می‌کند"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager تعداد %(n)s روز از %(days)s روز دارای درخواست رمزنگاری‌شده را "
+"شمرده است. شمارش خودش ادامه دارد"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

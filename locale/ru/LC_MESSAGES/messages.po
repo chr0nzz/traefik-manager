@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:15-0500\n"
+"POT-Creation-Date: 2027-01-01 22:43-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -14124,27 +14124,11 @@ msgstr ""
 "Журнал доступа не показывает, какое шифрование использует браузер. Поэтому "
 "никто не смог бы безопасно это подтвердить"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"Зашифрованные запросы есть в журнале доступа меньше чем за %(days)s разных "
-"дней. Устройств, которые подключаются редко, в нём ещё нет"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr ""
 "Журнал доступа не в формате JSON. Только в этом формате Traefik записывает "
 "обмен ключами"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"Журнал доступа ротируется раньше, чем набирается %(days)s дней, а старые "
-"файлы не читаются. Ротируйте его реже, например раз в 14 дней"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "Журнал доступа ещё читается. Проверьте снова чуть позже"
@@ -14908,6 +14892,17 @@ msgstr ""
 "использовать, поэтому ничего не сохранено. Удалите этот маршрут или "
 "исправьте его в manager.yml"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "Сохранённые дни ещё подсчитываются. Проверьте снова через минуту"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"Сохранённые дни не показывают, какой постквантовый обмен ключами "
+"использовался. Тот, который этот Traefik отклоняет, виден только в текущем "
+"журнале"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15439,6 +15434,13 @@ msgid ""
 msgstr ""
 "Этот агент также может выполнять push самостоятельно, используя свои "
 "переменные окружения %(git_backup)s."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Этот агент не умеет считать дни. Обновите агент, тогда Traefik Manager будет "
+"считать их сам"
 
 #, python-format
 msgid ""
@@ -16214,6 +16216,14 @@ msgstr ""
 "Traefik Manager не нашёл файла конфигурации, который Traefik точно читает. "
 "Профиль в файле, который не читается, остановил бы маршруты, которые его "
 "используют"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager насчитал дней с зашифрованными запросами: %(n)s из %(days)s. "
+"Подсчёт продолжается сам"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "
