@@ -22,6 +22,13 @@ type Store struct {
 	read    bool
 	servers map[string]*Daily
 	old     map[string]bool
+	whole   map[string]bool
+}
+
+func (s *Store) Whole(server string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.whole[server]
 }
 
 func (s *Store) SetOld(server string, old bool) {
@@ -91,6 +98,10 @@ func (s *Store) Put(server string, d *Daily, now time.Time) error {
 	mine.Keep(d)
 	mine.Filling = d.Filling
 	mine.Trim(now)
+	if s.whole == nil {
+		s.whole = map[string]bool{}
+	}
+	s.whole[server] = !d.Filling
 	return s.save(before)
 }
 
