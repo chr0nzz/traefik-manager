@@ -133,3 +133,15 @@ func TestDaysBeforeTraefikWroteTheKeyExchange(t *testing.T) {
 		t.Errorf("an unknown key exchange later: %v", codes(r))
 	}
 }
+
+func TestNumbersNobodyCanCount(t *testing.T) {
+	for name, odd := range map[string]SavedRoute{"negative": {PQ: 400, Classic: -2}, "too large": {PQ: 1<<63 - 1, Classic: 1<<63 - 1}} {
+		in := rotatedDaily()
+		in.Saved.Days[ago(3)]["web@file"] = SavedRoute{PQ: 400, Classic: 2}
+		in.Saved.Days[ago(5)]["web@file"] = odd
+		in.Saved.Days[ago(6)] = map[string]SavedRoute{"web@file": {PQ: -400, Classic: -400, Other: -9}}
+		if r := Check(in, i18n.Null); r.Result != NotReady || codes(r)[0] != "classic" || r.Period.Classic < 2 || r.Period.PQ < 0 || r.Period.Days != 13 {
+			t.Errorf("%s: %s %v %+v", name, r.Result, codes(r), r.Period)
+		}
+	}
+}

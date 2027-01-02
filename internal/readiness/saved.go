@@ -12,9 +12,16 @@ type Saved struct {
 	Old     bool
 }
 
+const mostSaved = 1 << 40
+
 type SavedRoute struct{ PQ, Classic, Other int64 }
 
 func (s SavedRoute) all() int64 { return s.PQ + s.Classic + s.Other }
+
+func (s SavedRoute) sane() SavedRoute {
+	number := func(n int64) int64 { return min(max(0, n), mostSaved) }
+	return SavedRoute{number(s.PQ), number(s.Classic), number(s.Other)}
+}
 
 func (s SavedRoute) plus(o SavedRoute) SavedRoute {
 	return SavedRoute{s.PQ + o.PQ, s.Classic + o.Classic, s.Other + o.Other}
@@ -46,7 +53,7 @@ func (in Input) saved() (out savedDays) {
 	for _, day := range slices.Sorted(maps.Keys(in.Saved.Days)) {
 		var sum SavedRoute
 		for _, r := range in.Saved.Days[day] {
-			sum = sum.plus(r)
+			sum = sum.plus(r.sane())
 		}
 		if _, err := time.Parse(time.DateOnly, day); err != nil || day > today || day < oldest || sum.all() == 0 {
 			continue
@@ -57,7 +64,7 @@ func (in Input) saved() (out savedDays) {
 		}
 		total := int64(0)
 		for name, r := range in.Saved.Days[day] {
-			if blank {
+			if r = r.sane(); blank {
 				r.Other = 0
 			}
 			total += r.all()
