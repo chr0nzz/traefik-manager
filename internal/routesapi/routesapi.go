@@ -1,6 +1,7 @@
 package routesapi
 
 import (
+	"context"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,7 @@ type API struct {
 	PqCount   func(c *gate.Call, server string) []byte
 	LogLines  func(c *gate.Call, n int64) ([]string, bool)
 	Days      *pqlog.Store
+	Names     func(ctx context.Context, host string) ([]string, error)
 	marks     wayMarks
 	storeOnce sync.Once
 	scans     configpaths.ScanCache

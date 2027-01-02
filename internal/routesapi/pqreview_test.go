@@ -1,6 +1,8 @@
 package routesapi
 
 import (
+	"context"
+	"errors"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -40,6 +42,12 @@ func TestASignInPageThatIsNotCertain(t *testing.T) {
 	service := func(name, url string) map[string]any {
 		return map[string]any{"name": name, "loadBalancer": map[string]any{"servers": []any{map[string]any{"url": url}}}}
 	}
+	h.api.Names = func(_ context.Context, host string) ([]string, error) {
+		if strings.TrimSuffix(host, ".") == "wild.test" {
+			return []string{"172.20.0.5"}, nil
+		}
+		return nil, errors.New("no such name")
+	}
 	tr.services = []any{service("z@file", "http://10.9.9.9:80"), service("door@docker", "http://172.20.0.5:9091")}
 	tr.routers["http"][5] = liveRouter("box@docker", "Host(`box.test`)", "", "service", "door")
 	tr.middlewares = []any{map[string]any{"name": "ask@file", "forwardAuth": map[string]any{"address": "http://nobody.invalid:9091/check"}}}
@@ -47,9 +55,11 @@ func TestASignInPageThatIsNotCertain(t *testing.T) {
 	if r := card.row("box@docker"); r.SignIn || !r.May || !r.Listed || r.Keep || strings.Count(raw, `"maySignIn":true`) != 1 {
 		t.Errorf("%s", raw)
 	}
-	tr.middlewares = []any{map[string]any{"name": "ask@file", "forwardAuth": map[string]any{"address": "http://172.20.0.5:9091/check"}}}
-	if _, card, raw = h.pq("GET", "", nil); !card.row("box@docker").SignIn || card.row("box@docker").May {
-		t.Errorf("%s", raw)
+	for _, address := range []string{"http://172.20.0.5:9091/check", "http://wild.test:9091/check"} {
+		tr.middlewares = []any{map[string]any{"name": "ask@file", "forwardAuth": map[string]any{"address": address}}}
+		if _, card, raw = h.pq("GET", "", nil); !card.row("box@docker").SignIn || card.row("box@docker").May {
+			t.Errorf("%s: %s", address, raw)
+		}
 	}
 }
 

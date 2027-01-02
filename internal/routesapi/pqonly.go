@@ -215,9 +215,13 @@ func (a *API) signInSites(c *gate.Call, p *pqSetting, services map[string][]stri
 	defer cancel()
 	if p.data.ag == nil {
 		look.resolve = func(host string) []string {
-			list, _ := net.DefaultResolver.LookupHost(ctx, strings.TrimSuffix(host, ".")+".")
+			names := a.Names
+			if names == nil {
+				names = net.DefaultResolver.LookupHost
+			}
+			list, _ := names(ctx, strings.TrimSuffix(host, ".")+".")
 			if len(list) == 0 {
-				list, _ = net.DefaultResolver.LookupHost(ctx, host)
+				list, _ = names(ctx, host)
 			}
 			return list
 		}
