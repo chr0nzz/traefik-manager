@@ -862,7 +862,7 @@ The state of one server and its sites. Changes nothing.
 | `more` | The longer time was used already |
 | `late` | The time is over, and TM could not go back yet |
 | `wait` | The sites that accept older devices are ready, nothing is post-quantum only yet |
-| `lost`, `lostText` | Answer to `off` and `unkeep`, only when it happened: sites whose own TLS profile is gone or accepts more than before, as `name (profile)`, and the sentence about it |
+| `lost`, `lostText` | Answer to `off` and `unkeep`, only when it happened: sites that did not get their own TLS profile back, as `name (profile)`, and the sentence with the reason for each: gone or weaker, route disabled, route missing |
 | `tmStays` | The last change was taken back, but TM accepts older devices since then |
 | `went` | How the last switch ended: empty, `auto` (nobody confirmed) or `changed` (could not go back completely) |
 | `strict`, `open` | Number of sites |
