@@ -571,7 +571,11 @@ func (a *API) pqEdit(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*editS
 }
 
 func lostNote(plan *routes.PQOnlyPlan) *i18n.Spec {
-	return why("Post-quantum only is off. These sites had a TLS profile of your own that is gone or accepts more than before, so they use the profile default now: %(sites)s", named1("sites", strings.Join(plan.Lost, ", ")))
+	list := plan.LostWhy[0]
+	for _, one := range plan.LostWhy[1:] {
+		list = &i18n.Spec{ID: "%(one)s; %(more)s", Params: []i18n.Param{{Key: "one", Value: list}, {Key: "more", Value: one}}}
+	}
+	return why("Post-quantum only is off. Some sites did not get their own TLS profile back. %(sites)s", i18n.Param{Key: "sites", Value: list})
 }
 
 func backNote(ask pqAsk, plan *routes.PQOnlyPlan) *i18n.Spec {

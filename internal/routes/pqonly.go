@@ -83,6 +83,7 @@ type PQOnlyPlan struct {
 	TmOpen  bool
 	Merged  []string
 	Lost    []string
+	LostWhy []*i18n.Spec
 	Profile string
 	Instead *i18n.Spec
 	Changes []PQFileChange
@@ -900,7 +901,10 @@ func (e *pqEdit) back() *EditResult {
 		}
 		more["gave"] = anyList(gave)
 	}
-	row = rowWithout(row, "wait")
+	if row = rowWithout(row, "wait"); !strictRow(row) && len(old) > 0 {
+		row = e.restore(rowWith(row, map[string]any{"old": old}))
+		more["old"] = rowMap(row, "old")
+	}
 	switch {
 	case e.plan.Changed:
 		more["went"] = WentChanged
@@ -1098,7 +1102,7 @@ func (e *pqEdit) off() *EditResult {
 	if rowTrue(e.row, "tmNew") {
 		row = rowWithout(row, "tm")
 	}
-	if _, chosen := row.Get("sites"); !chosen && len(profileTexts(asPlainList(row, "keep"))) == 0 {
+	if _, chosen := row.Get("sites"); !chosen && len(profileTexts(asPlainList(row, "keep"))) == 0 && len(rowMap(row, "old")) == 0 {
 		row = nil
 	}
 	return e.done(row, false)
@@ -1116,13 +1120,34 @@ func (e *pqEdit) remember(row yamlrt.Map, name, was string) yamlrt.Map {
 	return rowWith(row, map[string]any{"old": setItem(old, name, was), "own": own})
 }
 
+func (e *pqEdit) lose(name, profile, why string) {
+	e.plan.Lost = append(e.plan.Lost, name+" ("+profile+")")
+	e.plan.LostWhy = append(e.plan.LostWhy, &i18n.Spec{ID: why, Params: []i18n.Param{p("site", name), p("profile", profile)}})
+}
+
+func (e *pqEdit) disabled(name string) bool {
+	return slices.ContainsFunc(e.er.disabled.keys(), func(key string) bool {
+		agent, id := snapshotScope(key)
+		_, plain := splitID(id)
+		return agent == e.s.agentID && plain == name && refText(asDict(e.er.disabled.M[key]).GetOr("protocol", "http")) == "http"
+	})
+}
+
 func (e *pqEdit) restore(row yamlrt.Map) yamlrt.Map {
 	left, own, back := yamlrt.Map{}, rowMap(row, "own"), []string{}
 	for _, it := range rowMap(row, "old") {
 		was, _ := it.Value.(string)
 		k, res := e.route(it.Key)
 		if res != nil {
-			left = setItem(left, it.Key, was)
+			off := e.disabled(it.Key)
+			if off || e.in.Do != PQUnkeep {
+				left = setItem(left, it.Key, was)
+			}
+			if off {
+				e.lose(it.Key, was, "%(site)s: the route is disabled, it gets its TLS profile %(profile)s back when you enable it")
+			} else {
+				e.lose(it.Key, was, "%(site)s: the route with the TLS profile %(profile)s was not found")
+			}
 			continue
 		}
 		if k.profile() != defaultProfile {
@@ -1130,7 +1155,7 @@ func (e *pqEdit) restore(row yamlrt.Map) yamlrt.Map {
 		}
 		at := e.s.holding(was, "tls", "options")
 		if len(at) != 1 || len(e.in.Read) > 0 && !e.read(at[0]) || e.weaker(asDict(sectionOf(at[0].data, "tls", "options").M[was]), rowMap(own, it.Key)) {
-			e.plan.Lost = append(e.plan.Lost, it.Key+" ("+was+")")
+			e.lose(it.Key, was, "%(site)s: its TLS profile %(profile)s is gone or accepts more than before, so it uses the profile default now")
 			continue
 		}
 		e.s.changed(k.file)
@@ -1159,11 +1184,15 @@ func traitsOf(d *Dict) yamlrt.Map {
 }
 
 func (e *pqEdit) weaker(d *Dict, then yamlrt.Map) bool {
-	if holdsMark(d) {
-		return true
-	}
 	if len(then) == 0 {
 		then = traitsOf(e.openBefore())
+	}
+	return weakerThan(d, then)
+}
+
+func weakerThan(d *Dict, then yamlrt.Map) bool {
+	if holdsMark(d) {
+		return true
 	}
 	now := traitsOf(d)
 	return tlsRank[rowText(now, "minversion")] < tlsRank[rowText(then, "minversion")] || slices.ContainsFunc(then, func(it yamlrt.Item) bool {
@@ -1232,7 +1261,9 @@ func (e *pqEdit) unkeep() *EditResult {
 	}
 	row, done := e.row, []string{"keep", "keepPrint", "hosts", "sites", "wait", "went", "at", "tm", "tmNew", "gave", "openPrint", tmOpened}
 	if e.plan.State == PQOff {
-		row, done = e.restore(row), append(done, "old", "own", "returned")
+		if row, done = e.restore(row), append(done, "returned"); len(rowMap(row, "old")) == 0 {
+			done = append(done, "old", "own")
+		}
 	}
 	if len(at) == 1 && !e.used(OpenProfile) && !slices.Contains(e.in.Others, OpenProfile) {
 		e.s.changed(at[0])
@@ -1240,7 +1271,7 @@ func (e *pqEdit) unkeep() *EditResult {
 	}
 	e.drop(SharedProfile)
 	row = rowWithout(row, done...)
-	if !strictRow(row) {
+	if !strictRow(row) && len(rowMap(row, "old")) == 0 {
 		row = nil
 	}
 	return e.done(row, false)

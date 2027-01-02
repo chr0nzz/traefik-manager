@@ -437,8 +437,11 @@ func (er *editRun) enable(routeID string) *EditResult {
 	e := er.editor(target)
 	block, bn := setdefaultMap(e, target.data, e.root(), proto, proto)
 	routers, rn := setdefaultMap(e, block, bn, "routers", proto)
-	er.setValue(e, routers, rn, rname, router, proto)
-	er.useSaved(target, saved, "router", proto, "routers", rname)
+	saved, same, after := er.ownBack("", rname, proto, saved, texts)
+	er.setValue(e, routers, rn, rname, mapGet(saved, "router", router), proto)
+	if same {
+		er.useSaved(target, saved, "router", proto, "routers", rname)
+	}
 	for _, v := range []any{cf, svcCF} {
 		if _, isStr := v.(string); v != nil && !isStr {
 			stop("config file name is not text")
@@ -464,5 +467,6 @@ func (er *editRun) enable(routeID string) *EditResult {
 	res := er.result()
 	res.DisabledAfter = delItem(copyMap(er.env.Disabled), routeID)
 	res.SaveDisabled = true
+	after(res)
 	return res
 }

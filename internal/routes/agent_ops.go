@@ -378,7 +378,7 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 		if res := er.switchedOn(storeKey, rname, func() []*Dict { return er.mustLoad(load).configs() }); res != nil {
 			return res
 		}
-		return er.agentEnable(load, storeKey, rname)
+		return er.agentEnable(load, agentID, storeKey, rname)
 	}
 	res := er.result()
 	after := copyMap(env.Disabled)
@@ -447,7 +447,7 @@ func (er *editRun) agentToggle(load AgentLoad, agentID, routeID string, enable b
 	return res
 }
 
-func (er *editRun) agentEnable(load AgentLoad, storeKey, rname string) *EditResult {
+func (er *editRun) agentEnable(load AgentLoad, agentID, storeKey, rname string) *EditResult {
 	res := er.result()
 	raw, ok := er.env.Disabled.Get(storeKey)
 	if !ok {
@@ -493,12 +493,16 @@ func (er *editRun) agentEnable(load AgentLoad, storeKey, rname string) *EditResu
 	e := er.editor(f)
 	block, bn := e.setdefault(f.data, e.root(), proto, proto)
 	routers, rn := e.setdefault(block, bn, "routers", proto)
-	er.setValue(e, routers, rn, rname, router, proto)
-	er.useSaved(f, saved, "router", proto, "routers", rname)
+	saved, same, after := er.ownBack(agentID, rname, proto, saved, all.texts())
+	er.setValue(e, routers, rn, rname, mapGet(saved, "router", router), proto)
+	if same {
+		er.useSaved(f, saved, "router", proto, "routers", rname)
+	}
 	er.useSaved(f, saved, "service", proto, "services", svcName)
 	er.putBack(f, proto, svcName, mapGet(saved, "service", yamlrt.Map{}))
 	res.AgentWrites = []AgentWrite{er.agentWrite(f)}
 	res.DisabledAfter, res.SaveDisabled = delItem(copyMap(er.env.Disabled), storeKey), true
+	after(res)
 	return res
 }
 
