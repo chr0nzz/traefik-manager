@@ -369,6 +369,8 @@ function _agentLinkSeen(input, res) {
     }).catch(() => {});
 }
 
+function _serverRefused() { return !!_agentLink[_serverNow()]; }
+
 function _agentLinkAsk(server) {
     if (Date.now() - (_agentLinkAsked[server] || 0) < 10000) return;
     _agentLinkAsked[server] = Date.now();
@@ -400,7 +402,7 @@ function _agentLinkSet(server, refused) {
 
 function agentLinkBar(server) {
     const old = document.getElementById('agentLinkBar');
-    document.querySelector('main')?.classList.toggle('agent-refused', !!server);
+    document.documentElement.classList.toggle('tm-agent-refused', !!server);
     if (!server) { old?.remove(); return; }
     if (old?.dataset.server === server) return;
     old?.remove();

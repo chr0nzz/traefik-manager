@@ -14,14 +14,14 @@ const asks = [], classes = new Set();
 const button = { dataset: {}, focus() { active = button; } };
 const box = { isConnected: true, getClientRects: () => (shown ? [1] : []), contains: e => e === button, set innerHTML(v) { this.text = v; active = null; }, get innerHTML() { return this.text || ''; }, querySelector: () => { const m = box.innerHTML.match(/data-agent-link="(\w+)"/); button.dataset.agentLink = m?.[1]; return m ? button : null; } };
 let bar = null, sent = [], tabs = 0, now = 'a1', ok = true;
-const main = { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) }, insertAdjacentHTML: (_w, html) => { bar = { html, dataset: {}, button: {}, querySelector: () => bar.button, remove() { bar = null; } }; } };
+const main = { insertAdjacentHTML: (_w, html) => { bar = { html, dataset: {}, button: {}, querySelector: () => bar.button, remove() { bar = null; } }; } };
 let yes = true, warned = 0;
 const asked = [];
 const c = vm.createContext({
     _agentSubLine: () => 'offline', _warnIfAgentUnreachable: () => { warned++; }, tc: (_c, x) => x, window: {},
     decodeURIComponent, encodeURIComponent, JSON, String, Date: { now: () => clock }, setTimeout: f => { due = f; return 1; }, clearTimeout: () => { due = null; },
     _agentHealthInfo: {}, _agentHealthCache: {}, _renderDrawerServerList() {},
-    document: { get activeElement() { return active; }, getElementById: id => (id === 'agentLinkBar' ? bar : id === 'agent-link-a1' ? box : null), querySelector: () => main },
+    document: { documentElement: { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) } }, get activeElement() { return active; }, getElementById: id => (id === 'agentLinkBar' ? bar : id === 'agent-link-a1' ? box : null), querySelector: () => main },
     _serverNow: () => now, _tmAppPath: x => x, _csrfHeaders: () => ({}), _agentRegistry: { a1: {} }, switchTab: () => { tabs++; }, _activeTab: 'services', showToast() {}, pingAgent() {}, _confirmWith: async o => { asked.push(o); active = null; return { ok: yes }; },
     t: s => s, th: esc, _esc: esc, _errText: async () => 'no', _netErrText: (_e, s) => s,
     fetch: async (url, init) => { if (!init) { asks.push(url); return { ok }; } sent.push([url, JSON.parse(init.body).pq_link]); return { ok }; },
@@ -73,7 +73,7 @@ const run = async () => {
     check(c.window._agentSubLine({ id: 'a1' }) === 'Refused' && c.window._agentSubLine({ id: 'a9' }) === 'offline', 'refused is not offline', 0);
     c.window._warnIfAgentUnreachable({ id: 'a1' });
     check(warned === 0, 'no second message about it', warned);
-    check(bar !== null && classes.has('agent-refused'), 'everything else on the page is quiet', [...classes]);
+    check(bar !== null && classes.has('tm-agent-refused') && c._serverRefused(), 'everything else on the page is quiet', [...classes]);
     check(await seen('/api/routes/health?agent_id=a1', answer(200, { link: 'refused', routes: {} })) === '', 'known already', asks);
     check(await seen('/api/routes/health?agent_id=a1', answer(200, { routes: {} })) === question, 'it is back: look once', asks);
     check(await seen('/api/agents/proxy/a1/configs', answer(200, {})) === question, 'a good answer: look once', asks);

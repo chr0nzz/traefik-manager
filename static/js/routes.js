@@ -1228,7 +1228,7 @@ function _clearRouteViews(message) {
     _renderConfigErrorBanner([
         { file: '', error: t('Showing nothing for {where}: {message}. Nothing below is from another server.', { where, message: String(message || '').replace(/\.$/, '') }) },
     ]);
-    if (message) showToast(message, 'error');
+    if (message && !_serverRefused()) showToast(message, 'error');
 }
 
 function _paintRoutes(data) {

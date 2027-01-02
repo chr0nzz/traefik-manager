@@ -532,6 +532,7 @@ window.refreshRoutemapTab = async function(force) {
 
     document.getElementById('rmLoading').classList.add('hidden');
     if (!ok) {
+        if (_serverRefused()) return;
         if (!_rmDrawn) {
             showToast(t('{replace} Retrying on next open.', { replace: (_rmLoadErr || 'Could not load route map data').replace(/\.?$/, '.') }), 'error');
             return;

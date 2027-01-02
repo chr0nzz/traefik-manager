@@ -1176,7 +1176,7 @@ window.refreshDashboardTab = async function() {
         if (pods)  pods.classList.add('hidden');
         if (empty) empty.classList.add('hidden');
         if (deg)   deg.classList.remove('hidden');
-        if (first) showToast(t('Could not load dashboard data.'), 'error');
+        if (first && !_serverRefused()) showToast(t('Could not load dashboard data.'), 'error');
         return;
     }
     if (typeof window._rhLoad === 'function') await window._rhLoad(_rmServerId());
