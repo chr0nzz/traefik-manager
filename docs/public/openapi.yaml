@@ -2820,6 +2820,8 @@ paths:
                 type: object
                 properties:
                   tmStays: { type: boolean, description: "With `back`: Traefik Manager accepts older devices since this change." }
+                  lost: { type: array, items: { type: string }, description: "With `off` and `unkeep`: sites whose own TLS profile is gone or accepts more than before, as `name (profile)`." }
+                  lostText: { type: string, description: The sentence about them. }
                   ok: { type: boolean }
                   did: { type: string }
                   next: { type: boolean, description: Other sites still have to become post-quantum only. }

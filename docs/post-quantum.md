@@ -243,6 +243,8 @@ TM accepts older devices unless you switch it off in step 1. One switch covers a
 
 **Turn off** lets older devices reach all sites again. TM remembers which sites you chose. Their profile stays, it does no harm. **Details - Clean up** removes it.
 
+A site that had a TLS profile of your own before gets it back when you turn off, whatever its name. Is that profile gone, or does it accept more than before, TM names the site: it uses `default` then.
+
 ### An app says the certificate is wrong
 
 "Couldn't verify the server's certificate", "connection failed", "SSL error" or "server unreachable" in an app, while the same site opens in your browser: most likely the certificate is fine and the device is too old. Traefik refuses it before any page is sent, and many apps call that a certificate problem. TM cannot show it, because a refused device is never in the access log.
