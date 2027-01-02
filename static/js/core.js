@@ -374,6 +374,7 @@ function agentLinkBar(server) {
 }
 
 async function setAgentLink(id, link) {
+    if (link === 'allow' && !await _confirmWith({ title: t('Also accept older encryption?'), message: t('The key of this agent is then sent over encryption that can be recorded now and broken later.'), okLabel: t('Also accept older encryption'), danger: true }).then(r => r.ok)) return false;
     try {
         const res = await fetch('/api/agents/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ pq_link: link }) });
         if (!res.ok) { showToast(await _errText(res, t('The change could not be saved')), 'error'); return false; }
