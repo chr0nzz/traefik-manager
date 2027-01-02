@@ -16,13 +16,13 @@ const box = { isConnected: true, getClientRects: () => (shown ? [1] : []), conta
 let bar = null, sent = [], tabs = 0, now = 'a1', ok = true;
 const main = { insertAdjacentHTML: (_w, html) => { bar = { html, dataset: {}, button: {}, querySelector: () => bar.button, remove() { bar = null; } }; } };
 let yes = true, warned = 0;
-const asked = [];
+const asked = [], loaded = [];
 const c = vm.createContext({
     _agentSubLine: () => 'offline', _warnIfAgentUnreachable: () => { warned++; }, tc: (_c, x) => x, window: {},
     decodeURIComponent, encodeURIComponent, JSON, String, Date: { now: () => clock }, setTimeout: f => { due = f; return 1; }, clearTimeout: () => { due = null; },
     _agentHealthInfo: {}, _agentHealthCache: {}, _renderDrawerServerList() {},
     document: { documentElement: { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) } }, get activeElement() { return active; }, getElementById: id => (id === 'agentLinkBar' ? bar : id === 'agent-link-a1' ? box : null), querySelector: () => main },
-    _serverNow: () => now, _tmAppPath: x => x, _csrfHeaders: () => ({}), _agentRegistry: { a1: {} }, switchTab: () => { tabs++; }, _activeTab: 'services', showToast() {}, pingAgent() {}, _confirmWith: async o => { asked.push(o); active = null; return { ok: yes }; },
+    _serverNow: () => now, _tmAppPath: x => x, _csrfHeaders: () => ({}), _agentRegistry: { a1: {} }, switchTab: x => { tabs++; loaded.push('tab ' + x); }, _activeTab: 'services', _staticPendingChanges: 0, _staticLoadedFor: 'a1', refreshRoutes: () => loaded.push('routes'), loadOverviewStats: () => loaded.push('cards'), refreshStaticTabAvailability: () => loaded.push('static'), showToast() {}, pingAgent() {}, _confirmWith: async o => { asked.push(o); active = null; return { ok: yes }; },
     t: s => s, th: esc, _esc: esc, _errText: async () => 'no', _netErrText: (_e, s) => s,
     fetch: async (url, init) => { if (!init) { asks.push(url); return { ok }; } sent.push([url, JSON.parse(init.body).pq_link]); return { ok }; },
 });
@@ -90,6 +90,22 @@ const run = async () => {
     c._agentLinkSeen('/api/x', answer(502, { reason: 'not_post_quantum' }));
     await settle();
     check(bar === null, 'another agent, another error, the Host', bar);
+    now = 'a1';
+    for (const how of ['it is back', 'older encryption accepted']) for (const tab of ['dashboard', 'tls', 'logs', 'services']) {
+        vm.runInContext(`_activeTab = '${tab}'`, c);
+        await seen(question, answer(200, { ok: false, reason: 'not_post_quantum' }));
+        loaded.length = 0;
+        if (how === 'it is back') await seen(question, answer(200, { ok: true })); else await bar.button.onclick();
+        check(bar === null && loaded.join() === (tab === 'services' ? 'static,tab services,cards' : `static,routes,tab ${tab},cards`), how + ' on ' + tab + ': the numbers and the cards come back too', loaded);
+    }
+    check(vm.runInContext('_staticLoadedFor', c) === null, 'the static config is read again', 0);
+    vm.runInContext("_staticPendingChanges = 2; _staticLoadedFor = 'a1'", c);
+    await seen(question, answer(200, { ok: false, reason: 'not_post_quantum' }));
+    await seen(question, answer(200, { ok: true }));
+    check(vm.runInContext('_staticLoadedFor', c) === 'a1', 'not when it has changes that are not saved', 0);
+    loaded.length = 0;
+    await seen(question, answer(200, { ok: true }));
+    check(!loaded.length, 'a health check that changes nothing loads nothing', loaded);
     now = 'a1';
     draw({}, { ok: true, link: 'pq' });
     check(box.innerHTML.includes('Being checked') && !box.innerHTML.includes('also accepts') && !box.innerHTML.includes('data-agent-link') && !!due, 'a new agent is being checked', box.innerHTML);

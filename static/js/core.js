@@ -397,7 +397,15 @@ function _agentLinkSet(server, refused) {
     _agentLink[server] = refused;
     if (server !== _serverNow()) return;
     agentLinkBar(refused ? server : '');
-    if (was && !refused) switchTab(_activeTab);
+    if (was && !refused) _agentLinkBack();
+}
+
+function _agentLinkBack() {
+    if (!_staticPendingChanges) _staticLoadedFor = null;
+    refreshStaticTabAvailability();
+    if (!['services', 'middlewares'].includes(_activeTab)) refreshRoutes();
+    switchTab(_activeTab);
+    loadOverviewStats();
 }
 
 function agentLinkBar(server) {
