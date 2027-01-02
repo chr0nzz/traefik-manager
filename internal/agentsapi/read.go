@@ -60,7 +60,10 @@ func (a *API) health(c *gate.Call) (gate.Reply, bool) {
 		if set := a.linkSetting(id); set != "" {
 			out["pq_link"] = set
 		}
-		if out["link"], out["curve"] = linkState(resp), resp.Curve(); ag.Strong && !resp.Strong() {
+		if resp.TLS != nil {
+			out["link"], out["curve"] = linkState(resp), resp.Curve()
+		}
+		if ag.Strong && !resp.Strong() {
 			out["ok"], out["reason"], out["error"] = false, agentcfg.LinkRefused, i18n.Render(agentcfg.LinkText, c.T())
 		}
 	}
