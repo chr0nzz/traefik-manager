@@ -82,6 +82,7 @@ type PQOnlyPlan struct {
 	Moved   bool
 	TmOpen  bool
 	Merged  []string
+	Lost    []string
 	Profile string
 	Instead *i18n.Spec
 	Changes []PQFileChange
@@ -103,6 +104,7 @@ type PQNote struct {
 	Reopened   bool
 	Went       string
 	Sites      []string
+	Returned   []string
 	Chosen     bool
 	At         int64
 }
@@ -113,6 +115,7 @@ func NoteOf(ledger yamlrt.Map, agentID string) (n PQNote) {
 	n.More, n.Wait = rowTrue(row, "more"), rowTrue(row, "wait")
 	n.Went, n.Sites = rowText(row, "went"), profileTexts(asPlainList(row, "sites"))
 	_, n.Chosen = row.Get("sites")
+	n.Returned = profileTexts(asPlainList(row, "returned"))
 	n.Undo, n.TmOpen = rowMap(row, "undo") != nil, rowTrue(row, tmOpened)
 	n.Tm, n.Reopened = rowTrue(row, "tm"), rowMap(row, "before") != nil
 	n.Prove = n.Tm && n.Until > 0 && !n.Wait && rowTrue(rowMap(row, "step"), "default")
@@ -557,6 +560,9 @@ func (e *pqEdit) shut(row yamlrt.Map) (yamlrt.Map, *EditResult) {
 		return nil, e.no(PQNeedsForm, e.er.msg("Turn post-quantum only off first"))
 	}
 	for _, k := range routes {
+		if e.theirs(row, k.name, k.profile()) {
+			row = e.remember(row, k.name, k.profile())
+		}
 		e.s.changed(k.file)
 		popKey(k.tls, "options")
 	}
@@ -754,7 +760,7 @@ func (e *pqEdit) drop(profile string) {
 }
 
 func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResult) {
-	er, closed, old := e.er, yamlrt.Map{}, copyMap(rowMap(row, "old"))
+	er, closed := e.er, yamlrt.Map{}
 	for _, name := range e.in.Close {
 		k, res := e.route(name)
 		if res != nil {
@@ -767,12 +773,12 @@ func (e *pqEdit) harden(row yamlrt.Map, target *rawFile) (yamlrt.Map, *EditResul
 		e.s.changed(k.file)
 		popKey(k.tls, "options")
 		closed = setItem(closed, name, was)
-		if (was != OpenProfile || !e.ownOpen()) && !slices.Contains(profileTexts(asPlainList(row, "gave")), name) {
-			old = setItem(old, name, was)
+		if e.theirs(row, name, was) {
+			row = e.remember(row, name, was)
 		}
 	}
 	step := yamlrt.Map{{Key: "default", Value: e.plan.State == PQOff}, {Key: "routes", Value: closed}, {Key: "sites", Value: anyList(NoteOf(er.env.Ledger, e.s.agentID).Sites)}}
-	more := map[string]any{"until": e.in.Until, "at": e.in.Now, "step": step, "old": old}
+	more := map[string]any{"until": e.in.Until, "at": e.in.Now, "step": step}
 	if e.plan.State == PQOff {
 		checked, body, bad := e.body(strictVersion, anyList(e.in.Names))
 		if bad != nil {
@@ -804,7 +810,7 @@ func (e *pqEdit) answer() *EditResult {
 	}
 	if e.in.Do == PQConfirm {
 		e.drop(OpenProfile)
-		return e.done(rowWithout(rowWithout(e.row, rowStep...), tmOpened), true)
+		return e.done(rowWithout(rowWithout(e.row, rowStep...), tmOpened, "returned"), true)
 	}
 	if rowTrue(e.row, "more") {
 		return e.er.result()
@@ -859,6 +865,11 @@ func (e *pqEdit) back() *EditResult {
 			continue
 		}
 		old = rowWithout(old, it.Key)
+	}
+	if safe {
+		for _, it := range rowMap(before, "tm") {
+			old = rowWithout(old, it.Key)
+		}
 	}
 	undo := rowMap(e.row, "undo")
 	e.undo(rowMap(undo, "routes"))
@@ -1080,10 +1091,10 @@ func (e *pqEdit) off() *EditResult {
 	if holdsMark(e.def) {
 		return e.no(PQNotSafe, er.msg(pqByHand, p("file", e.plan.File)))
 	}
+	row := e.restore(rowWithout(rowWithout(rowWithout(e.row, rowStrict...), rowStep...), "wait", "went", tmOpened))
 	if e.plan.State != PQOff {
 		e.reopen()
 	}
-	row := rowWithout(rowWithout(rowWithout(e.row, rowStrict...), rowStep...), "wait", "went", tmOpened)
 	if rowTrue(e.row, "tmNew") {
 		row = rowWithout(row, "tm")
 	}
@@ -1091,6 +1102,73 @@ func (e *pqEdit) off() *EditResult {
 		row = nil
 	}
 	return e.done(row, false)
+}
+
+func (e *pqEdit) theirs(row yamlrt.Map, name, was string) bool {
+	return (was != OpenProfile || !e.ownOpen()) && !slices.Contains(profileTexts(asPlainList(row, "gave")), name)
+}
+
+func (e *pqEdit) remember(row yamlrt.Map, name, was string) yamlrt.Map {
+	old, own := copyMap(rowMap(row, "old")), copyMap(rowMap(row, "own"))
+	if at := e.s.holding(was, "tls", "options"); len(at) == 1 {
+		own = setItem(own, name, traitsOf(asDict(sectionOf(at[0].data, "tls", "options").M[was])))
+	}
+	return rowWith(row, map[string]any{"old": setItem(old, name, was), "own": own})
+}
+
+func (e *pqEdit) restore(row yamlrt.Map) yamlrt.Map {
+	left, own, back := yamlrt.Map{}, rowMap(row, "own"), []string{}
+	for _, it := range rowMap(row, "old") {
+		was, _ := it.Value.(string)
+		k, res := e.route(it.Key)
+		if res != nil {
+			left = setItem(left, it.Key, was)
+			continue
+		}
+		if k.profile() != defaultProfile {
+			continue
+		}
+		at := e.s.holding(was, "tls", "options")
+		if len(at) != 1 || len(e.in.Read) > 0 && !e.read(at[0]) || e.weaker(asDict(sectionOf(at[0].data, "tls", "options").M[was]), rowMap(own, it.Key)) {
+			e.plan.Lost = append(e.plan.Lost, it.Key+" ("+was+")")
+			continue
+		}
+		e.s.changed(k.file)
+		put(k.tls, "options", was)
+		back = append(back, it.Key)
+	}
+	kept := yamlrt.Map{}
+	for _, it := range own {
+		if _, still := left.Get(it.Key); still {
+			kept = append(kept, it)
+		}
+	}
+	return rowWith(rowWithout(row, "old", "own", "returned"), map[string]any{"old": left, "own": kept, "returned": anyList(back)})
+}
+
+func traitsOf(d *Dict) yamlrt.Map {
+	out := yamlrt.Map{{Key: "minversion", Value: shownText(field(d, "minVersion"))}}
+	for _, key := range slices.Sorted(slices.Values(d.keys())) {
+		if name := strings.ToLower(key); name != "minversion" {
+			one := NewDict()
+			put(one, name, d.M[key])
+			out = setItem(out, name, dictPrint(one))
+		}
+	}
+	return out
+}
+
+func (e *pqEdit) weaker(d *Dict, then yamlrt.Map) bool {
+	if holdsMark(d) {
+		return true
+	}
+	if len(then) == 0 {
+		then = traitsOf(e.openBefore())
+	}
+	now := traitsOf(d)
+	return tlsRank[rowText(now, "minversion")] < tlsRank[rowText(then, "minversion")] || slices.ContainsFunc(then, func(it yamlrt.Item) bool {
+		return it.Key != "minversion" && rowText(now, it.Key) != it.Value
+	})
 }
 
 func (e *pqEdit) reopen() {
@@ -1137,7 +1215,7 @@ func (e *pqEdit) unkeep() *EditResult {
 	if !own {
 		at = nil
 	}
-	if len(routes) == 0 && len(at) == 0 && len(noted) == 0 {
+	if len(routes) == 0 && len(at) == 0 && len(noted) == 0 && len(rowMap(e.row, "old")) == 0 {
 		return e.er.result()
 	}
 	ours := len(at) == 1 && dictPrint(asDict(sectionOf(at[0].data, "tls", "options").M[OpenProfile])) == rowText(e.row, "keepPrint")
@@ -1152,12 +1230,16 @@ func (e *pqEdit) unkeep() *EditResult {
 		e.s.changed(r.file)
 		popKey(r.tls, "options")
 	}
+	row, done := e.row, []string{"keep", "keepPrint", "hosts", "sites", "wait", "went", "at", "tm", "tmNew", "gave", "openPrint", tmOpened}
+	if e.plan.State == PQOff {
+		row, done = e.restore(row), append(done, "old", "own", "returned")
+	}
 	if len(at) == 1 && !e.used(OpenProfile) && !slices.Contains(e.in.Others, OpenProfile) {
 		e.s.changed(at[0])
 		e.dropEmpty(at[0], OpenProfile)
 	}
 	e.drop(SharedProfile)
-	row := rowWithout(e.row, "keep", "keepPrint", "hosts", "sites", "old", "wait", "went", "at", "tm", "tmNew", "gave", "openPrint", tmOpened)
+	row = rowWithout(row, done...)
 	if !strictRow(row) {
 		row = nil
 	}

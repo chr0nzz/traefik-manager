@@ -531,6 +531,9 @@ func (a *API) pqRun(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick, note fun
 		if res.Status == 200 {
 			res.Body["did"], res.Body["file"], res.Body["next"], res.Body["changed"] = ask.do, plan.File, plan.Next, plan.Changed
 			res.Body["moved"], res.Body["tmStays"] = plan.Moved, plan.TmOpen
+			if len(plan.Lost) > 0 {
+				res.Body["lost"], res.Body["lostText"] = list(plan.Lost), i18n.Render(lostNote(plan), c.T())
+			}
 		}
 		return res, nil
 	}, func(res *routes.EditResult) (string, *i18n.Spec) {
@@ -553,14 +556,22 @@ func (a *API) pqEdit(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*editS
 			return "success", why("Post-quantum only was confirmed")
 		case routes.PQMore:
 			return "", nil
-		case routes.PQOff:
+		case routes.PQOff, routes.PQUnkeep:
+			if len(plan.Lost) > 0 {
+				return "warning", lostNote(plan)
+			}
+			if ask.do == routes.PQUnkeep {
+				return "success", why("The TLS profile for older devices was removed from your routes")
+			}
 			return "warning", why("Post-quantum only was turned off")
-		case routes.PQUnkeep:
-			return "success", why("The TLS profile for older devices was removed from your routes")
 		}
 		return "warning", backNote(ask, plan)
 	})
 	return st, ok
+}
+
+func lostNote(plan *routes.PQOnlyPlan) *i18n.Spec {
+	return why("Post-quantum only is off. These sites had a TLS profile of your own that is gone or accepts more than before, so they use the profile default now: %(sites)s", named1("sites", strings.Join(plan.Lost, ", ")))
 }
 
 func backNote(ask pqAsk, plan *routes.PQOnlyPlan) *i18n.Spec {

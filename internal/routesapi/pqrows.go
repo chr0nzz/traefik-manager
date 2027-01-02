@@ -25,6 +25,11 @@ type pqRow struct {
 	Seen    []pqSeen `json:"seen"`
 }
 
+func (p *pqSetting) returned(id string) bool {
+	name, source, _ := strings.Cut(id, "@")
+	return source == "file" && slices.Contains(p.note.Returned, name)
+}
+
 func (p *pqSetting) rows(days *pqDays, c *gate.Call) (rows []pqRow, chosen []string) {
 	rows = []pqRow{}
 	remembered := p.note.Chosen || p.strictNow()
@@ -36,6 +41,9 @@ func (p *pqSetting) rows(days *pqDays, c *gate.Call) (rows []pqRow, chosen []str
 		}
 		r.Seen = days.seen(s.Routes, c.T())
 		r.Keep = s.State == routes.SiteOpen || s.CanOpen && len(r.Seen) > 0 && !remembered
+		if s.State == routes.SiteOpen && r.Can && !p.strictNow() && slices.ContainsFunc(s.Routes, p.returned) {
+			r.Keep = false
+		}
 		r.Listed = s.State == routes.SiteOpen || len(r.Seen) > 0 || r.SignIn || r.May
 		if rows = append(rows, r); r.Keep {
 			chosen = append(chosen, s.ID)

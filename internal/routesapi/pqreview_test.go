@@ -2,6 +2,8 @@ package routesapi
 
 import (
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -78,5 +80,39 @@ func TestRightAfterAStartItIsStillCounting(t *testing.T) {
 	h.api.Days.Put("", pqlog.NewDaily(), time.Now())
 	if _, card, raw := h.pq("GET", "", nil); card.Counted.Filling {
 		t.Errorf("counted, nothing there: %s", raw)
+	}
+}
+
+func TestTurningOffGivesAnOwnProfileBack(t *testing.T) {
+	for _, gone := range []bool{false, true} {
+		h, tr := homeGate(t)
+		open := []any{"zebra@file"}
+		h.must("prepare", open)
+		_, look, _ := h.step("look", open)
+		if code, _, raw := h.step("on", open, "seen", look.Seen, "anyway", true); code != 200 {
+			t.Fatalf("%d %s", code, raw)
+		}
+		if code, _, raw := h.step("confirm", nil); code != 200 {
+			t.Fatalf("%d %s", code, raw)
+		}
+		path := filepath.Join(h.dir, "dynamic.yml")
+		text, _ := os.ReadFile(path)
+		if strings.Contains(string(text), "options: mine") {
+			t.Fatalf("%s", text)
+		}
+		if gone {
+			os.WriteFile(path, []byte(strings.Replace(string(text), "    mine:", "    renamed:", 1)), 0o644)
+		}
+		code, _, raw := h.step("off", nil)
+		if code != 200 || strings.Contains(raw, `"lost":["lax (mine)"]`) != gone || strings.Contains(raw, "lostText") != gone || strings.Contains(h.files()[0], "options: mine") == gone {
+			t.Fatalf("gone %v: %d %s\n%s", gone, code, raw, h.files()[0])
+		}
+		if gone {
+			continue
+		}
+		tr.routers["http"][2] = liveRouter("lax@file", "Host(`lax.test`)", "mine@file")
+		if _, card, raw := h.pq("GET", "", nil); card.row("lax@file").State != "open" || card.row("lax@file").Keep || !card.row("zebra@file").Keep {
+			t.Errorf("the choice is remembered: %s", raw)
+		}
 	}
 }

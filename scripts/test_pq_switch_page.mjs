@@ -160,6 +160,12 @@ const run = async () => {
     calls.length = 0;
     await act('offnow');
     check(calls[0].sent.do === 'off' && calls[0].sent.force === true, 'turn off', calls[0]);
+    check(x._pq.said.kind === 'good' && x._pq.said.text.includes('Turned off'), 'it says so', x._pq.said);
+    x._pq.card = card({ state: 'on' });
+    act('off');
+    answers = [{ ok: true, lost: ['bank (modern)'], lostText: 'These sites: bank (modern)' }];
+    await act('offnow');
+    check(x._pq.said.kind === 'bad' && x._pq.said.text === 'These sites: bank (modern)', 'a site without its own profile is named', x._pq.said);
 
     x._pq.card = card({ state: 'on', rows: [row('door', { listed: true, signIn: true, seen: [{ device: 'Chrome', home: false, ago: 1 }] })] });
     act('start');

@@ -1256,6 +1256,7 @@ async function _pqSend(what, good) {
     } catch (e) { got = { error: _netErrText(e, t('No answer. Look again to see whether it was saved')) }; }
     if (got.ok) {
         _pq.stays = !!got.tmStays;
+        _pq.lost = got.lostText || '';
         clearInterval(_pq.timer);
         _pq.over = null;
         if (what === 'back' && box) box.textContent = t('Going back…');
@@ -1297,11 +1298,11 @@ const _pqActs = {
     run: () => _pqRun(false), anyway: () => _pqRun(true),
     again: async () => { _pqShow('wait', t('One moment…'), _pqSpin(t('Checking…')), '', 1); const c = await _pqLoad(); if (c && c.offer && !c.left) _pqStart(); else { _pq.step = ''; pqClose(); } },
     drop: async () => { if (await _pqSend('off')) { _pq.said = null; await refreshTlsOptionsTab(); } },
-    offnow: async () => { if (await _pqSend('off')) await _pqDone(t('Turned off. All sites accept older devices again.')); },
+    offnow: async () => { if (await _pqSend('off')) await _pqDone(_pq.lost || t('Turned off. All sites accept older devices again.'), _pq.lost ? 'bad' : 'good'); },
     keep: async () => { if (await _pqSend('confirm')) await _pqDone(t('Saved. If a device has trouble later, press Change and let its site accept older devices.')); },
     back: async () => { if (await _pqSend('back')) await _pqDone(_pq.stays ? t('Went back. The sites are as before, and Traefik Manager now accepts older devices.') : t('Went back. The same devices can connect as before.')); },
     more: async () => { if (await _pqSend('more')) { await _pqLoad(); await _pqAnswer(); } },
-    unkeep: async () => { if (await _pqSend('unkeep')) { await _pqAgain(3000); await _pqDone(t('The profiles were removed.')); } },
+    unkeep: async () => { if (await _pqSend('unkeep')) { await _pqAgain(3000); await _pqDone(_pq.lost || t('The profiles were removed.'), _pq.lost ? 'bad' : 'good'); } },
 };
 
 document.addEventListener('click', e => {
