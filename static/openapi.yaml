@@ -3848,6 +3848,8 @@ paths:
                 properties:
                   ok: { type: boolean }
                   agent: { $ref: "#/components/schemas/Agent" }
+                  pq_link: { type: string, description: "Only with a new `url`: what Traefik Manager decided for it, empty when the address did not answer." }
+                  link_note: { type: string, description: The sentence about it. }
         "400":
           description: Empty name, a URL with no http/https scheme or no host, or a branch already in use by the Host or another agent
           content:

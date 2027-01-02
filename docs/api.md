@@ -2526,9 +2526,10 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 |---|---|
 | `require` | The key is only sent over post-quantum encryption. Needs an `https://` address |
 | `allow` | Older encryption is accepted too |
+| Any other value in `agents.yml` | Counts as `require` |
 | Not there | Not decided yet, see [Encryption to the agent](agent.md#encryption-to-the-agent) |
 
-A new `url` removes it, so the new address is looked at again. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
+With a new `url` TM looks at the new address first, without the key, and decides again. The answer then has `pq_link` (empty: not decided yet) and `link_note`, the sentence about it. An address that does not answer keeps `require`. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
 
 ---
 
