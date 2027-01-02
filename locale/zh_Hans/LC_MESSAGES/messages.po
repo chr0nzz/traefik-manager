@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:19-0500\n"
+"POT-Creation-Date: 2027-01-01 22:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -13217,24 +13217,9 @@ msgid ""
 "could confirm it safely"
 msgstr "访问日志没有显示浏览器使用哪种加密。因此没有人能安全地确认"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"访问日志中有加密请求的日子不到 %(days)s 天。很少连接的设备尚未出现在其中"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr "访问日志不是 JSON。只有 JSON 格式时 Traefik 才会写入密钥交换"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"访问日志在达到 %(days)s 天之前就被轮转，且不会读取较旧的文件。请降低轮转频"
-"率，例如每 14 天一次"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "访问日志仍在读取中。请稍后重新检查"
@@ -13947,6 +13932,16 @@ msgstr ""
 "manager.yml 中已禁用路由 %(name)s 的保存副本无法使用，因此未保存任何内容。请"
 "删除该路由，或在 manager.yml 中更正它"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "仍在统计已保存的天数。请稍后再检查"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"已保存的天数不说明使用了哪种后量子密钥交换。此 Traefik 拒绝的密钥交换只能在当"
+"前日志中看到"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -14387,6 +14382,11 @@ msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
 msgstr "此 Agent 也可以使用自己的 %(git_backup)s 环境变量独立推送。"
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr "此 Agent 无法统计天数。请更新 Agent，之后 Traefik Manager 会自动统计"
 
 #, python-format
 msgid ""
@@ -15077,6 +15077,13 @@ msgid ""
 msgstr ""
 "Traefik Manager 没有找到 Traefik 确定会读取的配置文件。如果将配置文件放在不会"
 "被读取的文件中，使用它的路由会停止工作"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager 已统计 %(days)s 天中的 %(n)s 天有加密请求。它会自动继续统计"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

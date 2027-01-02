@@ -21,6 +21,22 @@ type Store struct {
 	mu      sync.Mutex
 	read    bool
 	servers map[string]*Daily
+	old     map[string]bool
+}
+
+func (s *Store) SetOld(server string, old bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.old == nil {
+		s.old = map[string]bool{}
+	}
+	s.old[server] = old
+}
+
+func (s *Store) Old(server string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.old[server]
 }
 
 type stored struct {

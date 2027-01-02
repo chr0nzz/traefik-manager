@@ -1342,7 +1342,8 @@ document.addEventListener('keydown', e => {
 });
 
 function _pqrDate(value) {
-    return tmDate(value, { dateStyle: 'medium', timeStyle: 'short' });
+    const day = /^\d{4}-\d\d-\d\d$/.test(value || '');
+    return tmDate(day ? value + 'T12:00:00' : value, day ? { dateStyle: 'medium' } : { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function _pqrNames(names) {

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:19-0500\n"
+"POT-Creation-Date: 2027-01-01 22:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -14037,26 +14037,10 @@ msgstr ""
 "Access log neukazuje, jaké šifrování prohlížeč používá. Nikdo by to tedy "
 "nemohl bezpečně potvrdit"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"Access log obsahuje šifrované požadavky v méně než %(days)s různých dnech. "
-"Zařízení, která se připojují zřídka, v něm ještě nejsou"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr ""
 "Access log není ve formátu JSON. Jen tehdy Traefik výměnu klíčů zapisuje"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"Access log se rotuje dřív, než uplyne %(days)s dní, a starší soubory se "
-"nečtou. Rotujte ho méně často, například každých 14 dní"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "Access log se ještě čte. Zkontrolujte to za chvíli znovu"
@@ -14889,6 +14873,16 @@ msgstr ""
 "Uloženou kopii vypnuté trasy %(name)s v manager.yml nelze použít, takže se "
 "nic neuložilo. Smažte tuto trasu, nebo ji opravte v manager.yml"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "Uložené dny se ještě počítají. Zkontrolujte to za chvíli znovu"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"Uložené dny neříkají, která postkvantová výměna klíčů byla použita. Tu, "
+"kterou tento Traefik odmítá, je vidět jen v aktuálním logu"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15423,6 +15417,13 @@ msgid ""
 msgstr ""
 "Tento agent může také odesílat samostatně pomocí vlastních proměnných "
 "prostředí %(git_backup)s."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Tento agent neumí počítat dny. Aktualizujte agenta, pak je Traefik Manager "
+"počítá sám"
 
 #, python-format
 msgid ""
@@ -16186,6 +16187,14 @@ msgid ""
 msgstr ""
 "Traefik Manager nenašel konfigurační soubor, který Traefik jistě čte. Profil "
 "v souboru, který se nečte, by zastavil trasy, které ho používají"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager napočítal %(n)s z %(days)s dnů se šifrovanými požadavky. "
+"Počítá dál sám"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

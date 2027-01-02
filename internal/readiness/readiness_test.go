@@ -225,31 +225,6 @@ func TestMostRoutesUnusedIsNoResult(t *testing.T) {
 	}
 }
 
-func TestARotatedLogIsSaid(t *testing.T) {
-	for name, tc := range map[string]struct {
-		change func(c *Count)
-		want   string
-	}{
-		"rotated yesterday":      {func(c *Count) { c.Rotated, c.Start = true, "2027-01-19T00:00:00Z" }, "rotated"},
-		"new log":                {func(c *Count) { c.Start = "2027-01-19T00:00:00Z" }, "short"},
-		"long log, little HTTPS": {func(c *Count) { c.Rotated, c.Start = true, "2027-01-01T00:00:00Z" }, "short"},
-		"large log, part read":   {func(c *Count) { c.Rotated, c.Whole, c.Start = true, false, "2027-01-19T00:00:00Z" }, "short"},
-		"no date":                {func(c *Count) { c.Rotated = true }, "short"},
-	} {
-		in := good()
-		in.Count.Days = days(0, 1, 500)
-		tc.change(in.Count)
-		if r := Check(in, i18n.Null); r.Result != CannotTell || codes(r)[0] != tc.want {
-			t.Errorf("%s: %v", name, codes(r))
-		}
-	}
-	in := good()
-	in.Count.Rotated, in.Count.Start = true, "2027-01-19T00:00:00Z"
-	if r := Check(in, i18n.Null); r.Result != Ready {
-		t.Error("rotation alone changes the result")
-	}
-}
-
 func TestAFurtherEntryPointNobodyUsedIsNamed(t *testing.T) {
 	in := good()
 	in.Routers[0].EntryPoints = []string{"websecure", "internal"}

@@ -102,6 +102,7 @@ type Input struct {
 	Now          time.Time
 	Version      string
 	Count        *Count
+	Saved        *Saved
 	Routers      []Router
 	RoutersKnown bool
 	Profiles     []Profile
@@ -214,6 +215,7 @@ type periodRow struct {
 	Classic  int64  `json:"classic"`
 	Source   string `json:"source"`
 	onDays   int64
+	live     string
 }
 
 type strayRow struct {
@@ -339,15 +341,19 @@ func RealNames(routers []Router) []Router {
 	return out
 }
 
-func (in Input) traffic() (classic []classicRow, quiet Names, hidden hiddenRow) {
+func (in Input) traffic(past savedDays) (classic []classicRow, quiet Names, hidden hiddenRow) {
 	open := in.openRoutes()
 	seen, renamed, taken := map[string]int64{}, map[[2]string]int64{}, map[string]bool{}
 	for _, r := range in.Routers {
 		taken[r.Name] = true
 	}
 	classic = []classicRow{}
-	if in.Count != nil {
-		for _, s := range in.Count.Routers {
+	if live := in.Count; live != nil || len(past.routes) > 0 {
+		var rows []Seen
+		if live != nil {
+			rows = live.Routers
+		}
+		for _, s := range past.routers(rows) {
 			seen[s.Router] += s.all()
 			if s.Conflicted > 0 {
 				renamed[[2]string{s.EntryPoint, s.Router}] += s.Conflicted
@@ -403,7 +409,7 @@ func (n Names) shown() string {
 	return strings.Join(list, ", ")
 }
 
-func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
+func (in Input) reasons(s tlsnames.Support, r *Result, past savedDays) (out []Reason) {
 	stop := func(code string, spec *i18n.Spec, routers *Names) {
 		out = append(out, Reason{Code: code, spec: spec, Routers: routers, Stops: true})
 	}
@@ -451,7 +457,7 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 	if c == nil {
 		return append(out, Reason{Code: "count", spec: text("The access log could not be counted")})
 	}
-	if !c.Known {
+	if !c.Known && !(past.beside && (c.Reason == "no_requests" || c.Reason == "no_tls")) {
 		return append(out, Reason{Code: "count_" + cmp.Or(c.Reason, "no_tls"), spec: whyNot(c.Reason)})
 	}
 	if c.Source == "lines" {
@@ -471,13 +477,17 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 		many := "%(num)d lines of the access log do not say whether the request was encrypted"
 		doubt("unclear", &i18n.Spec{ID: "%(num)d line of the access log does not say whether the request was encrypted", Plural: &many, N: c.Unclear}, nil)
 	}
-	if !slices.ContainsFunc(c.Routers, func(x Seen) bool { return x.Router != "" }) {
+	if len(past.routes) == 0 && !slices.ContainsFunc(c.Routers, func(x Seen) bool { return x.Router != "" }) {
 		doubt("no_names", text("The access log does not contain the names of the routes"), nil)
 	}
-	if r.Period.Days < FewestDays && in.rotatedTooSoon() {
-		doubt("rotated", &i18n.Spec{ID: "The access log is rotated before %(days)s days are reached, and older files are not read. Rotate it less often, for example every 14 days", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
-	} else if r.Period.Days < FewestDays {
-		doubt("short", &i18n.Spec{ID: "The access log has encrypted requests on fewer than %(days)s different days. Devices that connect rarely are not in it yet", Params: []i18n.Param{param("days", int64(FewestDays))}}, nil)
+	few := r.Period.Days < FewestDays
+	switch {
+	case in.Saved != nil && in.Saved.Filling && !in.Saved.Old:
+		doubt("filling", text("The saved days are still being counted. Check again in a moment"), nil)
+	case few && in.Saved != nil && in.Saved.Old:
+		doubt("no_days", text("This agent cannot count the days. Update the agent, then Traefik Manager counts them by itself"), nil)
+	case few:
+		doubt("short", &i18n.Spec{ID: "Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. It goes on counting by itself", Params: []i18n.Param{param("n", int64(r.Period.Days)), param("days", int64(FewestDays))}}, nil)
 	}
 	if to, err := time.Parse(time.RFC3339, r.Period.To); err != nil || in.Now.Sub(to) > OldestDays*24*time.Hour {
 		doubt("stale", text("The last encrypted request in the access log is more than two days old"), nil)
@@ -489,7 +499,7 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 		many := "%(num)d requests have no key exchange in the log"
 		doubt("without", &i18n.Spec{ID: "%(num)d request has no key exchange in the log", Plural: &many, N: c.Later}, nil)
 	}
-	if strange := c.Other - c.Stray.Other + unnamed; strange > 0 {
+	if strange := c.Other - c.Stray.Other + unnamed + past.other(); strange > 0 {
 		many := "%(num)d requests used a key exchange Traefik Manager does not know"
 		doubt("other", &i18n.Spec{ID: "%(num)d request used a key exchange Traefik Manager does not know", Plural: &many, N: strange}, nil)
 	}
@@ -504,12 +514,6 @@ func (in Input) reasons(s tlsnames.Support, r *Result) (out []Reason) {
 		doubt("hidden", &i18n.Spec{ID: "%(num)d route is never in the access log, but would change too", Plural: &many, N: int64(all)}, &list)
 	}
 	return out
-}
-
-func (in Input) rotatedTooSoon() bool {
-	c := in.Count
-	start, err := time.Parse(time.RFC3339, c.Start)
-	return c.Rotated && c.Whole && err == nil && in.Now.Sub(start) < FewestDays*24*time.Hour
 }
 
 func (in Input) mostUnused(quiet Names) bool {
@@ -583,10 +587,13 @@ func (in Input) refusedCurves(s tlsnames.Support) (refused, unnamed int64, which
 	return refused, max(0, unnamed), Few(list)
 }
 
-func (in Input) period() (p periodRow) {
+func (in Input) period(past savedDays) (p periodRow) {
 	c := in.Count
 	if c == nil {
-		return p
+		if len(past.days) == 0 {
+			return p
+		}
+		c = &Count{}
 	}
 	p.PQ, p.Classic, p.Source = c.PQ-c.Stray.PQ, c.Classic-c.Stray.Classic, c.Source
 	open := in.openRoutes()
@@ -595,7 +602,12 @@ func (in Input) period() (p periodRow) {
 			p.Classic -= s.Classic
 		}
 	}
-	p.Requests = p.PQ + p.Classic + c.Other - c.Stray.Other
+	for name, more := range past.routes {
+		if p.PQ += more.PQ; !open[name] {
+			p.Classic += more.Classic
+		}
+	}
+	p.Requests = p.PQ + p.Classic + c.Other - c.Stray.Other + past.other()
 	counted, today := map[string]bool{}, in.Now.UTC().Format(time.DateOnly)
 	oldest := in.Now.UTC().AddDate(0, 0, -LongestAgo).Format(time.DateOnly)
 	for _, d := range c.Days {
@@ -605,17 +617,32 @@ func (in Input) period() (p periodRow) {
 		if err1 != nil || err2 != nil || first.After(in.Now) || n < FewestPerDay || counted[d.Day] || d.Day != first.UTC().Format(time.DateOnly) || d.Day > today || d.Day < oldest {
 			continue
 		}
-		counted[d.Day], p.onDays = true, p.onDays+n
+		counted[d.Day], p.onDays = true, p.onDays+max(n, past.days[d.Day])
 		if p.From == "" || d.First < p.From {
 			p.From = d.First
 		}
 		p.To = max(p.To, d.Last)
 	}
+	p.live = p.From
+	for day, n := range past.days {
+		if counted[day] || n < FewestPerDay {
+			continue
+		}
+		counted[day], p.onDays = true, p.onDays+n
+		if p.From == "" || day < p.From {
+			p.From = day
+		}
+		end := day + "T23:59:59Z"
+		if now := in.Now.UTC().Format(time.RFC3339); end > now {
+			end = now
+		}
+		p.To = max(p.To, end)
+	}
 	p.Days = len(counted)
 	return p
 }
 
-func (in Input) notes(r *Result) (out []Note) {
+func (in Input) notes(r *Result, past savedDays) (out []Note) {
 	note := func(code string, spec *i18n.Spec, since string) {
 		out = append(out, Note{Code: code, spec: spec, Since: since})
 	}
@@ -633,20 +660,30 @@ func (in Input) notes(r *Result) (out []Note) {
 		note("strict", &i18n.Spec{ID: "%(num)d route already takes only post-quantum encryption. Clients refused there are not in the log", Plural: &many, N: int64(strict)}, "")
 	}
 	c := in.Count
-	if c == nil || !c.Known {
+	if c == nil || !c.Known && !past.beside {
+		return out
+	}
+	if past.beside && slices.ContainsFunc(tlsnames.Hybrids(), func(name string) bool { return !r.takes(name) }) {
+		note("curve_names", text("The saved days do not say which post-quantum key exchange was used. One that this Traefik refuses is only seen in the current log"), r.Period.live)
+	}
+	if !c.Known {
 		return out
 	}
 	if rest := in.unusedEntryPoints(); rest.All > 0 {
 		note("entrypoints", &i18n.Spec{ID: "Nobody used these routes on a further entry point yet: %(names)s", Params: []i18n.Param{param("names", rest.shown())}}, "")
 	}
-	if !c.Whole && c.Source != "lines" {
-		note("part", text("The access log is too large, only its newest part was read. Requests in the older part may have come without post-quantum encryption"), r.Period.From)
+	if !c.Whole && c.Source != "lines" && !(past.beside && r.Period.Days >= FewestDays) {
+		note("part", text("The access log is too large, only its newest part was read. Requests in the older part may have come without post-quantum encryption"), r.Period.live)
 	}
 	if c.Older > 0 {
 		many := "%(num)d older lines have no key exchange, from before Traefik wrote it. Only the time after them is judged"
-		note("older", &i18n.Spec{ID: "%(num)d older line has no key exchange, from before Traefik wrote it. Only the time after it is judged", Plural: &many, N: c.Older}, r.Period.From)
+		note("older", &i18n.Spec{ID: "%(num)d older line has no key exchange, from before Traefik wrote it. Only the time after it is judged", Plural: &many, N: c.Older}, r.Period.live)
 	}
 	return out
+}
+
+func (r *Result) takes(name string) bool {
+	return !r.Version.Known || len(r.Version.Strict) == 0 || slices.ContainsFunc(r.Version.Strict, func(c string) bool { return strings.EqualFold(c, name) })
 }
 
 func Check(in Input, t *i18n.Translations) *Result {
@@ -655,11 +692,12 @@ func Check(in Input, t *i18n.Translations) *Result {
 	r := &Result{OK: true, Version: versionRow{Version: strings.TrimPrefix(in.Version, "v"), Known: s.Known, Default: s.Default, Strict: append([]string{}, s.Strict()...), LogsItem: s.LogsCurve},
 		Profiles: in.profiles(s), Conflict: in.conflicts(), Backends: []backendRow{}, Reasons: []Reason{},
 		Limits: limits{FewestDays, FewestRequests, FewestPerRoute}, Clients: clientTable{Checked: ClientsChecked}}
-	r.Period = in.period()
+	past := in.saved()
+	r.Period = in.period(past)
 	if c := in.Count; c != nil {
 		r.Stray = strayRow{c.Stray.all(), c.Stray.Classic}
 	}
-	r.Classic, r.Quiet, r.Hidden = in.traffic()
+	r.Classic, r.Quiet, r.Hidden = in.traffic(past)
 	for _, b := range in.Backends {
 		r.Backends = append(r.Backends, backendRow{b.Name, b.Kind, b.File, state(b.MinVersion, b.Curves, s)})
 	}
@@ -667,7 +705,7 @@ func Check(in Input, t *i18n.Translations) *Result {
 	for _, c := range clients {
 		r.Clients.List = append(r.Clients.List, clientRow{c.name(t), i18n.Render(c.Since, t), c.source(t)})
 	}
-	r.Reasons = append(r.Reasons, in.reasons(s, r)...)
+	r.Reasons = append(r.Reasons, in.reasons(s, r, past)...)
 	r.Result = Ready
 	for i, reason := range r.Reasons {
 		r.Reasons[i].Text = i18n.Render(reason.spec, t)
@@ -680,7 +718,7 @@ func Check(in Input, t *i18n.Translations) *Result {
 			r.Result = Unused
 		}
 	}
-	r.Notes = append([]Note{}, in.notes(r)...)
+	r.Notes = append([]Note{}, in.notes(r, past)...)
 	for i, n := range r.Notes {
 		r.Notes[i].Text = i18n.Render(n.spec, t)
 	}

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:19-0500\n"
+"POT-Creation-Date: 2027-01-01 22:45-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -14157,28 +14157,11 @@ msgstr ""
 "Das Access-Log zeigt nicht, welche Verschlüsselung ein Browser benutzt. "
 "Deshalb könnte es niemand sicher bestätigen"
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different days. "
-"Devices that connect rarely are not in it yet"
-msgstr ""
-"Das Access-Log enthält verschlüsselte Anfragen an weniger als %(days)s "
-"verschiedenen Tagen. Geräte, die sich selten verbinden, stehen noch nicht "
-"darin"
-
 msgid ""
 "The access log is not JSON. Only then does Traefik write the key exchange"
 msgstr ""
 "Das Access-Log ist kein JSON. Nur dann schreibt Traefik den "
 "Schlüsselaustausch"
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older files "
-"are not read. Rotate it less often, for example every 14 days"
-msgstr ""
-"Das Access-Log wird rotiert, bevor %(days)s Tage erreicht sind, und ältere "
-"Dateien werden nicht gelesen. Rotiere es seltener, zum Beispiel alle 14 Tage"
 
 msgid "The access log is still being read. Check again in a moment"
 msgstr "Das Access-Log wird noch gelesen. Prüfe gleich noch einmal"
@@ -15048,6 +15031,18 @@ msgstr ""
 "nicht verwendet werden, daher wurde nichts gespeichert. Lösche diese Route "
 "oder korrigiere sie in manager.yml"
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr ""
+"Die gespeicherten Tage werden noch gezählt. Prüfe es gleich noch einmal"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"Die gespeicherten Tage sagen nicht, welcher Post-Quanten-Schlüsselaustausch "
+"benutzt wurde. Einen, den dieses Traefik ablehnt, sieht man nur im aktuellen "
+"Log"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -15582,6 +15577,13 @@ msgid ""
 msgstr ""
 "Dieser Agent kann auch eigenständig pushen, mit seinen eigenen "
 "%(git_backup)s-Umgebungsvariablen."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Dieser Agent kann die Tage nicht zählen. Aktualisiere den Agenten, dann "
+"zählt Traefik Manager sie von selbst"
 
 #, python-format
 msgid ""
@@ -16365,6 +16367,14 @@ msgstr ""
 "Traefik Manager fand keine Konfigurationsdatei, die Traefik sicher liest. "
 "Ein Profil in einer Datei, die nicht gelesen wird, würde die Routen stoppen, "
 "die es benutzen"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager hat %(n)s von %(days)s Tagen mit verschlüsselten Anfragen "
+"gezählt. Er zählt von selbst weiter"
 
 msgid ""
 "Traefik Manager has no note that it made all of this. Look at it before you "

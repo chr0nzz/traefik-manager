@@ -827,7 +827,7 @@ Says whether a server could accept only post-quantum encryption without locking 
 | `result` | `ready`, `unused_routes` (nothing speaks against it, but the routes in `quiet` were hardly used), `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
 | `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
 | `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
-| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
+| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `curve_names`: the saved days do not name the key exchange, so one this Traefik refuses is only seen in the current log. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
 | `period` | `days` counts different days with at least 2 encrypted requests to routes, `from` and `to` are the first and last of them |
 | `stray` | Requests that matched no route |
 | `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |
@@ -837,7 +837,7 @@ Says whether a server could accept only post-quantum encryption without locking 
 |---|---|
 | `traefik_old`, `classic`, `curve`, `conflict` | `not_ready` |
 | `quiet`, when it is the only one | `unused_routes`, or `cannot_tell` when it is more than half of the encrypted routes |
-| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `short`, `rotated`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
+| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `filling`, `no_days`, `short`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
 
 `404` for an unknown agent, `502` for one that does not answer.
 

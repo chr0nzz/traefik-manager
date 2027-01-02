@@ -2887,7 +2887,7 @@ paths:
                     items:
                       type: object
                       properties:
-                        code: { type: string, enum: [static, strict, entrypoints, part, older] }
+                        code: { type: string, enum: [static, strict, curve_names, entrypoints, part, older] }
                         text: { type: string }
                         since: { type: string }
                   stray:
@@ -2907,7 +2907,7 @@ paths:
                   period:
                     type: object
                     properties:
-                      from: { type: string }
+                      from: { type: string, description: "Start of the whole period: a date when it begins with a saved day, else a time." }
                       to: { type: string }
                       days: { type: integer }
                       requests: { type: integer }

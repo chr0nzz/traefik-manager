@@ -65,6 +65,9 @@ func (k *dayCounts) once(ctx context.Context, c *gate.Call, now time.Time) {
 			d, old, ok = k.agent(limited, id)
 			cancel()
 		}
+		if old || ok {
+			k.store.SetOld(id, old)
+		}
 		if old {
 			k.next[id] = now.Add(daysOld)
 		}

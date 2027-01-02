@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:19-0500\n"
+"POT-Creation-Date: 2027-01-01 22:45-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -12803,19 +12803,7 @@ msgid ""
 "could confirm it safely"
 msgstr ""
 
-#, python-format
-msgid ""
-"The access log has encrypted requests on fewer than %(days)s different "
-"days. Devices that connect rarely are not in it yet"
-msgstr ""
-
 msgid "The access log is not JSON. Only then does Traefik write the key exchange"
-msgstr ""
-
-#, python-format
-msgid ""
-"The access log is rotated before %(days)s days are reached, and older "
-"files are not read. Rotate it less often, for example every 14 days"
 msgstr ""
 
 msgid "The access log is still being read. Check again in a moment"
@@ -13476,6 +13464,14 @@ msgid ""
 "manager.yml"
 msgstr ""
 
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr ""
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One "
+"that this Traefik refuses is only seen in the current log"
+msgstr ""
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -13884,6 +13880,11 @@ msgstr ""
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
 "environment variables."
+msgstr ""
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
 msgstr ""
 
 #, python-format
@@ -14481,6 +14482,12 @@ msgstr ""
 msgid ""
 "Traefik Manager found no config file that Traefik surely reads. A profile"
 " in a file that is not read would stop the routes that use it"
+msgstr ""
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted "
+"requests. It goes on counting by itself"
 msgstr ""
 
 msgid ""
