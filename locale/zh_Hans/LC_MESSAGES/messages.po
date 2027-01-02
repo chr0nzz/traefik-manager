@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -590,9 +590,36 @@ msgid_plural ""
 msgstr[0] "%(num)d 个请求未使用后量子加密。这些客户端将被拒绝"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"有 %(num)d 个来自互联网的请求看起来像扫描器，因此不参与判断。可以在访问日志中"
+"找到它们"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"有 %(num)d 个来自互联网的请求看起来像扫描器，因此不参与判断。可以在访问日志中"
+"找到它们，路由：%(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "%(num)d 个请求在日志中没有密钥交换"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "有 %(num)d 个请求未匹配任何路由，因此不参与判断"
 
 #, python-format
 msgid ""
@@ -2099,6 +2126,16 @@ msgid ""
 msgstr ""
 "应用报告证书或连接错误？其设备可能太旧。请点击“更改”，并让该网站接受较旧的设"
 "备。"
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"早期版本在日志已不存在的日期最多还忽略了 %(num)d 个请求，且没有记录路由"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -7621,9 +7658,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "模块"
 
-msgid "Monitoring"
-msgstr "监控"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -11542,6 +11576,10 @@ msgstr "搜索证书…"
 
 msgid "Search docker routes…"
 msgstr "搜索 Docker 路由…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "搜索引擎将无法再访问：%(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "搜索入口点、证书解析器、插件…"
@@ -15853,6 +15891,9 @@ msgstr "需要升级"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "升级"
+
+msgid "Uptime monitor"
+msgstr "在线状态监控"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -20690,18 +20731,6 @@ msgstr[0] "{n} 个请求由 {p} 提供者处理。点击以筛选日志列表。
 msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} 个请求存在 TLS 配置文件冲突"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} 个请求未匹配任何路由，其中 {classic} 个未使用后量子加密。很可能是机器人，"
-"因此不影响结果。"
 
 #. Used in the browser
 #, python-brace-format

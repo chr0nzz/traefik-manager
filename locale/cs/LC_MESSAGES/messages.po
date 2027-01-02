@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -685,11 +685,52 @@ msgstr[2] ""
 "odmítnuti"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d požadavek z internetu vypadal jako skener, proto nerozhoduje. "
+"Najdete ho v access logu"
+msgstr[1] ""
+"%(num)d požadavky z internetu vypadaly jako skenery, proto nerozhodují. "
+"Najdete je v access logu"
+msgstr[2] ""
+"%(num)d požadavků z internetu vypadalo jako skenery, proto nerozhodují. "
+"Najdete je v access logu"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d požadavek z internetu vypadal jako skener, proto nerozhoduje. "
+"Najdete ho v access logu, na této trase: %(names)s"
+msgstr[1] ""
+"%(num)d požadavky z internetu vypadaly jako skenery, proto nerozhodují. "
+"Najdete je v access logu, na těchto trasách: %(names)s"
+msgstr[2] ""
+"%(num)d požadavků z internetu vypadalo jako skenery, proto nerozhodují. "
+"Najdete je v access logu, na těchto trasách: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "%(num)d požadavek nemá v logu výměnu klíčů"
 msgstr[1] "%(num)d požadavky nemají v logu výměnu klíčů"
 msgstr[2] "%(num)d požadavků nemá v logu výměnu klíčů"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "%(num)d požadavek neodpovídal žádné trase, proto nerozhoduje"
+msgstr[1] "%(num)d požadavky neodpovídaly žádné trase, proto nerozhodují"
+msgstr[2] "%(num)d požadavků neodpovídalo žádné trase, proto nerozhodují"
 
 #, python-format
 msgid ""
@@ -2318,6 +2359,23 @@ msgid ""
 msgstr ""
 "Aplikace hlásí chybu certifikátu nebo spojení? Její zařízení je nejspíš "
 "příliš staré. Stiskněte Změnit a nechte tento web přijímat starší zařízení."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"Dřívější verze vynechala až %(num)d další požadavek ve dnech, jejichž log už "
+"není. Trasu si nepoznamenala"
+msgstr[1] ""
+"Dřívější verze vynechala až %(num)d další požadavky ve dnech, jejichž log už "
+"není. Trasy si nepoznamenala"
+msgstr[2] ""
+"Dřívější verze vynechala až %(num)d dalších požadavků ve dnech, jejichž log "
+"už není. Trasy si nepoznamenala"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -8114,9 +8172,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "Modul"
 
-msgid "Monitoring"
-msgstr "Monitorování"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -12272,6 +12327,10 @@ msgstr "Hledat certifikáty…"
 
 msgid "Search docker routes…"
 msgstr "Hledat trasy Docker…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Vyhledávače by se už nedostaly na: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Hledat vstupní body, resolvery, pluginy…"
@@ -17019,6 +17078,9 @@ msgstr "Vyžadován upgrade"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Upgrady"
+
+msgid "Uptime monitor"
+msgstr "Monitor dostupnosti"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -22445,24 +22507,6 @@ msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} požadavek v konfliktu TLS profilů"
 msgstr[1] "{n} požadavky v konfliktu TLS profilů"
 msgstr[2] "{n} požadavků v konfliktu TLS profilů"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} požadavek neodpovídal žádné trase, {classic} z toho bez postkvantového "
-"šifrování. Nejspíš boti, proto nerozhodují."
-msgstr[1] ""
-"{n} požadavky neodpovídaly žádné trase, {classic} z toho bez postkvantového "
-"šifrování. Nejspíš boti, proto nerozhodují."
-msgstr[2] ""
-"{n} požadavků neodpovídalo žádné trase, {classic} z toho bez postkvantového "
-"šifrování. Nejspíš boti, proto nerozhodují."
 
 #. Used in the browser
 #, python-brace-format

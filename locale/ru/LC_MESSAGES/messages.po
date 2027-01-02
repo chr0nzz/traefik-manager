@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -710,11 +710,58 @@ msgstr[2] ""
 "бы отказ"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d запрос из интернета похож на сканер, поэтому он не учитывается в "
+"решении. Его можно найти в журнале доступа"
+msgstr[1] ""
+"%(num)d запроса из интернета похожи на сканеры, поэтому они не учитываются в "
+"решении. Их можно найти в журнале доступа"
+msgstr[2] ""
+"%(num)d запросов из интернета похожи на сканеры, поэтому они не учитываются "
+"в решении. Их можно найти в журнале доступа"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d запрос из интернета похож на сканер, поэтому он не учитывается в "
+"решении. Его можно найти в журнале доступа, маршрут: %(names)s"
+msgstr[1] ""
+"%(num)d запроса из интернета похожи на сканеры, поэтому они не учитываются в "
+"решении. Их можно найти в журнале доступа, маршруты: %(names)s"
+msgstr[2] ""
+"%(num)d запросов из интернета похожи на сканеры, поэтому они не учитываются "
+"в решении. Их можно найти в журнале доступа, маршруты: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "У %(num)d запроса в журнале нет обмена ключами"
 msgstr[1] "У %(num)d запросов в журнале нет обмена ключами"
 msgstr[2] "У %(num)d запросов в журнале нет обмена ключами"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] ""
+"%(num)d запрос не подошёл ни к одному маршруту, поэтому он не учитывается в "
+"решении"
+msgstr[1] ""
+"%(num)d запроса не подошли ни к одному маршруту, поэтому они не учитываются "
+"в решении"
+msgstr[2] ""
+"%(num)d запросов не подошли ни к одному маршруту, поэтому они не учитываются "
+"в решении"
 
 #, python-format
 msgid ""
@@ -2364,6 +2411,23 @@ msgstr ""
 "Приложение сообщает об ошибке сертификата или соединения? Вероятно, его "
 "устройство слишком старое. Нажмите Изменить и разрешите этому сайту "
 "принимать старые устройства."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"Более ранняя версия пропустила ещё до %(num)d запроса в дни, журнала которых "
+"уже нет. Маршрут она не записала"
+msgstr[1] ""
+"Более ранняя версия пропустила ещё до %(num)d запросов в дни, журнала "
+"которых уже нет. Маршруты она не записала"
+msgstr[2] ""
+"Более ранняя версия пропустила ещё до %(num)d запросов в дни, журнала "
+"которых уже нет. Маршруты она не записала"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -8217,9 +8281,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "Модуль"
 
-msgid "Monitoring"
-msgstr "Мониторинг"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -12407,6 +12468,10 @@ msgstr "Поиск сертификатов…"
 
 msgid "Search docker routes…"
 msgstr "Поиск маршрутов Docker…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Поисковые системы больше не смогут открыть: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Поиск точек входа, резолверов, плагинов…"
@@ -17207,6 +17272,9 @@ msgstr "Требуется обновление"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Обновления протокола"
+
+msgid "Uptime monitor"
+msgstr "Монитор доступности"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -22707,24 +22775,6 @@ msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} запрос при конфликте профилей TLS"
 msgstr[1] "{n} запроса при конфликте профилей TLS"
 msgstr[2] "{n} запросов при конфликте профилей TLS"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} запрос не подошёл ни к одному маршруту, без постквантового шифрования: "
-"{classic}. Вероятно, это боты, поэтому они не влияют на результат."
-msgstr[1] ""
-"{n} запроса не подошли ни к одному маршруту, без постквантового шифрования: "
-"{classic}. Вероятно, это боты, поэтому они не влияют на результат."
-msgstr[2] ""
-"{n} запросов не подошли ни к одному маршруту, без постквантового шифрования: "
-"{classic}. Вероятно, это боты, поэтому они не влияют на результат."
 
 #. Used in the browser
 #, python-brace-format

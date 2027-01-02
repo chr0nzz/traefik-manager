@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/traefik-manager/"
@@ -696,10 +696,44 @@ msgstr[1] ""
 "würden abgewiesen"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d Anfrage aus dem Internet sah nach einem Scanner aus und entscheidet "
+"deshalb nicht. Du findest sie im Access-Log"
+msgstr[1] ""
+"%(num)d Anfragen aus dem Internet sahen nach Scannern aus und entscheiden "
+"deshalb nicht. Du findest sie im Access-Log"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d Anfrage aus dem Internet sah nach einem Scanner aus und entscheidet "
+"deshalb nicht. Du findest sie im Access-Log, auf dieser Route: %(names)s"
+msgstr[1] ""
+"%(num)d Anfragen aus dem Internet sahen nach Scannern aus und entscheiden "
+"deshalb nicht. Du findest sie im Access-Log, auf diesen Routen: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "%(num)d Anfrage hat keinen Schlüsselaustausch im Log"
 msgstr[1] "%(num)d Anfragen haben keinen Schlüsselaustausch im Log"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "%(num)d Anfrage traf keine Route und entscheidet deshalb nicht"
+msgstr[1] "%(num)d Anfragen trafen keine Route und entscheiden deshalb nicht"
 
 #, python-format
 msgid ""
@@ -2337,6 +2371,20 @@ msgstr ""
 "Eine App meldet einen Zertifikats- oder Verbindungsfehler? Ihr Gerät ist "
 "wahrscheinlich zu alt. Drücke Ändern und lass diese Seite ältere Geräte "
 "annehmen."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"Eine frühere Version hat bis zu %(num)d weitere Anfrage ausgelassen, an "
+"Tagen, deren Log nicht mehr da ist. Die Route hat sie nicht notiert"
+msgstr[1] ""
+"Eine frühere Version hat bis zu %(num)d weitere Anfragen ausgelassen, an "
+"Tagen, deren Log nicht mehr da ist. Die Routen hat sie nicht notiert"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -8160,9 +8208,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "Modul"
 
-msgid "Monitoring"
-msgstr "Überwachung"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -12369,6 +12414,10 @@ msgstr "Zertifikate suchen…"
 
 msgid "Search docker routes…"
 msgstr "Docker-Routen suchen…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Suchmaschinen würden das nicht mehr erreichen: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Entrypoints, Resolver, Plugins suchen…"
@@ -17207,6 +17256,9 @@ msgstr "Upgrade erforderlich"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Upgrades"
+
+msgid "Uptime monitor"
+msgstr "Uptime-Monitor"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -22465,21 +22517,6 @@ msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} Anfrage in einem TLS-Profil-Konflikt"
 msgstr[1] "{n} Anfragen in einem TLS-Profil-Konflikt"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} Anfrage passte zu keiner Route, {classic} davon ohne Post-Quanten-"
-"Verschlüsselung. Wahrscheinlich Bots, daher entscheiden sie nicht."
-msgstr[1] ""
-"{n} Anfragen passten zu keiner Route, {classic} davon ohne Post-Quanten-"
-"Verschlüsselung. Wahrscheinlich Bots, daher entscheiden sie nicht."
 
 #. Used in the browser
 #, python-brace-format

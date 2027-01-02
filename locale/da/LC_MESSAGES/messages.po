@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -663,10 +663,44 @@ msgstr[1] ""
 "blive afvist"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d anmodning fra internettet lignede en scanner, så den afgør intet. Du "
+"finder den i adgangsloggen"
+msgstr[1] ""
+"%(num)d anmodninger fra internettet lignede scannere, så de afgør intet. Du "
+"finder dem i adgangsloggen"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d anmodning fra internettet lignede en scanner, så den afgør intet. Du "
+"finder den i adgangsloggen, på denne rute: %(names)s"
+msgstr[1] ""
+"%(num)d anmodninger fra internettet lignede scannere, så de afgør intet. Du "
+"finder dem i adgangsloggen, på disse ruter: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "%(num)d forespørgsel har ingen nøgleudveksling i loggen"
 msgstr[1] "%(num)d forespørgsler har ingen nøgleudveksling i loggen"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "%(num)d anmodning passede ikke til nogen rute, så den afgør intet"
+msgstr[1] "%(num)d anmodninger passede ikke til nogen rute, så de afgør intet"
 
 #, python-format
 msgid ""
@@ -2271,6 +2305,20 @@ msgstr ""
 "Melder en app om en certifikat- eller forbindelsesfejl? Dens enhed er "
 "sandsynligvis for gammel. Tryk på Skift, og lad det site acceptere ældre "
 "enheder."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"En tidligere version udelod op til %(num)d anmodning mere på dage, hvis log "
+"er væk. Ruten blev ikke noteret"
+msgstr[1] ""
+"En tidligere version udelod op til %(num)d anmodninger mere på dage, hvis "
+"log er væk. Ruterne blev ikke noteret"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -8032,9 +8080,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "Modul"
 
-msgid "Monitoring"
-msgstr "Overvågning"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -12170,6 +12215,10 @@ msgstr "Søg i certifikater…"
 
 msgid "Search docker routes…"
 msgstr "Søg i Docker-ruter…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Søgemaskiner ville ikke længere kunne nå: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Søg i entrypoints, resolvere, plugins…"
@@ -16870,6 +16919,9 @@ msgstr "Opgradering påkrævet"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Opgraderinger"
+
+msgid "Uptime monitor"
+msgstr "Oppetidsmonitor"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -22073,21 +22125,6 @@ msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} forespørgsel i en TLS-profilkonflikt"
 msgstr[1] "{n} forespørgsler i en TLS-profilkonflikt"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} forespørgsel passede ikke til nogen rute, {classic} af dem uden post-"
-"kvante-kryptering. Sandsynligvis bots, så de afgør ikke noget."
-msgstr[1] ""
-"{n} forespørgsler passede ikke til nogen rute, {classic} af dem uden post-"
-"kvante-kryptering. Sandsynligvis bots, så de afgør ikke noget."
 
 #. Used in the browser
 #, python-brace-format

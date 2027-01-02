@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -666,9 +666,37 @@ msgstr[0] ""
 "니다"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"인터넷에서 온 요청 %(num)d개가 스캐너로 보여 판단에 넣지 않았습니다. 액세스 "
+"로그에서 확인할 수 있습니다"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"인터넷에서 온 요청 %(num)d개가 스캐너로 보여 판단에 넣지 않았습니다. 액세스 "
+"로그에서 확인할 수 있습니다, 라우트: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "요청 %(num)d개는 로그에 키 교환이 없습니다"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] ""
+"요청 %(num)d개가 어떤 라우트와도 일치하지 않아 판단에 넣지 않았습니다"
 
 #, python-format
 msgid ""
@@ -2231,6 +2259,17 @@ msgid ""
 msgstr ""
 "앱에 인증서 또는 연결 오류가 표시되나요? 기기가 너무 오래되었을 가능성이 큽니"
 "다. 변경을 누르고 그 사이트에서 오래된 기기를 허용하세요."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"이전 버전이 로그가 더 이상 없는 날짜에 최대 %(num)d개의 요청을 더 제외했습니"
+"다. 라우트는 기록되지 않았습니다"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -7890,9 +7929,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "모듈"
 
-msgid "Monitoring"
-msgstr "모니터링"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -11970,6 +12006,10 @@ msgstr "인증서 검색…"
 
 msgid "Search docker routes…"
 msgstr "Docker 라우트 검색…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "검색 엔진이 더 이상 접근할 수 없게 되는 라우트: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "엔트리포인트, 리졸버, 플러그인 검색…"
@@ -16593,6 +16633,9 @@ msgstr "업그레이드 필요"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "업그레이드"
+
+msgid "Uptime monitor"
+msgstr "업타임 모니터"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -21530,18 +21573,6 @@ msgstr[0] ""
 msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "TLS 프로필 충돌 요청 {n}개"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"요청 {n}개가 어떤 라우트와도 일치하지 않았으며, 그중 {classic}개는 양자 내성 "
-"암호화가 없었습니다. 봇일 가능성이 높아 판단에 반영하지 않습니다."
 
 #. Used in the browser
 #, python-brace-format

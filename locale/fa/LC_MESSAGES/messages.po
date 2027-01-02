@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -663,10 +663,46 @@ msgstr[1] ""
 "%(num)d درخواست بدون رمزنگاری پساکوانتومی آمدند. آن کلاینت‌ها رد می‌شدند"
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بود، بنابراین در نتیجه اثری ندارد. آن "
+"را در لاگ دسترسی پیدا می‌کنید"
+msgstr[1] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بودند، بنابراین در نتیجه اثری ندارند. "
+"آن‌ها را در لاگ دسترسی پیدا می‌کنید"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بود، بنابراین در نتیجه اثری ندارد. آن "
+"را در لاگ دسترسی پیدا می‌کنید، در این مسیر: %(names)s"
+msgstr[1] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بودند، بنابراین در نتیجه اثری ندارند. "
+"آن‌ها را در لاگ دسترسی پیدا می‌کنید، در این مسیرها: %(names)s"
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
 msgstr[0] "%(num)d درخواست در لاگ تبادل کلید ندارد"
 msgstr[1] "%(num)d درخواست در لاگ تبادل کلید ندارند"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] ""
+"%(num)d درخواست با هیچ مسیری مطابق نبود، بنابراین در نتیجه اثری ندارد"
+msgstr[1] ""
+"%(num)d درخواست با هیچ مسیری مطابق نبودند، بنابراین در نتیجه اثری ندارند"
 
 #, python-format
 msgid ""
@@ -2280,6 +2316,20 @@ msgid ""
 msgstr ""
 "برنامه‌ای خطای گواهی یا اتصال نشان می‌دهد؟ دستگاه آن احتمالاً خیلی قدیمی است. "
 "«تغییر» را بزنید و بگذارید آن سایت دستگاه‌های قدیمی را بپذیرد."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"نسخه‌ای قدیمی‌تر تا %(num)d درخواست دیگر را در روزهایی که لاگشان دیگر نیست "
+"کنار گذاشت. مسیر را یادداشت نکرد"
+msgstr[1] ""
+"نسخه‌ای قدیمی‌تر تا %(num)d درخواست دیگر را در روزهایی که لاگشان دیگر نیست "
+"کنار گذاشت. مسیرها را یادداشت نکرد"
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -8015,9 +8065,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr "ماژول"
 
-msgid "Monitoring"
-msgstr "پایش"
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -12142,6 +12189,10 @@ msgstr "جستجوی گواهی‌ها…"
 
 msgid "Search docker routes…"
 msgstr "جستجوی مسیرهای docker…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "موتورهای جستجو دیگر به این‌ها نمی‌رسند: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "جستجوی نقاط ورود، ریزالورها، افزونه‌ها…"
@@ -16848,6 +16899,9 @@ msgstr "نیاز به ارتقا"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "اتصال‌های Upgrade"
+
+msgid "Uptime monitor"
+msgstr "پایش در دسترس بودن"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -22030,21 +22084,6 @@ msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
 msgstr[0] "{n} درخواست در تداخل پروفایل TLS"
 msgstr[1] "{n} درخواست در تداخل پروفایل TLS"
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgstr[0] ""
-"{n} درخواست با هیچ مسیری مطابقت نداشت، {classic} مورد از آن‌ها بدون رمزنگاری "
-"پساکوانتومی. احتمالاً ربات هستند، بنابراین تعیین‌کننده نیستند."
-msgstr[1] ""
-"{n} درخواست با هیچ مسیری مطابقت نداشتند، {classic} مورد از آن‌ها بدون "
-"رمزنگاری پساکوانتومی. احتمالاً ربات هستند، بنابراین تعیین‌کننده نیستند."
 
 #. Used in the browser
 #, python-brace-format

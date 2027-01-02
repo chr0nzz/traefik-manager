@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 22:45-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -554,8 +554,34 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)d request has no key exchange in the log"
 msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2009,6 +2035,16 @@ msgid ""
 "An app reports a certificate or connection error? Its device is probably too "
 "old. Press Change and let that site accept older devices."
 msgstr ""
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "An entry point named %(name)s already exists"
@@ -7397,9 +7433,6 @@ msgctxt "setting"
 msgid "Module"
 msgstr ""
 
-msgid "Monitoring"
-msgstr ""
-
 #. Used in the browser
 msgctxt "group"
 msgid "Monitoring"
@@ -11157,6 +11190,10 @@ msgid "Search certificates…"
 msgstr ""
 
 msgid "Search docker routes…"
+msgstr ""
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
 msgstr ""
 
 msgid "Search entrypoints, resolvers, plugins…"
@@ -15168,6 +15205,9 @@ msgstr ""
 #. Used in the browser
 msgctxt "button"
 msgid "Upgrades"
+msgstr ""
+
+msgid "Uptime monitor"
 msgstr ""
 
 #, python-format
@@ -20135,17 +20175,6 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} request in a TLS profile conflict"
 msgid_plural "{n} requests in a TLS profile conflict"
-msgstr[0] ""
-msgstr[1] ""
-
-#. Used in the browser
-#, python-brace-format
-msgid ""
-"{n} request matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
-msgid_plural ""
-"{n} requests matched no route, {classic} of them without post-quantum "
-"encryption. Probably bots, so they do not decide."
 msgstr[0] ""
 msgstr[1] ""
 
