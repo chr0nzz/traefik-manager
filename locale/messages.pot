@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 19:34-0500\n"
+"POT-Creation-Date: 2027-01-01 21:18-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -639,6 +639,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(one)s; %(more)s"
+msgstr ""
+
+#, python-format
 msgid ""
 "%(original)s matches more than one certificate store, so this backup "
 "cannot be restored safely"
@@ -710,6 +714,22 @@ msgstr ""
 
 #, python-format
 msgid "%(server)s: %(message)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than "
+"before, so it uses the profile default now"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back"
+" when you enable it"
+msgstr ""
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
 msgstr ""
 
 #, python-format
@@ -9338,9 +9358,8 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Post-quantum only is off. These sites had a TLS profile of your own that "
-"is gone or accepts more than before, so they use the profile default now:"
-" %(sites)s"
+"Post-quantum only is off. Some sites did not get their own TLS profile "
+"back. %(sites)s"
 msgstr ""
 
 #. Used in the browser

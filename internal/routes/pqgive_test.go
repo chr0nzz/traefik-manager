@@ -132,3 +132,80 @@ func disk(t *testing.T, path string) string {
 	}
 	return string(raw)
 }
+
+func applied(t *testing.T, env *EditEnv, res *EditResult, err error) *EditResult {
+	t.Helper()
+	if err != nil || res.Status != 200 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	if err := res.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if res.SaveDisabled {
+		env.Disabled = res.DisabledAfter
+	}
+	if res.SaveLedger {
+		env.Ledger = res.LedgerAfter
+	}
+	return res
+}
+
+func TestADisabledSiteGetsItsProfileBackWhenItIsEnabled(t *testing.T) {
+	for name, tc := range map[string]struct {
+		clean, weak, strict bool
+	}{"after off": {}, "after the clean-up": {clean: true}, "its profile is weaker by then": {weak: true}, "strict is on": {strict: true}} {
+		env, paths, _ := giveOn(t, "modern")
+		pqRun(t, env, pqIn(PQConfirm, paths, nil))
+		res, err := Toggle(env, "bank", false)
+		applied(t, env, res, err)
+		if !tc.strict {
+			if plan := pqRun(t, env, pqIn(PQOff, paths, nil)); !slices.Equal(plan.Lost, []string{"bank (modern)"}) || !strings.Contains(plan.LostWhy[0].ID, "is disabled") {
+				t.Errorf("%s: %v", name, plan.Lost)
+			}
+		}
+		if tc.clean {
+			if plan := pqRun(t, env, pqIn(PQUnkeep, paths, func(in *PQOnlyInput) { in.Force = true })); len(plan.Lost) != 1 {
+				t.Errorf("%s: the clean-up names it too: %v", name, plan.Lost)
+			}
+		}
+		if tc.weak {
+			rewrite(t, paths[0], "modern: {minVersion: VersionTLS13}", "modern: {minVersion: VersionTLS12}")
+		}
+		res, err = Toggle(env, "bank", true)
+		res = applied(t, env, res, err)
+		now, old := flat(paths), rowMap(pqRow(env.Ledger, ""), "old")
+		if got := strings.Contains(now, "options:modern"); got == (tc.weak || tc.strict) || (res.Body["warnings"] != nil) != tc.weak || (len(old) > 0) != tc.strict {
+			t.Errorf("%s: %v %v\n%s", name, res.Body, old, readAll(paths))
+		}
+		if tc.clean && len(env.Ledger) != 0 {
+			t.Errorf("%s: nothing is left to remember: %v", name, env.Ledger)
+		}
+		if !tc.clean && !tc.weak && !tc.strict && !slices.Equal(NoteOf(env.Ledger, "").Returned, []string{"bank"}) {
+			t.Errorf("%s: %v", name, env.Ledger)
+		}
+		if tc.strict {
+			if plan := pqRun(t, env, pqIn(PQOff, paths, nil)); len(plan.Lost) > 0 || !strings.Contains(flat(paths), "options:modern") {
+				t.Errorf("%s: %v", name, plan.Lost)
+			}
+		}
+	}
+}
+
+func TestAMissingSiteIsNamedAndNotForgotten(t *testing.T) {
+	const line = "    bank: {rule: b, service: s, tls: {}}\n"
+	for _, again := range []bool{true, false} {
+		env, paths, text := giveOn(t, "modern")
+		pqRun(t, env, pqIn(PQConfirm, paths, nil))
+		rewrite(t, paths[0], line, "")
+		if plan := pqRun(t, env, pqIn(PQOff, paths, nil)); len(plan.Lost) != 1 || !strings.Contains(plan.LostWhy[0].ID, "not found") {
+			t.Errorf("%v", plan.Lost)
+		}
+		if again {
+			rewrite(t, paths[0], "    film:", line+"    film:")
+		}
+		plan := pqRun(t, env, pqIn(PQUnkeep, paths, func(in *PQOnlyInput) { in.Force = true }))
+		if again && (len(plan.Lost) > 0 || disk(t, paths[0]) != text) || !again && len(plan.Lost) != 1 || len(env.Ledger) != 0 {
+			t.Errorf("there again %v: %v %v\n%s", again, plan.Lost, env.Ledger, readAll(paths))
+		}
+	}
+}

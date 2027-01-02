@@ -850,7 +850,8 @@ function _pqWhere() {
 
 function pqReadyReset() {
     _pq.seq++;
-    if (_pqHeld()) showToast(_pq.step === 'answer' || _pq.run?.sent ? t('Post-quantum only is on and waits for your answer') : t('Not finished. The sites that accept older devices are ready, and nothing is post-quantum only yet.'), 'error');
+    const gone = _pq.server && typeof _agentList !== 'undefined' && !_agentList.some(a => String(a.id) === _pq.server);
+    if (_pqHeld() && !gone) showToast(_pq.step === 'answer' || _pq.run?.sent ? t('Post-quantum only is on and waits for your answer') : t('Not finished. The sites that accept older devices are ready, and nothing is post-quantum only yet.'), 'error');
     clearInterval(_pq.timer);
     Object.assign(_pq, { card: null, error: '', said: null, step: '', run: null, over: null, load: null });
     pqClose();
@@ -869,6 +870,7 @@ function _pqLoad() { return _pq.load = _pqFetch(); }
 
 async function _pqFetch() {
     const seq = ++_pq.seq;
+    _pq.server = String(_tlsSrv() || '');
     let data;
     try { data = await _pqAsk({}); } catch (e) { data = { ok: false, error: _netErrText(e, t('Could not load this part')) }; }
     if (seq !== _pq.seq) return _pq.load;

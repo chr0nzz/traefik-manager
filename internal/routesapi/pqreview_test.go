@@ -104,7 +104,7 @@ func TestTurningOffGivesAnOwnProfileBack(t *testing.T) {
 			os.WriteFile(path, []byte(strings.Replace(string(text), "    mine:", "    renamed:", 1)), 0o644)
 		}
 		code, _, raw := h.step("off", nil)
-		if code != 200 || strings.Contains(raw, `"lost":["lax (mine)"]`) != gone || strings.Contains(raw, "lostText") != gone || strings.Contains(h.files()[0], "options: mine") == gone {
+		if code != 200 || strings.Contains(raw, `"lost":["lax (mine)"]`) != gone || strings.Contains(raw, "Some sites did not get their own TLS profile back. lax: its TLS profile mine is gone") != gone || strings.Contains(h.files()[0], "options: mine") == gone {
 			t.Fatalf("gone %v: %d %s\n%s", gone, code, raw, h.files()[0])
 		}
 		if gone {

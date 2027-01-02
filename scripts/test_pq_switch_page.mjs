@@ -277,6 +277,20 @@ const run = async () => {
     check(calls.length === 2 && calls[0].sent.server === '' && dock === false && !x._pq.step, 'another server is chosen meanwhile: nothing is sent to it', calls);
     wide = false;
 
+    const agents = c._agentList;
+    for (const [there, want] of [[true, 1], [false, 0]]) {
+        c._agentList = there ? [{ id: 'a1', name: 'edge' }] : [];
+        server = 'a1';
+        answers = [card({ state: 'on', left: 40 })];
+        await x._pqLoad();
+        x._pq.step = 'answer';
+        toasts.length = 0;
+        server = '';
+        x.pqReadyReset();
+        check(toasts.length === want, there ? 'another server is chosen: the open question is named' : 'the agent was removed: no question is left', toasts);
+    }
+    c._agentList = agents;
+
     server = 'a1';
     answers = [];
     const late = x._pqLoad();
