@@ -1,0 +1,58 @@
+[
+ {
+  "at": 1372,
+  "is": {
+   "caller": "c5",
+   "path": "/api/agents/a1",
+   "request": "1424 test_agent_url_changes.py",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"link_note\":\"The new address did not answer. Traefik Manager looks at it again by itself\",\"ok\":true,\"pq_link\":\"\"}\n"
+  },
+  "why": "a new HTTPS address is looked at without the key before it is saved, and the answer says what was found"
+ },
+ {
+  "at": 1373,
+  "is": {
+   "caller": "c56",
+   "path": "/api/agents/a1",
+   "request": "1425 test_agent_url_changes.py",
+   "setting": "s24"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"link_note\":\"The new address did not answer. Traefik Manager looks at it again by itself\",\"ok\":true,\"pq_link\":\"\"}\n"
+  },
+  "why": "a new HTTPS address is looked at without the key before it is saved, and the answer says what was found"
+ },
+ {
+  "at": 1387,
+  "is": {
+   "caller": "c28",
+   "path": "/api/agents/a1",
+   "request": "1439 test_agent_url_changes.py",
+   "setting": "s23"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"link_note\":\"The new address did not answer. Traefik Manager looks at it again by itself\",\"ok\":true,\"pq_link\":\"\"}\n"
+  },
+  "why": "a new HTTPS address is looked at without the key before it is saved, and the answer says what was found"
+ },
+ {
+  "at": 1460,
+  "is": {
+   "caller": "c1",
+   "path": "/api/agents/a1",
+   "request": "1516 test_agent_url_validation.py",
+   "setting": "s0"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"link_note\":\"The new address did not answer. Traefik Manager looks at it again by itself\",\"ok\":true,\"pq_link\":\"\"}\n"
+  },
+  "why": "a new HTTPS address is looked at without the key before it is saved, and the answer says what was found"
+ }
+]
