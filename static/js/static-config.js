@@ -79,7 +79,11 @@ function _confirmWith(o) {
         const before = document.activeElement, box = overlay && overlay.firstElementChild;
         if (overlay) overlay.style.display = 'flex';
         if (box) {
-            for (const [name, value] of [['role', 'alertdialog'], ['aria-modal', 'true'], ['aria-labelledby', 'customConfirmTitle'], ['aria-describedby', 'customConfirmMsg'], ['tabindex', '-1']]) box.setAttribute(name, value);
+            box.setAttribute('role', 'alertdialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-labelledby', 'customConfirmTitle');
+            box.setAttribute('aria-describedby', 'customConfirmMsg');
+            box.setAttribute('tabindex', '-1');
             box.style.outline = 'none';
             box.focus({ preventScroll: true });
         }
