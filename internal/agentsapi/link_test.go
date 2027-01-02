@@ -28,6 +28,13 @@ type linkAgent struct {
 	curves  []tls.CurveID
 	version string
 	keys    []string
+	calls   int
+}
+
+func (l *linkAgent) looks() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.calls
 }
 
 func (l *linkAgent) offers(version string, curves ...tls.CurveID) {
@@ -49,6 +56,9 @@ func newLinkAgent(t *testing.T) (*linkAgent, *rig) {
 	l.srv = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		l.mu.Lock()
 		defer l.mu.Unlock()
+		if r.URL.Path == "/health" {
+			l.calls++
+		}
 		if key := r.Header.Get("X-Api-Key"); key != "" {
 			l.keys = append(l.keys, r.URL.Path)
 		}
@@ -187,6 +197,11 @@ func TestTheSettingOfALink(t *testing.T) {
 	if code := move("https://agent.invalid", ""); code != 200 || r.link(t) != "" {
 		t.Errorf("%d", code)
 	}
+	if code := move("https://agent2.invalid", `,"pq_link":"require"`); code != 200 || move("https://agent3.invalid", "") != 200 || r.link(t) != agentstore.LinkStrong {
+		t.Errorf("a new address that does not answer drops nothing: %q", r.link(t))
+	}
+	move("http://10.0.0.9:8090", "")
+	move("https://agent.invalid", "")
 	r.api.judgeLinks(t.Context(), nil, nil)
 	if r.link(t) != "" {
 		t.Error("an agent nobody reaches is asked again later")
@@ -223,5 +238,34 @@ func TestManyAgentsAreLookedAtTogether(t *testing.T) {
 	}
 	if done != 58 || took > 9*time.Second || l.took() != "" {
 		t.Errorf("%d decided in %s", done, took)
+	}
+}
+
+func TestANewAddressIsLookedAtBeforeTheKey(t *testing.T) {
+	for name, tc := range map[string]struct {
+		curve      tls.CurveID
+		link, note string
+	}{
+		"post-quantum": {tls.X25519MLKEM768, agentstore.LinkStrong, "only sent over it"},
+		"classic":      {tls.X25519, agentstore.LinkAny, "also accepts older encryption now"},
+	} {
+		l, r := newLinkAgent(t)
+		list, _ := r.api.Agents.Load()
+		key, url := list[0].Text("api_key"), list[0].Text("url")
+		r.do("PUT", "/api/agents/a1", `{"pq_link":"require"}`)
+		if w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":"https://agent.invalid","current_api_key":%q}`, key)); w.Code != 200 || !strings.Contains(w.Body.String(), "did not answer") || r.link(t) != agentstore.LinkStrong {
+			t.Errorf("%s: %d %s %q", name, w.Code, w.Body, r.link(t))
+		}
+		l.offers("2.0.0", tc.curve)
+		if w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":"wrong"}`, url)); w.Code != 403 || l.looks() != 0 {
+			t.Errorf("%s: nobody looks at an address without the key of the agent: %d, %d looks", name, w.Code, l.looks())
+		}
+		w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q}`, url, key))
+		if w.Code != 200 || !strings.Contains(w.Body.String(), tc.note) || r.link(t) != tc.link || l.looks() != 1 || l.took() != "" {
+			t.Errorf("%s: %d %s, %q, %d looks", name, w.Code, w.Body, r.link(t), l.looks())
+		}
+		if got := r.asked(t, "proxy/a1/traefik/version"); got["http"] != 200 || l.took() == "" {
+			t.Errorf("%s: the first call afterwards: %v", name, got)
+		}
 	}
 }

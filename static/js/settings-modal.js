@@ -2912,7 +2912,7 @@ async function saveAgentIdentity() {
         _agEditOrig = { name, url };
         document.getElementById('agEditKey').value = '';
         _agentIdentityChanged();
-        msg.textContent = tc('label', 'Saved');
+        msg.textContent = data.link_note || tc('label', 'Saved');
         msg.style.color = 'var(--green)';
         refreshAgentRegistry();
     } catch (e) {

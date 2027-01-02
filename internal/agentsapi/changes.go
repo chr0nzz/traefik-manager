@@ -443,6 +443,11 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 	if target == nil {
 		return notFound(c)
 	}
+	done := map[string]any{"ok": true}
+	if link != nil && *link == "" {
+		*link, done["link_note"] = a.lookFirst(c, *target, text(d, "url", ""))
+		done["pq_link"] = *link
+	}
 	apply(target, d)
 	if link != nil {
 		target.Set(agentstore.Link, *link)
@@ -450,7 +455,7 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 	if err := a.Agents.Save(agents); err != nil {
 		return a.failed(c, err)
 	}
-	return answer(200, map[string]any{"ok": true})
+	return answer(200, done)
 }
 
 func linkChange(c *gate.Call, target *agentstore.Agent, d yamlrt.Map) (*string, *gate.Reply) {
@@ -474,6 +479,25 @@ func linkChange(c *gate.Call, target *agentstore.Agent, d yamlrt.Map) (*string, 
 		return &link, nil
 	}
 	return nil, nil
+}
+
+func (a *API) lookFirst(c *gate.Call, old agentstore.Agent, url string) (link, note string) {
+	strong := old.Text(agentstore.Link) == agentstore.LinkStrong
+	if !strings.HasPrefix(url, "https://") {
+		if strong {
+			return "", tr(c, "The new address uses HTTP, so the key of this agent is no longer limited to post-quantum encryption")
+		}
+		return "", ""
+	}
+	switch link = a.judgeLink(c.Request().Context(), url); {
+	case link == agentstore.LinkStrong:
+		return link, tr(c, "The new address offers post-quantum encryption, so the key of this agent is only sent over it")
+	case link == agentstore.LinkAny:
+		return link, tr(c, "The new address does not offer post-quantum encryption, or the agent is older than version 2. So this agent also accepts older encryption now")
+	case strong:
+		return agentstore.LinkStrong, tr(c, "The new address did not answer. The key of this agent is still only sent over post-quantum encryption")
+	}
+	return "", tr(c, "The new address did not answer. Traefik Manager looks at it again by itself")
 }
 
 func yamlText(d yamlrt.Map, key string) (string, bool) {
