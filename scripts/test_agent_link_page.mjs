@@ -9,23 +9,27 @@ const piece = (s, from, to) => s.slice(s.indexOf(from), s.indexOf(to, s.indexOf(
 let fails = 0;
 const check = (ok, label, got) => { if (!ok) { fails++; console.error('FAIL', label, JSON.stringify(got)?.slice(0, 700)); } };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const button = { dataset: {}, focus() {} };
-const box = { innerHTML: '', querySelector: () => { const m = box.innerHTML.match(/data-agent-link="(\w+)"/); button.dataset.agentLink = m?.[1]; return m ? button : null; } };
+let active = null, due = null, shown = true, clock = 1e6;
+const asks = [], classes = new Set();
+const button = { dataset: {}, focus() { active = button; } };
+const box = { isConnected: true, getClientRects: () => (shown ? [1] : []), contains: e => e === button, set innerHTML(v) { this.text = v; active = null; }, get innerHTML() { return this.text || ''; }, querySelector: () => { const m = box.innerHTML.match(/data-agent-link="(\w+)"/); button.dataset.agentLink = m?.[1]; return m ? button : null; } };
 let bar = null, sent = [], tabs = 0, now = 'a1', ok = true;
-const main = { insertAdjacentHTML: (_w, html) => { bar = { html, dataset: {}, button: {}, querySelector: () => bar.button, remove() { bar = null; } }; } };
-let yes = true;
+const main = { classList: { toggle: (n, on) => (on ? classes.add(n) : classes.delete(n)) }, insertAdjacentHTML: (_w, html) => { bar = { html, dataset: {}, button: {}, querySelector: () => bar.button, remove() { bar = null; } }; } };
+let yes = true, warned = 0;
 const asked = [];
 const c = vm.createContext({
-    decodeURIComponent, encodeURIComponent, JSON, String,
-    document: { getElementById: id => (id === 'agentLinkBar' ? bar : id === 'agent-link-a1' ? box : null), querySelector: () => main },
-    _serverNow: () => now, _tmAppPath: x => x, _csrfHeaders: () => ({}), _agentRegistry: { a1: {} }, switchTab: () => { tabs++; }, _activeTab: 'services', showToast() {}, pingAgent() {}, _confirmWith: async o => { asked.push(o); return { ok: yes }; },
+    _agentSubLine: () => 'offline', _warnIfAgentUnreachable: () => { warned++; }, tc: (_c, x) => x, window: {},
+    decodeURIComponent, encodeURIComponent, JSON, String, Date: { now: () => clock }, setTimeout: f => { due = f; return 1; }, clearTimeout: () => { due = null; },
+    _agentHealthInfo: {}, _agentHealthCache: {}, _renderDrawerServerList() {},
+    document: { get activeElement() { return active; }, getElementById: id => (id === 'agentLinkBar' ? bar : id === 'agent-link-a1' ? box : null), querySelector: () => main },
+    _serverNow: () => now, _tmAppPath: x => x, _csrfHeaders: () => ({}), _agentRegistry: { a1: {} }, switchTab: () => { tabs++; }, _activeTab: 'services', showToast() {}, pingAgent() {}, _confirmWith: async o => { asked.push(o); active = null; return { ok: yes }; },
     t: s => s, th: esc, _esc: esc, _errText: async () => 'no', _netErrText: (_e, s) => s,
-    fetch: async (url, init) => { sent.push([url, JSON.parse(init.body).pq_link]); return { ok }; },
+    fetch: async (url, init) => { if (!init) { asks.push(url); return { ok }; } sent.push([url, JSON.parse(init.body).pq_link]); return { ok }; },
 });
-vm.runInContext(piece(read('core.js'), 'function _agentLinkSeen(', 'function _serverOffline('), c);
+vm.runInContext(piece(read('core.js'), 'const _agentLink = {}', 'function _serverOffline('), c);
 vm.runInContext(piece(read('settings-modal.js'), 'function _agentLinkDraw(', 'async function pingAgent('), c);
 const draw = (a, d) => { c._agentLinkDraw({ id: 'a1', url: 'https://x', ...a }, d); return box.innerHTML; };
-const answer = (status, body) => ({ status, clone: () => ({ json: async () => body }) });
+const answer = (status, body) => ({ status, ok: status < 400, clone: () => ({ json: async () => body }) });
 const settle = () => new Promise(r => setTimeout(r, 2));
 
 const run = async () => {
@@ -59,12 +63,53 @@ const run = async () => {
     c._agentLinkSeen('/api/agents/a1/health', answer(200, { ok: true }));
     await settle();
     check(bar === null, 'and gone when it is back', bar);
+    check(c._agentHealthInfo.a1.ok === true && c._agentHealthCache.a1 === 'var(--green)' && !classes.size, 'the server list and the page follow', [c._agentHealthInfo, [...classes]]);
+
+    const seen = async (url, res) => { clock += 20000; asks.length = 0; c._agentLinkSeen(url, res); await settle(); return asks.join(); };
+    const question = '/api/agents/a1/health';
+    check(await seen('/api/routes/health?agent_id=a1', answer(200, { link: 'refused', routes: {} })) === question, 'the check that runs anyway knows it: look once', asks);
+    check(await seen('/api/routes/health?agent_id=a1', answer(200, { routes: {} })) === '', 'nothing new, no question', asks);
+    await seen(question, answer(200, { ok: false, reason: 'not_post_quantum' }));
+    check(c.window._agentSubLine({ id: 'a1' }) === 'Refused' && c.window._agentSubLine({ id: 'a9' }) === 'offline', 'refused is not offline', 0);
+    c.window._warnIfAgentUnreachable({ id: 'a1' });
+    check(warned === 0, 'no second message about it', warned);
+    check(bar !== null && classes.has('agent-refused'), 'everything else on the page is quiet', [...classes]);
+    check(await seen('/api/routes/health?agent_id=a1', answer(200, { link: 'refused', routes: {} })) === '', 'known already', asks);
+    check(await seen('/api/routes/health?agent_id=a1', answer(200, { routes: {} })) === question, 'it is back: look once', asks);
+    check(await seen('/api/agents/proxy/a1/configs', answer(200, {})) === question, 'a good answer: look once', asks);
+    c._agentLinkSeen('/api/agents/proxy/a1/configs', answer(200, {}));
+    await settle();
+    check(asks.length === 1, 'not for every answer', asks);
+    const loads = tabs;
+    await seen(question, answer(200, { ok: true }));
+    check(bar === null && !classes.size && tabs === loads + 1, 'gone without a reload, and the tab loads again', [bar, tabs]);
+
     c._agentLinkSeen('/api/agents/a2/health', answer(200, { ok: false, reason: 'not_post_quantum' }));
     c._agentLinkSeen('/api/x', answer(502, { error: 'down' }));
     now = '';
     c._agentLinkSeen('/api/x', answer(502, { reason: 'not_post_quantum' }));
     await settle();
     check(bar === null, 'another agent, another error, the Host', bar);
+    now = 'a1';
+    draw({}, { ok: true, link: 'pq' });
+    check(box.innerHTML.includes('Being checked') && !box.innerHTML.includes('also accepts') && !box.innerHTML.includes('data-agent-link') && !!due, 'a new agent is being checked', box.innerHTML);
+    draw({}, { ok: true, link: 'pq', pq_link: 'require' });
+    check(box.innerHTML.includes('only sent over') && box.innerHTML.includes('aria-checked="true"') && box.innerHTML.includes('agent-link-name-a1 agent-name-a1'), 'decided meanwhile, and the switch names the agent', box.innerHTML);
+    draw({}, { ok: false, error: 'down' });
+    check(box.innerHTML.includes('Connection not known') && !box.innerHTML.includes('also accepts') && box.innerHTML.includes('<p class=""></p>'), 'never reached: no guess', box.innerHTML);
+    draw({ pq_link: 'require' }, { link: 'pq' });
+    active = button;
+    await button.onclick();
+    check(active === button, 'the focus is back after the question', active);
+    yes = false;
+    active = button;
+    await button.onclick();
+    check(active === button, 'and after Cancel', active);
+    yes = true;
+    draw({ pq_link: 'allow' }, { link: 'pq' });
+    active = button;
+    draw({ pq_link: 'allow' }, { link: 'pq' });
+    check(active === button, 'and when the card is drawn again', active);
     if (fails) process.exit(1);
     console.log('agent link: all checks passed');
 };

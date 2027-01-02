@@ -843,15 +843,19 @@ async function deleteTlsOption(name, configFile, force) {
 
 const _pq = { seq: 0, card: null, error: '', said: null, step: '', draft: null, look: null, failed: null, before: [], end: 0, timer: null, proof: null, aside: false, title: '', turn: null, run: null, over: null, load: null };
 
-function _pqWhere() {
-    const id = _tlsSrv(), list = typeof _agentList !== 'undefined' && Array.isArray(_agentList) ? _agentList : [];
+function _pqWhere(server) {
+    const id = server ?? _tlsSrv(), list = typeof _agentList !== 'undefined' && Array.isArray(_agentList) ? _agentList : [];
     return id ? String((list.find(a => String(a.id) === id) || {}).name || id) : tc('button', 'Host');
+}
+
+function _pqNamed(server, text) {
+    return typeof _agentList !== 'undefined' && _agentList.length ? t('{name}: {text}', { name: _pqWhere(server), text }) : text;
 }
 
 function pqReadyReset() {
     _pq.seq++;
     const gone = _pq.server && typeof _agentList !== 'undefined' && !_agentList.some(a => String(a.id) === _pq.server);
-    if (_pqHeld() && !gone) showToast(_pq.step === 'answer' || _pq.run?.sent ? t('Post-quantum only is on and waits for your answer') : t('Not finished. The sites that accept older devices are ready, and nothing is post-quantum only yet.'), 'error');
+    if (_pqHeld() && !gone) showToast(_pqNamed(_pq.server || '', _pq.step === 'answer' || _pq.run?.sent ? t('Post-quantum only is on and waits for your answer') : t('Not finished. The sites that accept older devices are ready, and nothing is post-quantum only yet.')), 'error');
     clearInterval(_pq.timer);
     Object.assign(_pq, { card: null, error: '', said: null, step: '', run: null, over: null, load: null });
     pqClose();
@@ -978,7 +982,7 @@ function _pqShow(step, title, body, foot, bars) {
     _pqPlaces();
     const panel = document.getElementById('pqPanel'), grip = panel.querySelector('.detail-panel-sizer'), at = document.activeElement;
     const open = panel.classList.contains('open'), mine = !open || !_detailDockActive() || !at || at === document.body || panel.contains(at);
-    if (_pq.aside && step !== 'run') showToast(title, step === 'answer' ? 'success' : 'error');
+    if (_pq.aside && step !== 'run') showToast(_pqNamed(_tlsSrv(), title), step === 'answer' ? 'success' : 'error');
     Object.assign(_pq, { step, title, turn: {} });
     panel.innerHTML = `<div class="pqw-top"><b>${th('Post-quantum only')} · ${_esc(_pqWhere())}</b>${_pqHeld() ? '' : `<button type="button" class="btn-icon" data-pq="close" aria-label="${_esc(tc('button', 'Close'))}"><i class="ph-bold ph-x text-base"></i></button>`}</div>`
         + (bars ? `<div class="pqw-steps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= bars ? 'on' : ''}"></i>`).join('')}</div>` : '')

@@ -249,7 +249,7 @@ const run = async () => {
     comeBack();
     await aside;
     await settle();
-    check(!node('pqPanel').classList.contains('open') && toasts.join() === 'It is on. Does everything work?' && node('pqCard').innerHTML.includes('pqCardLeft') && node('pqCard').innerHTML.includes('data-pq="answer"'), 'the question does not cover the other panel, a message and the card tell', [toasts, node('pqCard').innerHTML]);
+    check(!node('pqPanel').classList.contains('open') && toasts.join() === 'Host: It is on. Does everything work?' && node('pqCard').innerHTML.includes('pqCardLeft') && node('pqCard').innerHTML.includes('data-pq="answer"'), 'the question does not cover the other panel, a message and the card tell', [toasts, node('pqCard').innerHTML]);
     clock += 10000;
     timers.forEach(f => f());
     check(node('pqLeft').textContent === '50', 'the countdown goes on', node('pqLeft').textContent);
@@ -287,7 +287,7 @@ const run = async () => {
         toasts.length = 0;
         server = '';
         x.pqReadyReset();
-        check(toasts.length === want, there ? 'another server is chosen: the open question is named' : 'the agent was removed: no question is left', toasts);
+        check(toasts.length === want && (!want || toasts[0].startsWith('edge: ')), there ? 'another server is chosen: the open question is named' : 'the agent was removed: no question is left', toasts);
     }
     c._agentList = agents;
 

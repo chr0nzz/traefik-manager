@@ -351,26 +351,63 @@ function _serverNow() {
     return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
 }
 
+const _agentLink = {}, _agentLinkAsked = {};
+
 function _agentLinkSeen(input, res) {
     const path = typeof input === 'string' ? _tmAppPath(input) : '', health = path.match(/^\/api\/agents\/([^/?]+)\/health$/);
-    if (res.status !== 502 && !health) return;
-    const server = health ? decodeURIComponent(health[1]) : _serverNow();
+    const proxied = path.match(/^\/api\/agents\/proxy\/([^/?]+)\//), checked = path.match(/^\/api\/routes\/health\?agent_id=([^&]+)/);
+    const named = health || proxied || checked, server = named ? decodeURIComponent(named[1]) : _serverNow();
+    if (!server) return;
+    if (proxied && res.ok) { if (_agentLink[server]) _agentLinkAsk(server); return; }
+    if (res.status !== 502 && !health && !(checked && res.ok)) return;
     res.clone().json().then(d => {
-        if (!server || server !== _serverNow()) return;
-        if (d && d.reason === 'not_post_quantum') agentLinkBar(server);
-        else if (health && d && d.ok) agentLinkBar('');
+        if (!d) return;
+        if (health) _agentHealthSeen(server, d);
+        if (checked && res.ok) { if ((d.link === 'refused') !== !!_agentLink[server]) _agentLinkAsk(server); }
+        else if (d.reason === 'not_post_quantum') _agentLinkSet(server, true);
+        else if (health && d.ok) _agentLinkSet(server, false);
     }).catch(() => {});
+}
+
+function _agentLinkAsk(server) {
+    if (Date.now() - (_agentLinkAsked[server] || 0) < 10000) return;
+    _agentLinkAsked[server] = Date.now();
+    fetch('/api/agents/' + encodeURIComponent(server) + '/health').catch(() => {});
+}
+
+function _agentHealthSeen(server, d) {
+    if (typeof _agentHealthInfo === 'undefined') return;
+    _agentHealthInfo[server] = d;
+    _agentHealthCache[server] = d.ok ? 'var(--green)' : 'var(--red)';
+    const dot = document.getElementById('ss-dot-' + server);
+    if (dot) dot.style.background = _agentHealthCache[server];
+    _renderDrawerServerList();
+}
+
+if (typeof _agentSubLine === 'function') {
+    const line = _agentSubLine, warn = _warnIfAgentUnreachable, refused = a => _agentHealthInfo[a.id]?.reason === 'not_post_quantum';
+    window._agentSubLine = a => (refused(a) ? tc('label', 'Refused') : line(a));
+    window._warnIfAgentUnreachable = a => { if (!refused(a)) warn(a); };
+}
+
+function _agentLinkSet(server, refused) {
+    const was = !!_agentLink[server];
+    _agentLink[server] = refused;
+    if (server !== _serverNow()) return;
+    agentLinkBar(refused ? server : '');
+    if (was && !refused) switchTab(_activeTab);
 }
 
 function agentLinkBar(server) {
     const old = document.getElementById('agentLinkBar');
+    document.querySelector('main')?.classList.toggle('agent-refused', !!server);
     if (!server) { old?.remove(); return; }
     if (old?.dataset.server === server) return;
     old?.remove();
     document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="pqw-note pqw-bad agent-link-bar" id="agentLinkBar" role="alert"><span>${th('The address of this agent no longer offers post-quantum encryption, so Traefik Manager does not send its key')}.</span> <button type="button" class="btn-secondary text-xs">${th('Also accept older encryption')}</button></div>`);
     const bar = document.getElementById('agentLinkBar');
     bar.dataset.server = server;
-    bar.querySelector('button').onclick = async () => { if (await setAgentLink(server, 'allow')) { agentLinkBar(''); switchTab(_activeTab); } };
+    bar.querySelector('button').onclick = async () => { if (await setAgentLink(server, 'allow')) { _agentLinkSet(server, false); fetch('/api/agents/' + encodeURIComponent(server) + '/health').catch(() => {}); } };
 }
 
 async function setAgentLink(id, link) {
