@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = name => readFileSync(join(root, 'static/js', name), 'utf8');
@@ -59,5 +60,25 @@ const out = page.strip(page.cells([page.obj({ ...checked, name: evil + '@file', 
 ok('a hostile name stays text', [out.includes('<img'), (out.match(/</g) || []).length], [false, 4]);
 ok('the pop-up is built without markup', /innerHTML|insertAdjacentHTML|outerHTML/.test(read('tip.js')), false);
 
+{
+    const heard = {}, listen = { addEventListener: (type, run) => { heard[type] = run; } }, list = () => { const has = new Set(); return { add: c => has.add(c), remove: c => has.delete(c), toggle() {}, contains: c => has.has(c) }; };
+    const at = { left: 100, top: 200 }, shown = { classList: list(), style: { setProperty() {} }, dataset: {}, offsetWidth: 80, offsetHeight: 40, replaceChildren() {} };
+    const dot = { dataset: { tip: '{"tipText":"x"}' }, title: '', isConnected: true, classList: list(), contains: () => false, getClientRects: () => [1], closest: q => q === '[data-tip]' ? dot : null, getBoundingClientRect: () => ({ ...at, width: 10, height: 18, right: at.left + 10, bottom: at.top + 18 }) };
+    let due = null;
+    const page = vm.createContext({ document: { ...listen, getElementById: () => shown, documentElement: { clientWidth: 800 }, createElement: () => ({ append() {} }), body: { append() {} } }, window: { innerHeight: 600, addEventListener: (type, run) => { heard[type] = run; } }, setTimeout: run => { due = run; }, clearTimeout: () => { due = null; }, setInterval: () => 1, clearInterval() {}, _esc: esc, console });
+    vm.runInContext(read('tip.js'), page);
+    const point = (type = 'mouse') => { at.top = 200; vm.runInContext('tmTipHide()', page); heard[type === 'touch' ? 'pointerdown' : 'pointerover']({ pointerType: type, target: dot, clientX: 105, clientY: 209 }); };
+    const wait = () => { if (due) { due(); due = null; } }, scroll = by => { at.top -= by; heard.scroll(); }, on = () => shown.classList.contains('on');
+    point(); scroll(1); wait(); ok('a tiny scroll does not cancel a pop-up that is about to appear', on(), true);
+    for (let i = 0; i < 20; i++) scroll([1, -1, 2, -2][i % 4]);
+    ok('small scrolls leave it', on(), true);
+    scroll(0); ok('a list that scrolls elsewhere leaves it', on(), true);
+    const top = shown.style.top; scroll(4); ok('it follows its dot', parseFloat(top) - parseFloat(shown.style.top), 4);
+    scroll(4); ok('it stays while the pointer is on the dot', on(), true);
+    scroll(4); ok('it closes when the dot left the pointer', on(), false);
+    point(); scroll(200); wait(); ok('a real scroll cancels it before it appears', on(), false);
+    point('touch'); wait(); scroll(3); ok('touch: a tiny scroll leaves it', on(), true);
+    scroll(8); ok('touch: a real scroll closes it', on(), false);
+}
 console.log(fails ? `\n${fails} failed` : '\nall passed');
 process.exit(fails ? 1 : 0);
