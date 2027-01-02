@@ -445,8 +445,10 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 	}
 	done := map[string]any{"ok": true}
 	if link != nil && *link == "" {
-		*link, done["link_note"] = a.lookFirst(c, *target, text(d, "url", ""))
-		done["pq_link"] = *link
+		decided, note := a.lookFirst(c, *target, text(d, "url", ""))
+		if *link = decided; note != "" {
+			done["pq_link"], done["link_note"] = decided, note
+		}
 	}
 	apply(target, d)
 	if link != nil {

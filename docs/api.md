@@ -2529,7 +2529,7 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 | Any other value in `agents.yml` | Counts as `require` |
 | Not there | Not decided yet, see [Encryption to the agent](agent.md#encryption-to-the-agent) |
 
-With a new `url` TM looks at the new address first, without the key, and decides again. The answer then has `pq_link` (empty: not decided yet) and `link_note`, the sentence about it. An address that does not answer keeps `require`. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
+With a new `url` TM looks at the new address first, without the key, and decides again. When there is something to say, the answer has `pq_link` (empty: not decided yet) and `link_note`, the sentence about it. An address that does not answer keeps `require`. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
 
 ---
 
