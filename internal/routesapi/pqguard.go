@@ -27,6 +27,7 @@ func (a *API) KeptWay(c *gate.Call, agentID string) (live routes.WayLive, hosts 
 }
 
 func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live routes.WayLive, hosts []string) {
+	live.Own = routes.OwnSites(ledger, agentID)
 	if hosts = routes.WayHosts(ledger, agentID); len(hosts) == 0 {
 		return live, nil
 	}
@@ -44,10 +45,14 @@ func (a *API) keptWay(c *gate.Call, ledger yamlrt.Map, agentID string) (live rou
 	return live, hosts
 }
 
-func (a *API) NoteKept(c *gate.Call, agentID string, names []string) {
+func (a *API) NoteKept(c *gate.Call, agentID string, now *routes.Followed) {
 	s, ok := a.readableSettings()
-	if ledger, _ := dictSetting(s, "managed_middlewares"); ok && len(names) > 0 && len(routes.WayHosts(ledger, agentID)) > 0 {
-		if err := a.saveLedger(ledger, routes.NoteRoutes(ledger, agentID, names)); err != nil {
+	ledger, _ := dictSetting(s, "managed_middlewares")
+	if now != nil && len(routes.WayHosts(ledger, agentID)) == 0 {
+		now = &routes.Followed{Own: now.Own}
+	}
+	if ok && now != nil && (now.Keep != nil || len(now.Own) > 0) {
+		if err := a.saveLedger(ledger, routes.NoteRoutes(ledger, agentID, now)); err != nil {
 			c.Error().Printf("The record of the TLS profile could not be updated: %s", err)
 		}
 	}
@@ -59,7 +64,7 @@ func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *age
 		id = ag.ID
 	}
 	live, hosts := a.keptWay(c, ledger, id)
-	if len(hosts) == 0 || ag != nil && len(st.writes) == 0 {
+	if len(hosts) == 0 && len(live.Own) == 0 || ag != nil && len(st.writes) == 0 {
 		return nil
 	}
 	before, after := st.res.HostTexts(env.Raw.Paths)
@@ -71,11 +76,11 @@ func (a *API) guardWay(c *gate.Call, st *editState, env *routes.EditEnv, ag *age
 		}
 		before, after = l.Files, TextsAfter(l.Files, st.writes)
 	}
-	if names := routes.KeptAfter(c.Request().Context(), before, after, live); names != nil {
+	if now := routes.KeptAfter(c.Request().Context(), before, after, live); now != nil {
 		if !st.res.SaveLedger {
 			st.res.LedgerAfter, st.res.SaveLedger = ledger, true
 		}
-		st.res.LedgerAfter = routes.NoteRoutes(st.res.LedgerAfter, id, names)
+		st.res.LedgerAfter = routes.NoteRoutes(st.res.LedgerAfter, id, now)
 	}
 	g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true)
 	if g == nil {
@@ -115,7 +120,7 @@ func TextsAfter(files [][2]string, writes []routes.AgentWrite) [][2]string {
 
 func (a *API) guardRaw(c *gate.Call, st *rawState, env *routes.RawEnv) *gate.Reply {
 	live, hosts := a.KeptWay(c, "")
-	if len(hosts) == 0 {
+	if len(hosts) == 0 && len(live.Own) == 0 {
 		return nil
 	}
 	before, after := st.result.HostTexts(env.Paths)

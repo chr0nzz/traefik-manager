@@ -158,7 +158,12 @@ func (w *WayFiles) successors(was *WayFiles, r wayRoute) (out []wayRoute) {
 	return nil
 }
 
-func KeptAfter(ctx context.Context, before, after [][2]string, live WayLive, also ...string) []string {
+type Followed struct {
+	Keep []string
+	Own  map[string][]string
+}
+
+func KeptAfter(ctx context.Context, before, after [][2]string, live WayLive, also ...string) *Followed {
 	was, now, names := NewWay(WayTexts(ctx, before), WayLive{}, nil), NewWay(WayTexts(ctx, after), WayLive{}, nil), slices.Clone(also)
 	for _, name := range live.Kept {
 		var next []wayRoute
@@ -172,10 +177,24 @@ func KeptAfter(ctx context.Context, before, after [][2]string, live WayLive, als
 			names = append(names, r.name)
 		}
 	}
-	if names = sortedSet(names); slices.Equal(names, sortedSet(slices.Clone(live.Kept))) {
+	out := &Followed{Own: map[string][]string{}}
+	for _, name := range live.Own {
+		if now.find("http", name) != nil {
+			continue
+		}
+		for _, r := range was.named([]string{name}) {
+			for _, o := range now.successors(was, r) {
+				out.Own[name] = sortedSet(append(out.Own[name], o.name))
+			}
+		}
+	}
+	if names = sortedSet(names); !slices.Equal(names, sortedSet(slices.Clone(live.Kept))) {
+		out.Keep = names
+	}
+	if out.Keep == nil && len(out.Own) == 0 {
 		return nil
 	}
-	return names
+	return out
 }
 
 func (g *WayGuard) closing(was *WayFiles, then Way) *i18n.Spec {

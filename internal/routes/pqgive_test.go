@@ -209,3 +209,38 @@ func TestAMissingSiteIsNamedAndNotForgotten(t *testing.T) {
 		}
 	}
 }
+
+func TestTheNoteOfASiteFollowsItsNewName(t *testing.T) {
+	for name, tc := range map[string]struct {
+		to   string
+		want []string
+	}{
+		"a new name":                    {"vault: {rule: b, service: s, tls: {}}", []string{"vault"}},
+		"two routes instead":            {"one: {rule: b, service: s, tls: {}}\n    two: {rule: b, service: s, tls: {}}", []string{"one", "two"}},
+		"the old name for another site": {"vault: {rule: b, service: s, tls: {}}\n    bank2: {rule: other, service: s, tls: {}}", []string{"vault"}},
+		"gone":                          {"", nil},
+	} {
+		env, paths, _ := giveOn(t, "modern")
+		pqRun(t, env, pqIn(PQConfirm, paths, nil))
+		before := disk(t, paths[0])
+		rewrite(t, paths[0], "bank: {rule: b, service: s, tls: {}}", tc.to)
+		now := KeptAfter(t.Context(), [][2]string{{"a.yml", before}}, [][2]string{{"a.yml", disk(t, paths[0])}}, WayLive{Own: OwnSites(env.Ledger, "")})
+		if (now != nil) != (tc.want != nil) {
+			t.Fatalf("%s: %+v", name, now)
+		}
+		if now != nil {
+			env.Ledger = NoteRoutes(env.Ledger, "", now)
+		}
+		rewrite(t, paths[0], "    film:", "    bank: {rule: new, service: s, tls: {}}\n    film:")
+		plan := pqRun(t, env, pqIn(PQOff, paths, nil))
+		text := disk(t, paths[0])
+		for _, site := range tc.want {
+			if !strings.Contains(text, site+": {rule: b, service: s, tls: {options: modern}}") {
+				t.Errorf("%s: %s did not get its profile\n%s", name, site, text)
+			}
+		}
+		if tc.want != nil && (len(plan.Lost) > 0 || strings.Count(text, "options: modern") != len(tc.want)) {
+			t.Errorf("%s: %v\n%s", name, plan.Lost, text)
+		}
+	}
+}

@@ -2,6 +2,7 @@ package agentsapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -154,12 +155,31 @@ func TestARenameThroughTheProxyIsNoted(t *testing.T) {
 		r.api.Way = func(*gate.Call, string) (routes.WayLive, []string) {
 			return routes.WayLive{Kept: []string{"tm"}}, []string{"tm.test"}
 		}
-		r.api.NoteKept = func(_ *gate.Call, id string, names []string) { noted = strings.Join(names, " ") }
+		r.api.NoteKept = func(_ *gate.Call, id string, now *routes.Followed) {
+			if now != nil {
+				noted = strings.Join(now.Keep, " ")
+			}
+		}
 		body, _ := json.Marshal(map[string]any{"name": "b.yml", "content": tc.content})
 		w := r.do("POST", "/api/agents/proxy/a1/"+tc.path, string(body))
 		agent.Close()
 		if noted != tc.want || (w.Code == 200) == tc.broken {
 			t.Errorf("%s: %d %s, noted %q", name, w.Code, w.Body, noted)
 		}
+	}
+}
+
+func TestANewNameOfASiteIsNotedOnAnAgentWithoutTM(t *testing.T) {
+	const site = "http:\n  routers:\n    %s: {rule: \"Host(`bank.test`)\", service: s, tls: {}}\n"
+	g := &wayAgent{files: map[string]string{"b.yml": fmt.Sprintf(site, "bank")}}
+	agent := httptest.NewServer(http.HandlerFunc(g.serve))
+	defer agent.Close()
+	r := newRig(t, agent.URL)
+	r.api.Way = func(*gate.Call, string) (routes.WayLive, []string) { return routes.WayLive{Own: []string{"bank"}}, nil }
+	var got *routes.Followed
+	r.api.NoteKept = func(_ *gate.Call, _ string, now *routes.Followed) { got = now }
+	body, _ := json.Marshal(map[string]any{"name": "b.yml", "content": fmt.Sprintf(site, "vault")})
+	if w := r.do("POST", "/api/agents/proxy/a1/configs", string(body)); w.Code != 200 || got == nil || strings.Join(got.Own["bank"], " ") != "vault" {
+		t.Errorf("%d %s %+v", w.Code, w.Body, got)
 	}
 }
