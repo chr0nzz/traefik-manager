@@ -110,7 +110,7 @@ type selfRouteState struct {
 	remove   string
 	removeOK bool
 	notes    []string
-	keep     []string
+	keep     *routes.Followed
 }
 
 type selfRouteHandler struct{ a *API }

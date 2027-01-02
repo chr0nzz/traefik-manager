@@ -21,7 +21,7 @@ type keptWay struct {
 	hosts []string
 	files [][2]string
 	lost  bool
-	keep  []string
+	keep  *routes.Followed
 }
 
 func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method string) *keptWay {
@@ -29,7 +29,7 @@ func (a *API) keptWay(ctx context.Context, c *gate.Call, st *proxied, method str
 		return nil
 	}
 	w := &keptWay{}
-	if w.live, w.hosts = a.Way(c, st.agent.ID); len(w.hosts) == 0 && !restores(st) {
+	if w.live, w.hosts = a.Way(c, st.agent.ID); len(w.hosts) == 0 && len(w.live.Own) == 0 && !restores(st) {
 		return nil
 	}
 	l, ok := agentcfg.Client{Reach: a.Reach, Agent: st.agent}.List(ctx, routes.NewBudget())

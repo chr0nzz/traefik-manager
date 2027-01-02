@@ -1,14 +1,17 @@
 package routesapi
 
 import (
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/chr0nzz/traefik-manager/internal/pqlog"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
@@ -113,6 +116,33 @@ func TestTurningOffGivesAnOwnProfileBack(t *testing.T) {
 		tr.routers["http"][2] = liveRouter("lax@file", "Host(`lax.test`)", "mine@file")
 		if _, card, raw := h.pq("GET", "", nil); card.row("lax@file").State != "open" || card.row("lax@file").Keep || !card.row("zebra@file").Keep {
 			t.Errorf("the choice is remembered: %s", raw)
+		}
+	}
+}
+
+func TestANewNameKeepsTheNoteOfASite(t *testing.T) {
+	const file = "http:\n  routers:\n    bank:\n      rule: Host(`bank.test`)\n      entryPoints: [websecure]\n      service: bank\n      tls: {}\n  services:\n    bank:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.1:80\ntls:\n  options:\n    default: {minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768]}\n    modern: {minVersion: VersionTLS13}\n"
+	for _, hosts := range []string{"", "hosts: [tm.test], keep: [tm], "} {
+		note := "managed_middlewares: {\"pq::default\": {kind: post-quantum-only, strict: true, " + hosts + "sites: [], old: {bank: modern}, own: {bank: {minversion: VersionTLS13}}}}\n"
+		for how, do := range map[string]func(h *entityGate) *httptest.ResponseRecorder{
+			"raw editor": func(h *entityGate) *httptest.ResponseRecorder {
+				return h.call("POST", "/api/routes/bank/raw", map[string]any{"content": "http:\n  routers:\n    vault:\n      rule: Host(`bank.test`)\n      entryPoints: [websecure]\n      service: bank\n      tls: {}\n"})
+			},
+			"form": func(h *entityGate) *httptest.ResponseRecorder {
+				form := rename(guardForm("bank.test", "default"), "bank", "vault")
+				form.Set("serviceRef", "bank")
+				return h.do("POST", "/save", form.Encode(), formHeaders)
+			},
+		} {
+			h := newEntityGate(t, file, "http: {}\n", note)
+			if w := do(h); w.Code != 200 || !strings.Contains(h.files()[0], "vault:") {
+				t.Fatalf("%s: %d %s\n%s", how, w.Code, w.Body, h.files()[0])
+			}
+			s, _ := h.api.readableSettings()
+			ledger, _ := dictSetting(s, "managed_middlewares")
+			if got := routes.OwnSites(ledger, ""); !slices.Equal(got, []string{"vault"}) {
+				t.Errorf("%s, hosts %q: %v\n%s", how, hosts, got, h.manager())
+			}
 		}
 	}
 }

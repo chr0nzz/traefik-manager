@@ -200,8 +200,32 @@ func WayRoutes(ledger yamlrt.Map, agentID string) []string {
 	return profileTexts(asPlainList(pqRow(ledger, agentID), "keep"))
 }
 
-func NoteRoutes(ledger yamlrt.Map, agentID string, names []string) yamlrt.Map {
-	return setItem(copyMap(ledger), pqLedgerKey(agentID), rowWith(pqRow(ledger, agentID), map[string]any{"keep": anyList(names)}))
+func OwnSites(ledger yamlrt.Map, agentID string) (names []string) {
+	for _, it := range rowMap(pqRow(ledger, agentID), "old") {
+		names = append(names, it.Key)
+	}
+	return names
+}
+
+func NoteRoutes(ledger yamlrt.Map, agentID string, now *Followed) yamlrt.Map {
+	row := pqRow(ledger, agentID)
+	if now.Keep != nil {
+		row = rowWith(row, map[string]any{"keep": anyList(now.Keep)})
+	}
+	for _, name := range slices.Sorted(maps.Keys(now.Own)) {
+		more := map[string]any{}
+		for _, key := range []string{"old", "own"} {
+			if v, noted := rowMap(row, key).Get(name); noted {
+				m := delItem(copyMap(rowMap(row, key)), name)
+				for _, next := range now.Own[name] {
+					m = setItem(m, next, v)
+				}
+				more[key] = m
+			}
+		}
+		row = rowWith(row, more)
+	}
+	return setItem(copyMap(ledger), pqLedgerKey(agentID), row)
 }
 
 func rowWith(row yamlrt.Map, more map[string]any) yamlrt.Map {

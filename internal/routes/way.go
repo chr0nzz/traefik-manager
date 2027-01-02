@@ -34,6 +34,7 @@ type Way struct {
 
 type WayLive struct {
 	Kept    []string
+	Own     []string
 	Sites   []string
 	Unread  bool
 	AtRoot  bool

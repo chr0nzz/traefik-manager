@@ -243,7 +243,7 @@ TM accepts older devices unless you switch it off in step 1. One switch covers a
 
 **Turn off** lets older devices reach all sites again. TM remembers which sites you chose. Their profile stays, it does no harm. **Details - Clean up** removes it.
 
-A site that had a TLS profile of your own before gets it back when you turn off, whatever its name. Is that profile gone, or does it accept more than before, TM names the site: it uses `default` then. Is the route disabled, TM names it too and gives the profile back when you enable it. A route that is missing is named, and gets its profile with **Clean up** if it is there again by then.
+A site that had a TLS profile of your own before gets it back when you turn off, whatever its name, also after you renamed the site. Is that profile gone, or does it accept more than before, TM names the site: it uses `default` then. Is the route disabled, TM names it too and gives the profile back when you enable it. A route that is missing is named, and gets its profile with **Clean up** if it is there again by then.
 
 ### An app says the certificate is wrong
 
