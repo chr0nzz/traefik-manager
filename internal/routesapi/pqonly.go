@@ -1,6 +1,7 @@
 package routesapi
 
 import (
+	"context"
 	"encoding/json"
 	"net"
 	"net/url"
@@ -26,6 +27,8 @@ const (
 	diffLines    = 400
 	idleDefault  = 180
 	tmName       = "Traefik Manager"
+	nameWait     = 2 * time.Second
+	mostMaybe    = 2
 	confirmTime  = 60
 	moreTime     = 300
 	writeMargin  = 3
@@ -54,6 +57,7 @@ type pqSetting struct {
 	also     []routes.Way
 	sites    []routes.Site
 	signs    []string
+	maybe    []string
 	points   []yamlrt.Map
 	here     bool
 	why      *i18n.Spec
@@ -86,7 +90,7 @@ func (a *API) pqSetting(c *gate.Call, ask pqAsk) (p *pqSetting, no *gate.Reply, 
 	p.own, p.also = findOwn(p.way, used, a.leadingHere(c, d, used, services))
 	own := p.hosts(routes.WayKeep, routes.WayOpen, routes.WayBlocked)
 	p.sites = p.way.Sites(own, before)
-	p.signs = a.signInSites(c, p, services)
+	p.signs, p.maybe = a.signInSites(c, p, services)
 	for _, h := range cleanHosts(c.HostName(), ask.hostname) {
 		p.here = p.here || slices.Contains(p.own.Hosts, h)
 	}
@@ -146,7 +150,56 @@ func (a *API) ownHosts(c *gate.Call, s yamlrt.Map, ag *agentcfg.Agent, ask pqAsk
 	return cleanHosts(names...)
 }
 
-func (a *API) signInSites(c *gate.Call, p *pqSetting, services map[string][]string) (ids []string) {
+type addressBook struct {
+	resolve func(host string) []string
+	known   map[string][]string
+}
+
+func (b *addressBook) of(host string) []string {
+	if ip := net.ParseIP(host); ip != nil {
+		return []string{ip.String()}
+	}
+	if b.resolve == nil {
+		return nil
+	}
+	if b.known == nil {
+		b.known = map[string][]string{}
+	}
+	list, asked := b.known[host]
+	if !asked {
+		for _, one := range b.resolve(host) {
+			if ip := net.ParseIP(one); ip != nil {
+				list = append(list, ip.String())
+			}
+		}
+		b.known[host] = list
+	}
+	return list
+}
+
+func (b *addressBook) same(u *url.URL, address string) (same, sure bool) {
+	port := func(u *url.URL) string {
+		if u.Port() != "" {
+			return u.Port()
+		}
+		return map[string]string{"https": "443", "http": "80"}[strings.ToLower(u.Scheme)]
+	}
+	to, err := url.Parse(strings.TrimSpace(address))
+	if err != nil || to.Hostname() == "" || port(to) != port(u) {
+		return false, true
+	}
+	mine, other := strings.ToLower(u.Hostname()), strings.ToLower(to.Hostname())
+	if mine == other {
+		return true, true
+	}
+	a, c := b.of(mine), b.of(other)
+	if slices.ContainsFunc(a, func(ip string) bool { return slices.Contains(c, ip) }) {
+		return true, true
+	}
+	return false, len(a) > 0 && len(c) > 0
+}
+
+func (a *API) signInSites(c *gate.Call, p *pqSetting, services map[string][]string) (ids, maybe []string) {
 	var places []string
 	if on, _ := setting(p.settings, "oidc_enabled"); settings.Truthy(on) {
 		v, _ := setting(p.settings, "oidc_provider_url")
@@ -157,25 +210,46 @@ func (a *API) signInSites(c *gate.Call, p *pqSetting, services map[string][]stri
 			places = append(places, address)
 		}
 	}
+	look := &addressBook{}
+	ctx, cancel := context.WithTimeout(c.Request().Context(), nameWait)
+	defer cancel()
+	if p.data.ag == nil {
+		look.resolve = func(host string) []string {
+			list, _ := net.DefaultResolver.LookupHost(ctx, strings.TrimSuffix(host, ".")+".")
+			if len(list) == 0 {
+				list, _ = net.DefaultResolver.LookupHost(ctx, host)
+			}
+			return list
+		}
+	}
 	for _, place := range places {
 		u, err := url.Parse(strings.TrimSpace(place))
 		if err != nil || u.Hostname() == "" {
 			continue
 		}
-		host := readiness.CleanHost(u.Hostname())
+		host, found, near := readiness.CleanHost(u.Hostname()), false, []string{}
 		for _, s := range p.sites {
-			leads := slices.ContainsFunc(p.data.in.Routers, func(r readiness.Router) bool {
-				return slices.Contains(s.Routes, r.Name) && slices.ContainsFunc(services[serviceOf(r)], func(address string) bool {
-					to, err := url.Parse(address)
-					return err == nil && strings.EqualFold(to.Host, u.Host)
-				})
-			})
-			if slices.Contains(s.Hosts, host) || leads {
-				ids = union(ids, []string{s.ID})
+			leads, could := slices.Contains(s.Hosts, host), false
+			for _, r := range p.data.in.Routers {
+				if !slices.Contains(s.Routes, r.Name) {
+					continue
+				}
+				for _, address := range services[serviceOf(r)] {
+					same, sure := look.same(u, address)
+					leads, could = leads || same, could || !same && !sure
+				}
+			}
+			if leads {
+				found, ids = true, union(ids, []string{s.ID})
+			} else if could {
+				near = append(near, s.ID)
 			}
 		}
+		if !found && len(near) > 0 && len(near) <= mostMaybe {
+			maybe = union(maybe, near)
+		}
 	}
-	return ids
+	return ids, slices.DeleteFunc(maybe, func(id string) bool { return slices.Contains(ids, id) })
 }
 
 func (a *API) pqRefusal(c *gate.Call, d *readinessData, s tlsnames.Support, holds bool) (string, *i18n.Spec) {
@@ -317,7 +391,11 @@ func (a *API) pqSave(c *gate.Call) (*editState, bool) {
 	word := func(k string) string { s, _ := d.Get(k, "").(string); return settings.PyStrip(s) }
 	is := func(k string) bool { return d.Get(k, false) == true }
 	ask := pqAsk{server: word("server"), hostname: word("hostname"), port: word("port"), seen: word("seen"), do: word("do"), mark: word("mark"), force: is("force"), lockout: is("lockout"), anyway: is("anyway"), tm: is("tmStrict")}
-	if open, _ := d.Get("open", nil).([]any); open != nil {
+	if v := d.Get("open", nil); v != nil {
+		open, isList := v.([]any)
+		if !isList {
+			return badBody(c), true
+		}
 		for _, id := range open {
 			name, isText := id.(string)
 			if !isText {
@@ -452,7 +530,10 @@ func (a *API) pqRun(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick, note fun
 		}
 		if res.Status == 200 {
 			res.Body["did"], res.Body["file"], res.Body["next"], res.Body["changed"] = ask.do, plan.File, plan.Next, plan.Changed
-			res.Body["moved"] = plan.Moved
+			res.Body["moved"], res.Body["tmStays"] = plan.Moved, plan.TmOpen
+			if len(plan.Lost) > 0 {
+				res.Body["lost"], res.Body["lostText"] = list(plan.Lost), i18n.Render(lostNote(plan), c.T())
+			}
 		}
 		return res, nil
 	}, func(res *routes.EditResult) (string, *i18n.Spec) {
@@ -475,22 +556,35 @@ func (a *API) pqEdit(c *gate.Call, ask pqAsk, p *pqSetting, pick pqPick) (*editS
 			return "success", why("Post-quantum only was confirmed")
 		case routes.PQMore:
 			return "", nil
-		case routes.PQOff:
+		case routes.PQOff, routes.PQUnkeep:
+			if len(plan.Lost) > 0 {
+				return "warning", lostNote(plan)
+			}
+			if ask.do == routes.PQUnkeep {
+				return "success", why("The TLS profile for older devices was removed from your routes")
+			}
 			return "warning", why("Post-quantum only was turned off")
-		case routes.PQUnkeep:
-			return "success", why("The TLS profile for older devices was removed from your routes")
 		}
 		return "warning", backNote(ask, plan)
 	})
 	return st, ok
 }
 
+func lostNote(plan *routes.PQOnlyPlan) *i18n.Spec {
+	return why("Post-quantum only is off. These sites had a TLS profile of your own that is gone or accepts more than before, so they use the profile default now: %(sites)s", named1("sites", strings.Join(plan.Lost, ", ")))
+}
+
 func backNote(ask pqAsk, plan *routes.PQOnlyPlan) *i18n.Spec {
 	switch {
 	case plan.Changed:
 		return why("Post-quantum only could not go back completely, because somebody changed the config files meanwhile. Look at it in TLS Options")
+	case ask.auto && plan.TmOpen:
+		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. The sites are as before, but Traefik Manager now accepts older devices")
 	case ask.auto:
 		return why("Nobody confirmed post-quantum only, so Traefik Manager went back by itself. The same devices can connect as before")
+	}
+	if plan.TmOpen {
+		return why("Post-quantum only went back. The sites are as before, but Traefik Manager now accepts older devices")
 	}
 	return why("Post-quantum only went back. The same devices can connect as before")
 }
@@ -593,7 +687,7 @@ func (a *API) pqCard(c *gate.Call, ask pqAsk, p *pqSetting, plan *routes.PQOnlyP
 	if p.note.Until > 0 && !p.note.Wait {
 		left = max(1, p.note.Until-writeMargin-a.now().Unix())
 	}
-	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "undo": p.note.Undo && p.note.Wait, "profile": p.way.Name(), "defined": p.way.HasOpen(), "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
+	body := map[string]any{"ok": true, "state": plan.State, "left": left, "more": p.note.More, "wait": p.note.Wait, "went": p.note.Went, "reopened": p.note.Reopened && p.note.Wait, "undo": p.note.Undo && p.note.Wait, "tmStays": p.note.TmOpen && p.note.Until == 0, "profile": p.way.Name(), "defined": p.way.HasOpen(), "late": p.note.Until > 0 && a.now().Unix() > p.note.Until+lateAfter,
 		"strict": len(rows) - open, "open": open, "rows": rows, "tm": p.tmShown(plan.State, t), "here": p.here, "prove": p.needsProof(), "offer": len(reasons) == 0, "reasons": reasons,
 		"names": list(p.support.Strict()), "link": a.pqLink(c, p), "errors": pqErrors(p.data.in.Routers), "counted": a.pqCounted(c, ask.server, p), "idle": idleSeconds(p.points, p.own.Points), "profiles": p.note.Chosen || p.own.State == routes.WayOpen}
 	raw, err := json.Marshal(body)
@@ -604,7 +698,7 @@ func (p *pqSetting) tmShown(state string, t *i18n.Translations) map[string]any {
 	out := wayShown(p.own, t)
 	no := p.tmNo
 	if state == routes.PQChanged || state == routes.PQForeign {
-		no = why("Turn post-quantum only off first")
+		no = why("To change this for Traefik Manager, turn post-quantum only off first")
 	}
 	if no != nil {
 		out["no"] = i18n.Render(no, t)

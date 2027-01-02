@@ -232,13 +232,10 @@ func (g *wayGoal) said() *i18n.Spec {
 }
 
 func (a *API) testOne(ctx context.Context, c *gate.Call, ask pqAsk, p *pqSetting, g *wayGoal) {
-	port, name := ask.port, g.host+"."
-	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
-		port = "443"
-	}
+	ports, name := p.portsOf(g.point, ask.port), g.host+"."
 	if p.data.ag != nil {
 		if u, err := url.Parse(strings.TrimSpace(p.data.ag.URL)); err == nil && g.host == readiness.CleanHost(hostOfURL(p.data.ag.URL)) {
-			port, name = cmp.Or(u.Port(), "443"), g.host
+			ports, name = []string{cmp.Or(u.Port(), "443")}, g.host
 		}
 	}
 	path := "/"
@@ -249,12 +246,35 @@ func (a *API) testOne(ctx context.Context, c *gate.Call, ask pqAsk, p *pqSetting
 	if address := a.probeAddress(p, g.point); address != "" {
 		g.result, g.status = wayRequest(ctx, "https", address, g.host, c.BasePath(), path)
 	}
-	if g.result == wayUnknown && g.status == 0 {
-		g.result, g.status = wayRequest(ctx, "https", net.JoinHostPort(name, port), g.host, c.BasePath(), path)
+	for _, port := range ports {
+		if g.result == wayUnknown && g.status == 0 {
+			g.result, g.status = wayRequest(ctx, "https", net.JoinHostPort(name, port), g.host, c.BasePath(), path)
+		}
 	}
 	if g.tm && p.data.ag != nil && g.status == http.StatusNotFound {
 		g.result = wayFront
 	}
+}
+
+func (p *pqSetting) portsOf(point, asked string) (ports []string) {
+	add := func(port string) {
+		if n, err := strconv.Atoi(port); err == nil && n > 0 && n <= 65535 && !slices.Contains(ports, port) {
+			ports = append(ports, port)
+		}
+	}
+	if p.here {
+		add(asked)
+	}
+	for _, m := range p.points {
+		if settings.PyStr(inside(m, "name")) == point {
+			text, _, _ := strings.Cut(settings.PyStr(inside(m, "address")), "/")
+			if _, port, err := net.SplitHostPort(text); err == nil {
+				add(port)
+			}
+		}
+	}
+	add("443")
+	return ports
 }
 
 func serviceOf(r readiness.Router) string {

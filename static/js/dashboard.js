@@ -793,7 +793,7 @@ function _sdPqHtml() {
     if (!now || !now.seen) return '';
     const s = now.share, d = now.data;
     const flags = !s.tls ? '' : s.classic
-        ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: tc('label', 'classic'), go: 'tab=logs;pq=classic',
+        ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: s.classic, label: t('without post-quantum'), go: 'tab=logs;pq=classic',
             tip: tn('{n} TLS request used a classic key exchange. Click to see them in Logs.', '{n} TLS requests used a classic key exchange. Click to see them in Logs.', s.classic, { n: _sdNum(s.classic) }) })
         : s.other
         ? _sdFlag({ cls: 'd-warn', ic: 'ph-bold ph-question', n: s.other, label: tc('label', 'not recognized'), go: '', tip: pqOtherTip(d) })
@@ -807,7 +807,7 @@ function _sdPqHtml() {
          + (s.tls ? th('{pq} of {tls} TLS requests used a post-quantum key exchange', { pq: tmHtml('<b>' + _sdNum(s.pq) + '</b>'), tls: _sdNum(s.tls) })
              : pqReason(d))
          + '</span><span class="sig-sub-tail" title="' + _esc(pqPeriodTip(d)) + '">' + SD_SEP + _esc(pqPeriod(d)) + '</span></div>'
-         + (pqDefaultStrict(_sdPqPaint) ? '<p class="sig-pq-strict">' + th('Only post-quantum encryption is allowed here. Refused clients are not in the log.') + '</p>' : '')
+         + (pqDefaultStrict(_sdPqPaint) ? '<p class="sig-pq-strict">' + th('Some sites are post-quantum only. Refused devices are not in the log.') + '</p>' : '')
          + _sdPqStepsHtml()
          + (typeof _tabVisible === 'function' && _tabVisible('tls') ? '<button type="button" class="sig-explore pqr-link" data-sd="ready=1">' + _esc(t('Who would be locked out by post-quantum only?')) + ' <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>' : '')
          + '</article>';

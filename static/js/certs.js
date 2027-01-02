@@ -908,7 +908,7 @@ function _pqCardHtml() {
     if (!c) return _pqHead('…', th('Checking…'), '');
     const on = c.state !== 'off', share = c.counted;
     let out;
-    if (c.left > 0) out = _pqHead(tc('state', 'On'), '<b id="pqCardLeft" class="pqw-left" aria-hidden="true"></b> ' + th('It waits for your answer. Without one, Traefik Manager goes back by itself.'), _pqButton('answer', t('Answer'), 'btn-primary'), true);
+    if (c.left > 0) out = _pqHead(tc('state', 'On'), '<b id="pqCardLeft" class="pqw-left" aria-hidden="true"></b> ' + th('{name} waits for your answer. Without one, Traefik Manager goes back by itself.', { name: _pqWhere() }), _pqButton('answer', t('Answer'), 'btn-primary'), true);
     else if (on && c.undo) out = _pqHead(tc('state', 'On'), th('Not finished. Without an answer, Traefik Manager goes back by itself.'), _pqButton('back', tc('button', 'Go back')) + (c.offer ? _pqButton('start', t('Go on'), 'btn-primary') : ''), true);
     else if (on) out = _pqHead(tc('state', 'On'), _pqCounts(c),
         (c.offer ? _pqButton('start', t('Change')) : '') + _pqButton('off', t('Turn off')), true);
@@ -918,8 +918,8 @@ function _pqCardHtml() {
     const reasons = c.offer ? '' : _pqHint(`<b>${th('It cannot be switched on here.')}</b> ${c.reasons.map(r => _esc(r.text) + '.').join(' ')}${_pqLabel(c.tm.label)}`);
     const went = c.late ? _pqHint(th('Nobody confirmed, but Traefik Manager could not go back yet. It tries again every few seconds.'), 'bad')
         : c.went === 'changed' ? _pqHint(th('It could not go back completely, because somebody changed the config files meanwhile. Look at the sites and press Change, or turn it off.'), 'bad')
-            : c.went === 'auto' && !_pq.said ? _pqHint(th('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.')) : '';
-    const tip = on && !c.left ? _pqTip(th('An app reports a certificate or connection error? Its device is probably too old. Press Change and let that site accept older devices.')) : '';
+            : c.went === 'auto' && !_pq.said ? _pqHint(c.tmStays ? th('Nobody confirmed, so the sites are as before. Traefik Manager now accepts older devices.') : th('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.')) : '';
+    const tip = on && !c.left && !_pq.said ? _pqTip(th('An app reports a certificate or connection error? Its device is probably too old. Press Change and let that site accept older devices.')) : '';
     return out + tip + reasons + went + (_pq.said ? _pqHint(_esc(_pq.said.text), _pq.said.kind) : '');
 }
 
@@ -957,7 +957,9 @@ function _pqClock() {
 }
 
 function _pqTick() {
-    if (_pqClock()) return;
+    const left = _pqClock(), said = document.getElementById('pqLeftSaid');
+    if (said && [60, 30, 10].includes(left)) said.textContent = tn('{n} second left. Without an answer, Traefik Manager goes back by itself.', '{n} seconds left. Without an answer, Traefik Manager goes back by itself.', left, { n: tmNumber(left) });
+    if (left) return;
     clearInterval(_pq.timer);
     _pqOver();
 }
@@ -1031,8 +1033,35 @@ async function pqReadyOpen() {
 function _pqStart() {
     _pq.said = null;
     _pq.draft = _pq.card.rows.filter(r => r.listed || r.keep).map(r => ({ ...r, added: false }));
+    _pqFill();
     _pq.tmStrict = !!_pq.card.tm.strict;
     _pqOne();
+}
+
+async function _pqFill() {
+    if (_pq.filling || !_pq.card?.counted.filling) return;
+    const draft = _pq.draft;
+    _pq.filling = true;
+    while (_pq.step === 'one' || !_pq.step) {
+        await new Promise(r => setTimeout(r, _pq.wait ?? 3000));
+        if (_pq.step !== 'one' || _pq.draft !== draft) break;
+        const c = await _pqLoad();
+        if (_pq.step !== 'one' || _pq.draft !== draft) break;
+        if (!c) continue;
+        for (const r of c.rows) {
+            const mine = draft.find(d => d.id === r.id);
+            if (!mine && (r.listed || r.keep)) draft.push({ ...r, added: false });
+            else if (mine) Object.assign(mine, r, { keep: mine.touched || mine.added ? mine.keep : r.keep });
+        }
+        const panel = document.getElementById('pqPanel'), body = panel.querySelector('.pqw-body'), at = body?.scrollTop || 0, held = document.activeElement?.dataset?.pqRow, open = !!panel.querySelector('details[open]');
+        _pqOne();
+        const now = panel.querySelector('.pqw-body');
+        if (now) now.scrollTop = at;
+        if (open) panel.querySelector('details')?.setAttribute('open', '');
+        if (held !== undefined) document.querySelector(`[data-pq-row="${held}"]`)?.focus();
+        if (!c.counted.filling) break;
+    }
+    _pq.filling = false;
 }
 
 function _pqAgo(days) { return days < 1 ? t('today') : tn('{n} day ago', '{n} days ago', days, { n: tmNumber(days) }); }
@@ -1040,7 +1069,7 @@ function _pqAgo(days) { return days < 1 ? t('today') : tn('{n} day ago', '{n} da
 function _pqWhy(r) {
     const seen = r.seen.map(s => (s.home ? t('{device} on your network, {when}', { device: s.device, when: _pqAgo(s.ago) }) : t('{device} from the internet, {when}', { device: s.device, when: _pqAgo(s.ago) })));
     const refused = _pq.card.state !== 'off' && r.state === 'default' && seen.length ? t('refused now') : '';
-    const text = [r.signIn ? t('Your sign-in page') : '', r.added ? t('Added by you') : '', ...(seen.length ? seen : [r.added ? '' : t('No older device seen')]), refused].filter(Boolean).join(' · ');
+    const text = [r.signIn ? t('Your sign-in page') : r.maySignIn ? t('May be your sign-in page') : '', r.added ? t('Added by you') : '', ...(seen.length ? seen : [r.added ? '' : t('No older device seen')]), refused].filter(Boolean).join(' · ');
     return _esc(text) + (r.can ? '' : `<br>${_esc(r.why)}.${_pqLabel(r.label)}`);
 }
 
@@ -1063,7 +1092,7 @@ function _pqOne() {
     const counted = n.known ? `<p>${th('{n} encrypted requests in the last {days} days, {share} post-quantum.', { n: tmNumber(n.requests), days: tmNumber(n.days), share: pctText(n.requests - n.classic, n.requests) })}</p>` + (n.bots ? `<p>${thn('Left out: {n} request from bots and scanners.', 'Left out: {n} requests from bots and scanners.', n.bots, { n: tmNumber(n.bots) })}</p>` : '')
         : `<p>${n.filling ? th('The access log is still being read. Look again in a minute.') : th('Nothing could be counted.') + ' ' + _esc(n.reason)}</p>`;
     const names = n.known && !n.names ? `<p>${th('The log does not say which device it was. To see it, keep only this header in the static config of Traefik:')}</p><pre dir="ltr" tabindex="0">accessLog:\n  fields:\n    headers:\n      names:\n        User-Agent: keep</pre>` : '';
-    _pqShow('one', t('Which sites must accept older devices?'), `<p>${n.known ? th('These sites were used by a device without post-quantum encryption, or accept older devices already. Switch a site off to make it post-quantum only.') : th('It is not known which sites an older device uses. Add those you use with one.')}</p>`
+    _pqShow('one', t('Which sites must accept older devices?'), (n.filling ? `<p role="status"><i class="ph-light ph-spinner-gap animate-spin" aria-hidden="true"></i> ${th('The access log is still being read. Sites appear here by themselves.')}</p>` : '') + `<p>${n.known ? th('These sites were used by a device without post-quantum encryption, or accept older devices already. Switch a site off to make it post-quantum only.') : th('It is not known which sites an older device uses. Add those you use with one.')}</p>`
         + `<ul class="pqw-list">${_pq.draft.map(_pqRow).join('')}<li><div class="pqw-name"><b id="pqRowtm">Traefik Manager</b><span id="pqTm">${tm}</span></div><span class="pqw-state" id="pqStatetm">${c.tm.state === 'blocked' || _pq.tmStrict ? th('Post-quantum only') : th('Accepts older devices')}</span>${lock ? _pqSwitch('tm', !_pq.tmStrict) : ''}</li></ul>`
         + (rest.length ? `<select class="input-field" id="pqMore" aria-label="${_esc(t('Accept older devices on another site'))}"><option value="">${th('Accept older devices on another site…')}</option>${rest.map(r => `<option value="${_esc(r.id)}">${_esc(r.name)}${r.hosts.length ? ' (' + _esc(r.hosts[0]) + ')' : ''}</option>`).join('')}</select>` : '')
         + `<details><summary>${th('What was counted?')}</summary>${counted}${names}<p>${th('A device that was not used in these days is not in this list.')}</p></details>`,
@@ -1081,7 +1110,7 @@ async function _pqTwo() {
     if (turn !== _pq.turn) return;
     if (!look.ok) { _pqWrong(look.error); return; }
     _pq.look = look;
-    const tm = c.tm.state === 'blocked' || _pq.tmStrict ? 0 : 1, short = list => list.slice(0, 30).join(', ') + (list.length > 30 ? ' (+' + tmNumber(list.length - 30) + ')' : ''), same = !look.merged.length && !look.opens.length && !look.closes.length && !look.changes.length && !look.next, names = [...(tm ? ['Traefik Manager'] : []), ...c.rows.filter(r => look.open.includes(r.id)).map(r => r.name)];
+    const tm = ['blocked', 'none'].includes(c.tm.state) || _pq.tmStrict ? 0 : 1, short = list => list.slice(0, 30).join(', ') + (list.length > 30 ? ' (+' + tmNumber(list.length - 30) + ')' : ''), same = !look.merged.length && !look.opens.length && !look.closes.length && !look.changes.length && !look.next, names = [...(tm ? ['Traefik Manager'] : []), ...c.rows.filter(r => look.open.includes(r.id)).map(r => r.name)];
     const file = tmHtml(`<code dir="ltr">${_esc(look.file)}</code>`), folder = look.folder ? th('in the folder {folder}, as Traefik Manager sees it', { folder: tmHtml(`<code dir="ltr">${_esc(look.folder)}</code>`) }) : th('in the config folder of the agent');
     _pqShow('two', look.on ? t('Save the change?') : t('Ready to switch on?'), (same ? `<p>${th('Nothing changes. It is like this already.')}</p>` : `<p>${th('This is what changes on {name}.', { name: _pqWhere() })}</p>`)
         + (look.opens.length ? `<p class="pqw-opens"><b>${th('Will accept older devices:')}</b> ${_esc(short(look.opens))}</p>` : '')
@@ -1112,7 +1141,7 @@ function _pqWrong(error) {
 }
 
 function _pqTodo(done) {
-    const look = _pq.look, jobs = [t('Prepare the sites that accept older devices'), t('Wait until this page is back in contact'), ...(look.next ? [t('Test them like an older device'), t('Switch the other sites')] : [])];
+    const look = _pq.look, jobs = [t('Prepare the sites that accept older devices'), t('Wait for this page to reconnect'), ...(look.next ? [t('Test them like an older device'), t('Switch the other sites')] : [])];
     _pqShow('run', t('Working on it…'), `<p>${th('You do not have to do anything.')}</p><ul class="pqw-todo" role="status">${jobs.map((j, i) => `<li class="${i < done ? 'ok' : i === done ? 'run' : ''}">${_esc(j)}</li>`).join('')}</ul>`, '', 2);
 }
 
@@ -1122,7 +1151,7 @@ async function _pqRun(anyway) {
     _pq.run = run;
     const gone = () => _pq.run !== run;
     const over = error => { _pq.step = ''; _pqWrong(error); _pqLoad(); };
-    const ask = async what => { try { return await _pqAsk({}, { do: what, ...body }); } catch (e) { return { ok: false, error: _netErrText(e, t('No answer. Look again to see whether it was saved')) }; } };
+    const ask = async (what, again) => { try { const got = await _pqAsk({}, { do: what, ...body }); if (again || got.code !== 'changed_since') return got; await new Promise(r => setTimeout(r, _pq.wait ?? 2000)); return gone() ? got : await ask(what, true); } catch (e) { return { ok: false, error: _netErrText(e, t('No answer. Look again to see whether it was saved')) }; } };
     if (!anyway) {
         _pqTodo(0);
         const ready = await ask('prepare');
@@ -1158,6 +1187,7 @@ async function _pqDone(text, kind) {
     _pq.said = { text, kind: kind || 'good' };
     pqClose();
     if (typeof _dropTlsOptionsCache === 'function') _dropTlsOptionsCache();
+    if (typeof refreshRoutes === 'function') await refreshRoutes();
     await refreshTlsOptionsTab();
 }
 
@@ -1165,12 +1195,12 @@ async function _pqAnswer() {
     const c = _pq.card;
     if (!c || !c.left) { _pq.step = ''; pqClose(); return; }
     _pqShow('answer', t('It is on. Does everything work?'), `<p>${th('Open a few of your sites, also on your phone or TV.')}</p>${_pqTip(th('An app reports a certificate or connection error? Its device is probably too old. Go back or press Change later, and let that site accept older devices.'))}<ul class="pqw-todo" id="pqChecks" role="status"></ul>`
-        + `<div class="pqw-clock"><b id="pqLeft" aria-hidden="true"></b><span>${th('Without an answer, Traefik Manager goes back by itself. So you cannot lock yourself out.')}</span></div>`
+        + `<div class="pqw-clock"><b id="pqLeft" aria-hidden="true"></b><span id="pqLeftSaid" class="sr-only" role="status"></span><span>${th('Without an answer, Traefik Manager goes back by itself. So you cannot lock yourself out.')}</span></div>`
         + (c.more ? '' : `<p><button type="button" class="pqw-link" data-pq="more">${th('I need more time (5 minutes)')}</button></p>`) + '<p id="pqSaid" role="alert"></p>',
         _pqButton('back', tc('button', 'Go back')) + _pqButton('keep', t('Keep it'), 'btn-primary'), 3);
     const turn = _pq.turn;
     _pqClock();
-    const list = [[c.tm.state !== 'blocked', c.tm.strict ? t('Traefik Manager is post-quantum only too') : t('Traefik Manager accepts older devices'), t('Traefik Manager is post-quantum only too')]];
+    const list = c.tm.state === 'none' ? [] : [[c.tm.state !== 'blocked', c.tm.strict ? t('Traefik Manager is post-quantum only too') : t('Traefik Manager accepts older devices'), t('Traefik Manager is post-quantum only too')]];
     _pqChecks(list);
     const [browser, after] = await Promise.all([_pqBrowser(), _pqAsk({ after: '1' }).catch(() => ({}))]);
     if (turn !== _pq.turn) return;
@@ -1205,7 +1235,7 @@ async function _pqOver() {
         const c = await _pqLoad();
         if (_pq.over !== turn) return;
         if (c && (c.late || !c.left)) _pq.over = null;
-        if (c && !c.left) { await _pqDone(c.went === 'auto' ? t('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.') : t('This was answered already. The card shows how it is now'), c.went === 'auto' ? '' : 'good'); return; }
+        if (c && !c.left) { await _pqDone(c.went === 'auto' ? (c.tmStays ? t('Nobody confirmed, so the sites are as before. Traefik Manager now accepts older devices.') : t('Nobody confirmed, so Traefik Manager went back by itself. The same devices can connect as before.')) : t('This was answered already. The card shows how it is now'), c.went === 'auto' ? '' : 'good'); return; }
         if (c && c.late) { _pqDone(t('Traefik Manager could not go back yet. It tries again.'), 'bad'); return; }
     }
 }
@@ -1225,6 +1255,8 @@ async function _pqSend(what, good) {
         got = await _pqAsk({}, { do: what, mark: _pq.proof || '', force: what === 'off' && !['on', 'off'].includes(_pq.card.state) || what === 'unkeep' && !!_pq.sure });
     } catch (e) { got = { error: _netErrText(e, t('No answer. Look again to see whether it was saved')) }; }
     if (got.ok) {
+        _pq.stays = !!got.tmStays;
+        _pq.lost = got.lostText || '';
         clearInterval(_pq.timer);
         _pq.over = null;
         if (what === 'back' && box) box.textContent = t('Going back…');
@@ -1266,11 +1298,11 @@ const _pqActs = {
     run: () => _pqRun(false), anyway: () => _pqRun(true),
     again: async () => { _pqShow('wait', t('One moment…'), _pqSpin(t('Checking…')), '', 1); const c = await _pqLoad(); if (c && c.offer && !c.left) _pqStart(); else { _pq.step = ''; pqClose(); } },
     drop: async () => { if (await _pqSend('off')) { _pq.said = null; await refreshTlsOptionsTab(); } },
-    offnow: async () => { if (await _pqSend('off')) await _pqDone(t('Turned off. All sites accept older devices again.')); },
+    offnow: async () => { if (await _pqSend('off')) await _pqDone(_pq.lost || t('Turned off. All sites accept older devices again.'), _pq.lost ? 'bad' : 'good'); },
     keep: async () => { if (await _pqSend('confirm')) await _pqDone(t('Saved. If a device has trouble later, press Change and let its site accept older devices.')); },
-    back: async () => { if (await _pqSend('back')) await _pqDone(t('Went back. The same devices can connect as before.')); },
+    back: async () => { if (await _pqSend('back')) await _pqDone(_pq.stays ? t('Went back. The sites are as before, and Traefik Manager now accepts older devices.') : t('Went back. The same devices can connect as before.')); },
     more: async () => { if (await _pqSend('more')) { await _pqLoad(); await _pqAnswer(); } },
-    unkeep: async () => { if (await _pqSend('unkeep')) { await _pqAgain(3000); await _pqDone(t('The profiles were removed.')); } },
+    unkeep: async () => { if (await _pqSend('unkeep')) { await _pqAgain(3000); await _pqDone(_pq.lost || t('The profiles were removed.'), _pq.lost ? 'bad' : 'good'); } },
 };
 
 document.addEventListener('click', e => {
@@ -1280,6 +1312,7 @@ document.addEventListener('click', e => {
     if (!row) return;
     const r = tm ? { keep: !_pq.tmStrict } : _pq.draft[Number(row.dataset.pqRow)];
     r.keep = !r.keep;
+    r.touched = true;
     if (tm) { _pq.tmStrict = !r.keep; document.getElementById('pqTm').innerHTML = _pqTmText(); }
     row.classList.toggle('on', r.keep);
     row.setAttribute('aria-checked', String(r.keep));

@@ -9,7 +9,7 @@ import (
 
 const pqTmText = "http:\n  routers:\n    tm: {rule: r, service: s, tls: {options: tm-compatible}}\n    film: {rule: f, service: s, tls: {options: lax}}\n    door: {rule: d, service: s, tls: {}}\n"
 
-const pqTmOptions = "tls:\n  options:\n    default: {sniStrict: true}\n    lax: {minVersion: VersionTLS12}\n    tm-compatible: {minVersion: VersionTLS12}\n"
+const pqTmOptions = "tls:\n  options:\n    default: {sniStrict: true}\n    lax: {minVersion: VersionTLS12}\n    tm-compatible: {sniStrict: true}\n"
 
 func pqLooks(t *testing.T, env *EditEnv, in PQOnlyInput) *PQOnlyPlan {
 	t.Helper()

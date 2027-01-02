@@ -2663,11 +2663,17 @@ async function pingAgent(id, url, agent) {
 }
 
 
-async function deleteAgent(id, name) {
-    if (!await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
+async function deleteAgent(id, name, force) {
+    if (!force && !await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
     try {
-        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders(), ...(force ? { body: JSON.stringify({ force: true }) } : {}) });
         if (!res) return;
+        if (res.status === 409) {
+            const why = await res.json().catch(() => ({}));
+            if (why.code !== 'pq_waiting' || !why.may_force || force) { showToast(why.error || t('Remove failed'), 'error'); return; }
+            if (await _confirm(why.error, t('Remove Agent'), tc('button', 'Remove anyway'))) deleteAgent(id, name, true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Remove failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) { showToast(t('Agent removed'), 'success'); loadAgentsList(); }

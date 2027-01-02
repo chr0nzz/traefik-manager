@@ -96,13 +96,13 @@ func (a *API) pqCounted(c *gate.Call, server string, p *pqSetting) map[string]an
 	for _, n := range d.Bots {
 		bots += n
 	}
-	reason := ""
+	reason, final := "", a.Days == nil
 	if requests == 0 {
 		for _, r := range readiness.Check(p.data.in, c.T()).Reasons {
 			if strings.HasPrefix(r.Code, "count") || r.Code == "old_agent" {
-				reason = r.Text
+				reason, final = r.Text, final || !slices.Contains([]string{"count_no_requests", "count_no_tls"}, r.Code)
 			}
 		}
 	}
-	return map[string]any{"known": requests > 0, "filling": d.Filling, "reason": reason, "from": from, "days": pqlog.KeptDays, "requests": requests, "classic": classic, "bots": bots, "names": d.Agents}
+	return map[string]any{"known": requests > 0, "filling": d.Filling || !d.known && !final, "reason": reason, "from": from, "days": pqlog.KeptDays, "requests": requests, "classic": classic, "bots": bots, "names": d.Agents}
 }

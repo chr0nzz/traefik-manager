@@ -128,7 +128,7 @@ func TestTheNameIsLookedUpWithoutASearchDomain(t *testing.T) {
 		return nil, errors.New("not here")
 	}
 	h, _ := pqGate(t, strings.Replace(pqFileA, "tls: {certResolver: le}", "tls: {options: tm-compatible}", 1)+"    tm-compatible: {minVersion: VersionTLS12}\n", pqFileB)
-	if _, got, raw := h.step("on", nil, "seen", "x", "port", "8443"); len(got.Failed) != 2 || got.Failed[0].Result != wayUnknown || !slices.Contains(asked, "tm.test.:8443") || slices.ContainsFunc(asked, func(s string) bool { return strings.HasSuffix(s, ".test:8443") }) {
+	if _, got, raw := h.step("on", nil, "seen", "x", "port", "8443", "hostname", "tm.test"); len(got.Failed) != 2 || got.Failed[0].Result != wayUnknown || !slices.Contains(asked, "tm.test.:8443") || slices.ContainsFunc(asked, func(s string) bool { return strings.HasSuffix(s, ".test:8443") }) {
 		t.Errorf("%v %s", asked, raw)
 	}
 }

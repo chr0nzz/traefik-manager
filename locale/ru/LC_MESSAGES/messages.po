@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 17:58-0500\n"
+"POT-Creation-Date: 2027-01-01 19:34-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -1273,6 +1273,25 @@ msgstr "API-ключ баунсера читает только {v1_decisions}. 
 #, python-format
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "Резолвер сертификатов с именем %(name)s уже существует"
+
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"Изменение режима Только постквантовый на этом агенте ещё ждёт ответа, не "
+"более %(seconds)s с. Ответьте в разделе Параметры TLS или удалите агента "
+"после этого"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"Изменение режима Только постквантовый на этом агенте ещё ждёт ответа, а "
+"агент не отвечает. Если удалить его сейчас, Traefik Manager не сможет "
+"отменить изменение, и старые устройства там могут по-прежнему получать отказ"
 
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
@@ -7331,11 +7350,6 @@ msgstr ""
 msgid "It is on. Does everything work?"
 msgstr "Включено. Всё работает?"
 
-#. Used in the browser
-msgid ""
-"It waits for your answer. Without one, Traefik Manager goes back by itself."
-msgstr "Ожидается ваш ответ. Без него Traefik Manager вернёт всё сам."
-
 msgid "It will not be shown again."
 msgstr "Он больше не будет показан."
 
@@ -7981,6 +7995,10 @@ msgstr "Макс.: по умолч."
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Достигнут максимум в 10 API-ключей"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "Возможно, ваша страница входа"
 
 #. Used in the browser
 msgctxt "group"
@@ -9001,6 +9019,14 @@ msgstr ""
 "Никто не подтвердил режим Только постквантовый, поэтому Traefik Manager "
 "вернул всё сам. Подключаться могут те же устройства, что и раньше"
 
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"Никто не подтвердил режим Только постквантовый, поэтому Traefik Manager "
+"вернул всё сам. Сайты остались как раньше, но Traefik Manager теперь "
+"принимает старые устройства"
+
 #. Used in the browser
 msgid ""
 "Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
@@ -9016,6 +9042,14 @@ msgid ""
 msgstr ""
 "Никто не подтвердил, поэтому Traefik Manager вернул всё сам. Подключаться "
 "могут те же устройства, что и раньше."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"Никто не подтвердил, поэтому сайты остались как раньше. Traefik Manager "
+"теперь принимает старые устройства."
 
 #, python-format
 msgid "Nobody used these routes on a further entry point yet: %(names)s"
@@ -9651,14 +9685,6 @@ msgstr "Записывать только эти ответы: коды или �
 
 msgid "Only needed if the Traefik dashboard is protected by basic auth."
 msgstr "Нужно, только если дашборд Traefik защищён basic auth."
-
-#. Used in the browser
-msgid ""
-"Only post-quantum encryption is allowed here. Refused clients are not in the "
-"log."
-msgstr ""
-"Здесь разрешено только постквантовое шифрование. Клиентов, получивших отказ, "
-"в журнале нет."
 
 #. Used in the browser
 #, python-brace-format
@@ -10337,6 +10363,16 @@ msgstr ""
 "Режим Только постквантовый не удалось вернуть полностью, потому что кто-то "
 "тем временем изменил файлы конфигурации. Посмотрите в разделе Параметры TLS"
 
+#, python-format
+msgid ""
+"Post-quantum only is off. These sites had a TLS profile of your own that is "
+"gone or accepts more than before, so they use the profile default now: "
+"%(sites)s"
+msgstr ""
+"Режим Только постквантовый выключен. У этих сайтов был ваш собственный "
+"профиль TLS, которого больше нет или который принимает больше, чем раньше. "
+"Теперь они используют профиль default: %(sites)s"
+
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
 msgstr "Режим Только постквантовый включён и ждёт вашего ответа"
@@ -10358,6 +10394,13 @@ msgid "Post-quantum only went back. The same devices can connect as before"
 msgstr ""
 "Режим Только постквантовый отменён. Подключаться могут те же устройства, что "
 "и раньше"
+
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"Режим Только постквантовый отменён. Сайты остались как раньше, но Traefik "
+"Manager теперь принимает старые устройства"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
@@ -11022,6 +11065,11 @@ msgstr ""
 #. Used in the browser
 msgid "Remove and delete"
 msgstr "Убрать и удалить"
+
+#. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "Всё равно удалить"
 
 #. Used in the browser
 msgid "Remove backend"
@@ -13188,6 +13236,12 @@ msgid "Socket peer"
 msgstr "Узел сокета"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr ""
+"Некоторые сайты только постквантовые. Устройств, получивших отказ, в журнале "
+"нет."
+
+#. Used in the browser
 msgid "Something has to change first:"
 msgstr "Сначала нужно кое-что изменить:"
 
@@ -13972,6 +14026,14 @@ msgstr ""
 "исправьте имя."
 
 #, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"Профиль TLS %(name)s принимает более старые версии TLS, чем ваш прежний "
+"профиль default"
+
+#, python-format
 msgid "The TLS profile %(name)s asks for a client certificate"
 msgstr "Профиль TLS %(name)s запрашивает клиентский сертификат"
 
@@ -14123,6 +14185,10 @@ msgstr "Журнал доступа ещё читается. Проверьте 
 #. Used in the browser
 msgid "The access log is still being read. Look again in a minute."
 msgstr "Журнал доступа ещё читается. Посмотрите снова через минуту."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr "Журнал доступа ещё читается. Сайты появятся здесь сами."
 
 msgid ""
 "The access log is too large, only its newest part was read. Requests in the "
@@ -15781,6 +15847,11 @@ msgstr "Тайм-аут"
 msgid "Timeouts"
 msgstr "Тайм-ауты"
 
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+"Чтобы изменить это для Traefik Manager, сначала выключите режим Только "
+"постквантовый"
+
 #. Used in the browser
 msgid ""
 "To get there, all sites accept older devices until this page is back in "
@@ -17240,8 +17311,8 @@ msgstr ""
 "доступ к файловой системе хоста"
 
 #. Used in the browser
-msgid "Wait until this page is back in contact"
-msgstr "Дождаться, пока эта страница снова будет на связи"
+msgid "Wait for this page to reconnect"
+msgstr "Дождаться, пока эта страница подключится заново"
 
 #. Used in the browser
 msgid "Waiting for a new connection"
@@ -17319,6 +17390,14 @@ msgstr "Добро пожаловать в Traefik Manager"
 #. Used in the browser
 msgid "Went back. The same devices can connect as before."
 msgstr "Всё возвращено. Подключаться могут те же устройства, что и раньше."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"Всё возвращено. Сайты остались как раньше, а Traefik Manager теперь "
+"принимает старые устройства."
 
 #. Used in the browser
 msgid "What is written?"
@@ -20487,6 +20566,10 @@ msgid "with {http}"
 msgstr "с {http}"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "без постквантового"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "хуже всех: {b}"
@@ -21853,6 +21936,13 @@ msgstr "{name} доверяет forwarded-заголовкам от кого у�
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr "{name} ждёт вашего ответа. Без него Traefik Manager вернёт всё сам."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}, определение в {file}"
 
@@ -22660,6 +22750,16 @@ msgid_plural "{n} scenarios"
 msgstr[0] "{n} сценарий"
 msgstr[1] "{n} сценария"
 msgstr[2] "{n} сценариев"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] "Осталась {n} секунда. Без ответа Traefik Manager вернёт всё сам."
+msgstr[1] "Осталось {n} секунды. Без ответа Traefik Manager вернёт всё сам."
+msgstr[2] "Осталось {n} секунд. Без ответа Traefik Manager вернёт всё сам."
 
 #. Used in the browser
 #, python-brace-format

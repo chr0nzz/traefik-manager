@@ -35,7 +35,9 @@ func wayOf(live []readiness.Router, unread ...string) *routes.WayFiles {
 	}
 	profiles := map[string]any{"tm-compatible": map[string]any{"minVersion": "VersionTLS12"}, "open": map[string]any{"sniStrict": true}, "hard": map[string]any{"curvePreferences": []string{"X25519MLKEM768"}}}
 	text, _ := json.Marshal(map[string]any{"http": map[string]any{"routers": sections["http"]}, "tcp": map[string]any{"routers": sections["tcp"]}, "tls": map[string]any{"options": profiles}})
-	return routes.NewWay(routes.WayTexts(context.Background(), [][2]string{{"/c/a.yml", string(text)}}), routes.WayLive{Routers: live}, nil)
+	way := routes.NewWay(routes.WayTexts(context.Background(), [][2]string{{"/c/a.yml", string(text)}}), routes.WayLive{Routers: live}, nil)
+	way.Choose(nil, nil, "")
+	return way
 }
 
 func TestJudgingTheWay(t *testing.T) {
