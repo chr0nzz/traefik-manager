@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 18:50-0500\n"
+"POT-Creation-Date: 2027-01-01 19:31-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United States) <https://hosted.weblate.org/projects/"
@@ -9265,6 +9265,13 @@ msgstr ""
 msgid ""
 "Post-quantum only could not go back completely, because somebody changed the "
 "config files meanwhile. Look at it in TLS Options"
+msgstr ""
+
+#, python-format
+msgid ""
+"Post-quantum only is off. These sites had a TLS profile of your own that is "
+"gone or accepts more than before, so they use the profile default now: "
+"%(sites)s"
 msgstr ""
 
 #. Used in the browser
