@@ -55,12 +55,12 @@ RUN scripts/fetch-asset.sh --tar-xz "https://registry.npmjs.org/monaco-themes/-/
     && cp "/tmp/package/themes/GitHub Light.json" "/tmp/package/themes/GitHub Dark.json" /tmp/package/LICENSE static/vendor/monaco-themes/ \
     && rm -rf /tmp/package
 
-RUN scripts/fetch-asset.sh --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.2.tgz" /tmp \
+RUN scripts/fetch-asset.sh --tar-xz "https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.3.tgz" /tmp \
     && sed "s|url(\([\"']\{0,1\}\)./files/|url(\1./inter/|g" /tmp/package/index.css > static/vendor/fonts/inter.css \
     && cp /tmp/package/files/*.woff2 /tmp/package/LICENSE static/vendor/fonts/inter/ \
     && rm -rf /tmp/package
 
-RUN scripts/fetch-asset.sh --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.2.tgz" /tmp \
+RUN scripts/fetch-asset.sh --tar-xz "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.3.tgz" /tmp \
     && sed "s|url(\([\"']\{0,1\}\)./files/|url(\1./jetbrains-mono/|g" /tmp/package/index.css > static/vendor/fonts/jetbrains-mono.css \
     && cp /tmp/package/files/*.woff2 /tmp/package/LICENSE static/vendor/fonts/jetbrains-mono/ \
     && rm -rf /tmp/package

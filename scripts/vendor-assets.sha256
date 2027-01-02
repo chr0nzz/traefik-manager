@@ -19,8 +19,8 @@ dc352ee4e09d57d057d1770426dde7a3e5a736cbf6b82dda228e8abf5929df89  https://regist
 253af1cef64c21ada6743ab7b6786116fa00e30a0a42107f860e7a745d0ebfde  https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.58.0.tgz
 72194b8fa788748639be2cc92a1edc5fc53e329911fbf7f5becac2ca253b0ce2  https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.89.0.tgz
 73d324ecdf31135fe22deab95ec954f21b416e854772a4be19ed6dcabdf5cacd  https://registry.npmjs.org/monaco-themes/-/monaco-themes-0.4.8.tgz
-e94234968678d0e7497ad748ed703996ec1a10f794e23c134b2dcfdf161e55a0  https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.2.tgz
-6676cb8dac9eea61d673284b64bb9e18afe171d577afee808f13da7e8a5af2dc  https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.2.tgz
+0c8ab9a8703ec333728bf0872701bff114142f4d1b1fdf62ab0ff56fd5dee8cd  https://registry.npmjs.org/@fontsource/inter/-/inter-6.0.3.tgz
+ca8535be4dc2e27c38c13811ea461c6769458be197f6dc7e96a41147a1f6da67  https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-6.0.3.tgz
 089a686cef38474950367fd11d75aae5157f88421524e059240bc8024908742d  https://registry.npmjs.org/country-flag-emoji-polyfill/-/country-flag-emoji-polyfill-0.1.10.tgz
 e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc  https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64
 bb050edd13f15006d872a9bb1772b908618a8df6806d30bf095cba26a09e640b  https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64-musl
