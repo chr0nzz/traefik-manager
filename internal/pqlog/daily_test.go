@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -70,7 +71,7 @@ func TestWhatADayKeeps(t *testing.T) {
 	os.WriteFile(path, []byte(b.String()+"not json\n{\"half\": "), 0o644)
 	d := daysOf(t, path)
 	r := d.Days["2027-03-10"]["zebra@file"]
-	if len(d.Days) != 1 || len(d.Days["2027-03-10"]) != 1 || r.PQ != 1 || r.Classic != 5 || d.Bots["2027-03-10"] != 3 || !d.Agents || d.Filling {
+	if len(d.Days) != 1 || len(d.Days["2027-03-10"]) != 2 || d.Days["2027-03-10"][""].Classic != 1 || r.PQ != 1 || r.Classic != 5 || r.Bots != 2 || d.Left["2027-03-10"] != 2 || len(d.Bots) != 0 || !d.Agents || d.Filling {
 		t.Fatalf("%+v %+v", d, r)
 	}
 	if x := r.Home["chromecast"]; x == nil || !x.OK || r.Home["player/android"] == nil || r.Home["unknown"] == nil || r.Home["unknown"].OK || r.Away["androidapp"] == nil || r.Away["androidapp"].Real == 0 || r.Away["firefox/windows"] == nil || r.Away["firefox/windows"].Real > 0 {
@@ -237,7 +238,7 @@ func TestDeviceNames(t *testing.T) {
 	for agent, want := range map[string]string{
 		"": "Unknown device", "something/1": "Unknown device", "docker/27.3.1 go/go1.22": "Docker", "Mozilla/5.0 (Linux; Android 12) Chrome/90 CrKey/1.5": "Chromecast",
 		"Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) Version/16.0 Safari/604.1": "Safari on iPhone or iPad", "Mozilla/5.0 (Windows NT 10.0) Chrome/100 Safari/537 Edg/100": "Edge on Windows",
-		"Immich_Android_1.99": "Immich app on Android", "Lavf/60.3": "Video player", "ExoPlayer (Linux; Android 9)": "Video player on Android", "curl/8": "Script or program", "Uptime-Kuma/1.2": "Monitoring",
+		"Immich_Android_1.99": "Immich app on Android", "Lavf/60.3": "Video player", "ExoPlayer (Linux; Android 9)": "Video player on Android", "curl/8": "Script or program", "Uptime-Kuma/1.2": "Uptime monitor", "Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)": "Uptime monitor",
 	} {
 		if got := DeviceName(deviceOf([]byte(agent)), i18n.Null); got != want {
 			t.Errorf("%q: %q", agent, got)
@@ -261,13 +262,82 @@ func TestAVisitOfAScannerIsNoRealUse(t *testing.T) {
 	}
 }
 
-func TestABotIsAWholeWord(t *testing.T) {
-	for agent, bot := range map[string]bool{
-		"Mozilla/5.0 (Linux; Android 10; CUBOT_X19) Chrome/109.0 Mobile Safari/537.36": false, "Mozilla/5.0 (Linux; Android 9; CUBOT NOTE 7 Build/PPR1)": false, "Scandit/6.2 (iPhone)": false, "ProbeTech Camera 2": false, "Abbott/1.0": false, "Talbots App/3": false, "Robotics Lab/1": false,
-		"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)": true, "Googlebot-Image/1.0": true, "AhrefsBot/7.0": true, "Mozilla/5.0 (compatible; Bytespider; x)": true, "Slackbot 1.0 (+https://api.slack.com/robots)": true, "python scan": true, "my-scanner/1": true, "Nmap Scripting Engine": true, "a bot": true, "zgrab/0.x": true, "SomeCrawler": true, "": false,
+func TestWhoIsLeftOut(t *testing.T) {
+	const away, home = "198.51.100.7", "192.168.1.9"
+	for name, tc := range map[string]struct {
+		agent, client, route string
+		status               int
+		want                 judgement
+	}{
+		"an app whose login expired":     {"Jellyfin/2.6 (Android 9)", away, "a@file", 401, decides},
+		"a method that is not allowed":   {"Java/1.8.0", away, "a@file", 405, decides},
+		"too many requests":              {"okhttp/4", away, "a@file", 429, decides},
+		"an error of the site":           {"okhttp/4", away, "a@file", 502, decides},
+		"a monitor":                      {"Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)", away, "a@file", 200, decides},
+		"an own script":                  {"health-probe/1.0", away, "a@file", 200, decides},
+		"an own bot":                     {"homebot/1.0 (+https://example.org)", away, "a@file", 200, decides},
+		"a phone with such a name":       {"Mozilla/5.0 (Linux; Android 10; CUBOT_X19) Chrome/109.0", away, "a@file", 200, decides},
+		"another server":                 {"Mastodon/4.3 (+https://social.example)", away, "a@file", 200, decides},
+		"a scanner":                      {"Mozilla/5.0 zgrab/0.x", away, "a@file", 200, leftOut},
+		"a collector":                    {"Mozilla/5.0 (compatible; AhrefsBot/7.0)", away, "a@file", 200, leftOut},
+		"somebody who guesses":           {"Mozilla/5.0 Chrome/109.0", away, "a@file", 404, leftOut},
+		"refused":                        {"Mozilla/5.0 Chrome/109.0", away, "a@file", 403, leftOut},
+		"no route":                       {"Mozilla/5.0 Chrome/109.0", away, "", 301, leftOut},
+		"a search engine":                {"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", away, "a@file", 200, searchEngine},
+		"another one":                    {"Mozilla/5.0 (compatible; bingbot/2.0)", away, "a@file", 200, searchEngine},
+		"at home, whatever the answer":   {"Mozilla/5.0 zgrab/0.x", home, "a@file", 404, decides},
+		"at home, no route":              {"okhttp/4", home, "", 404, decides},
+		"over Tailscale":                 {"okhttp/4", "100.77.1.2", "a@file", 404, decides},
+		"an address that cannot be read": {"Mozilla/5.0 zgrab/0.x", "-", "a@file", 404, decides},
+		"no address":                     {"", "", "a@file", 404, decides},
 	} {
-		if got := isScanner([]byte(agent)); got != bot {
-			t.Errorf("%q: %v", agent, got)
+		e := entry{agent: []byte(tc.agent), client: []byte(tc.client), router: []byte(tc.route), status: []byte(strconv.Itoa(tc.status))}
+		if got := e.judged(); got != tc.want {
+			t.Errorf("%s: %v", name, got)
+		}
+		path := filepath.Join(t.TempDir(), "access.log")
+		os.WriteFile(path, []byte(logged{route: tc.route, curve: "X25519", client: tc.client, agent: tc.agent, status: tc.status, path: "/x"}.String()), 0o600)
+		d, n := daysOf(t, path), int64(0)
+		for _, r := range d.Days["2027-03-10"] {
+			n += r.Classic
+		}
+		rep, err := New().Count(context.Background(), path, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		live := rep.t.classic - rep.t.left.classic - rep.t.search - rep.t.stray.classic
+		if n != live || d.Left["2027-03-10"] != rep.t.bots || (rep.t.bots == 1) != (tc.want == leftOut) || (live == 1) != (tc.want == decides && (tc.route != "" || tc.status != 404)) {
+			t.Errorf("%s: saved %d and %d left out, live %d and %d", name, n, d.Left["2027-03-10"], live, rep.t.bots)
+		}
+	}
+}
+
+func TestTheOldNumberGoesWhenTheDayIsReadAgain(t *testing.T) {
+	path := filepath.Join(t.TempDir(), StoreName)
+	old := `{"version":1,"servers":{"":{"days":{"2027-03-08":{"a@file":{"pq":10,"classic":1,"other":0}},"2027-03-09":{"a@file":{"pq":10,"classic":1,"other":0}},"2027-03-10":{"a@file":{"pq":10,"classic":1,"other":0}}},"bots":{"2027-03-08":5,"2027-03-09":5,"2027-03-10":5},"agents":true}}}`
+	again := func() *Daily {
+		d := NewDaily()
+		d.Days["2027-03-09"] = map[string]*RouteDay{"a@file": {PQ: 10, Classic: 3, Bots: 2}}
+		d.Left["2027-03-09"], d.All["2027-03-09"] = 2, 16
+		d.Days["2027-03-10"] = map[string]*RouteDay{"a@file": {PQ: 4, Classic: 1}}
+		d.Left["2027-03-10"], d.All["2027-03-10"] = 1, 6
+		return d
+	}
+	os.WriteFile(path, []byte(old), 0o600)
+	for range 2 {
+		s := &Store{Path: path}
+		for range 3 {
+			s.Put("", again(), dayNow)
+		}
+		d, _ := s.Of("")
+		if _, left := d.Bots["2027-03-09"]; left || d.Days["2027-03-09"]["a@file"].Classic != 3 || d.Days["2027-03-09"]["a@file"].PQ != 10 || d.Left["2027-03-09"] != 2 {
+			t.Errorf("read again as a whole: %+v %+v", d.Bots, d.Days["2027-03-09"]["a@file"])
+		}
+		if r := d.Days["2027-03-10"]["a@file"]; d.Bots["2027-03-10"] != 5 || r.PQ != 10 || r.Classic != 1 {
+			t.Errorf("only a part is still there: nothing lost, nothing twice: %+v %+v", d.Bots, r)
+		}
+		if d.Bots["2027-03-08"] != 5 || d.Days["2027-03-08"]["a@file"].Classic != 1 {
+			t.Errorf("its log is gone: %+v", d.Bots)
 		}
 	}
 }

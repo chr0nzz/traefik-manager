@@ -104,6 +104,7 @@ func (t *tally) shownDays() []any {
 		d := t.days[k]
 		b := d.body()
 		delete(b, "without")
+		b["left"], b["search"] = d.left.body(), d.search
 		b["day"], b["first"], b["last"] = time.Unix(k*aDay, 0).UTC().Format(time.DateOnly), moment(d.first), moment(d.last)
 		out = append(out, b)
 	}
@@ -117,6 +118,7 @@ func (r *Report) Body() map[string]any {
 	for _, x := range t.shownRows() {
 		b := x.body()
 		b["router"], b["entryPoint"], b["conflicted"] = x.router, x.entryPoint, x.conflicted
+		b["left"], b["search"] = x.left.body(), x.search
 		b["first"], b["last"], b["lastClassic"] = moment(x.first), moment(x.last), moment(x.lastClassicAtSec)
 		rows = append(rows, b)
 	}
@@ -132,11 +134,11 @@ func (r *Report) Body() map[string]any {
 	})
 	curves := []any{}
 	for _, c := range found {
-		curves = append(curves, map[string]any{"name": c.name, "n": c.n, "pq": c.kind == postQuantum, "known": c.kind != unknownKind, "stray": c.stray})
+		curves = append(curves, map[string]any{"name": c.name, "n": c.n, "pq": c.kind == postQuantum, "known": c.kind != unknownKind, "stray": c.stray, "left": c.left})
 	}
 	from, to := t.period()
 	for k, v := range map[string]any{"ok": true, "known": r.Known(), "reason": r.Reason, "version": r.Version, "source": r.Source, "whole": r.Whole, "stopped": r.Stopped, "behind": r.Behind,
-		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(from), "to": moment(to), "start": moment(t.from), "older": t.order.older, "later": t.order.later, "stray": t.stray.body(), "days": t.shownDays(),
+		"read": r.Read, "size": r.Size, "lines": t.lines, "broken": t.broken, "notJson": t.clf, "plain": t.plain, "unclear": t.unclear, "from": moment(from), "to": moment(to), "start": moment(t.from), "older": t.order.older, "later": t.order.later, "stray": t.stray.body(), "left": t.left.body(), "bots": t.bots, "strayHome": t.strayHome, "search": t.search, "days": t.shownDays(),
 		"routers": rows, "rest": t.rest.body(), "curves": curves} {
 		out[k] = v
 	}

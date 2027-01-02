@@ -57,7 +57,18 @@ type Seen struct {
 	Without     int64  `json:"without"`
 	Conflicted  int64  `json:"conflicted"`
 	LastClassic string `json:"lastClassic"`
+	Left        Part   `json:"left"`
+	Search      int64  `json:"search"`
 }
+
+type Part struct {
+	PQ      int64 `json:"pq"`
+	Classic int64 `json:"classic"`
+	Other   int64 `json:"other"`
+	Without int64 `json:"without"`
+}
+
+func (p Part) all() int64 { return p.PQ + p.Classic + p.Other + p.Without }
 
 func (s Seen) all() int64 { return s.PQ + s.Classic + s.Other + s.Without }
 
@@ -68,12 +79,15 @@ type Day struct {
 	PQ      int64  `json:"pq"`
 	Classic int64  `json:"classic"`
 	Other   int64  `json:"other"`
+	Left    Part   `json:"left"`
+	Search  int64  `json:"search"`
 }
 
 type Curve struct {
 	Name  string `json:"name"`
 	N     int64  `json:"n"`
 	Stray int64  `json:"stray"`
+	Left  int64  `json:"left"`
 	PQ    bool   `json:"pq"`
 }
 
@@ -86,6 +100,10 @@ type Count struct {
 	Older   int64   `json:"older"`
 	Later   int64   `json:"later"`
 	Stray   Seen    `json:"stray"`
+	Left    Part    `json:"left"`
+	Bots    int64   `json:"bots"`
+	Home    int64   `json:"strayHome"`
+	Search  int64   `json:"search"`
 	Days    []Day   `json:"days"`
 	Curves  []Curve `json:"curves"`
 	Known   bool    `json:"known"`
@@ -663,6 +681,7 @@ func (in Input) notes(r *Result, past savedDays) (out []Note) {
 	if c == nil || !c.Known && !past.beside {
 		return out
 	}
+	out = append(out, in.leftOut(past)...)
 	if past.beside && slices.ContainsFunc(tlsnames.Hybrids(), func(name string) bool { return !r.takes(name) }) {
 		note("curve_names", text("The saved days do not say which post-quantum key exchange was used. One that this Traefik refuses is only seen in the current log"), r.Period.live)
 	}
@@ -687,7 +706,7 @@ func (r *Result) takes(name string) bool {
 }
 
 func Check(in Input, t *i18n.Translations) *Result {
-	in.Routers = RealNames(in.Routers)
+	in.Routers, in.Count = RealNames(in.Routers), in.Count.judged()
 	s := tlsnames.SupportOf(in.Version)
 	r := &Result{OK: true, Version: versionRow{Version: strings.TrimPrefix(in.Version, "v"), Known: s.Known, Default: s.Default, Strict: append([]string{}, s.Strict()...), LogsItem: s.LogsCurve},
 		Profiles: in.profiles(s), Conflict: in.conflicts(), Backends: []backendRow{}, Reasons: []Reason{},

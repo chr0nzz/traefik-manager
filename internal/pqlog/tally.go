@@ -38,6 +38,8 @@ type row struct {
 	counts
 	router, entryPoint            string
 	conflicted                    int64
+	left                          counts
+	search                        int64
 	first, last, lastClassicAtSec int64
 }
 
@@ -45,12 +47,15 @@ type curve struct {
 	name     string
 	kind     kind
 	n, stray int64
+	left     int64
 }
 
 type day struct {
 	counts
 	first, last       int64
 	all, since, until int64
+	left              counts
+	search            int64
 }
 
 type order struct {
@@ -80,7 +85,8 @@ type tally struct {
 	from, to                           int64
 	rows                               map[string]*row
 	curves                             map[string]*curve
-	rest, stray                        counts
+	rest, stray, left                  counts
+	bots, strayHome, search            int64
 	days                               map[int64]*day
 	order                              order
 	key                                []byte
@@ -154,10 +160,12 @@ func (t *tally) line(line []byte) {
 	if stray {
 		t.stray.add(k, named)
 	}
+	how := e.judged()
+	t.judge(how, stray, k, named, e.curve)
 	switch {
 	case named:
 		t.order.seen = t.order.seen || len(e.curve) > 0
-		t.dayOf(at, k, stray)
+		t.dayOf(at, k, stray, how)
 	case !stray:
 		t.order.blank()
 	}
@@ -167,8 +175,14 @@ func (t *tally) line(line []byte) {
 		return
 	}
 	r.add(k, named)
+	switch {
+	case how == leftOut && !stray:
+		r.left.add(k, named)
+	case how == searchEngine && named && k == classic:
+		r.search++
+	}
 	spread(&r.first, &r.last, at)
-	if k == classic {
+	if k == classic && how == decides {
 		r.lastClassicAtSec = max(r.lastClassicAtSec, at)
 	}
 }
@@ -177,7 +191,24 @@ func (e *entry) stray() bool {
 	return len(e.router) == 0 && (string(e.status) == "404" || string(e.status) == "421")
 }
 
-func (t *tally) dayOf(at int64, k kind, stray bool) {
+func (t *tally) judge(how judgement, stray bool, k kind, named bool, raw []byte) {
+	switch {
+	case how == leftOut:
+		if t.bots++; stray {
+			return
+		}
+		t.left.add(k, named)
+		if c := t.curves[string(raw)]; c != nil && len(raw) > 0 {
+			c.left++
+		}
+	case stray:
+		t.strayHome++
+	case how == searchEngine && named && k == classic:
+		t.search++
+	}
+}
+
+func (t *tally) dayOf(at int64, k kind, stray bool, how judgement) {
 	if at <= 0 {
 		return
 	}
@@ -196,6 +227,12 @@ func (t *tally) dayOf(at int64, k kind, stray bool) {
 	d.all++
 	spread(&d.since, &d.until, at)
 	if !stray {
+		switch {
+		case how == leftOut:
+			d.left.add(k, true)
+		case how == searchEngine && k == classic:
+			d.search++
+		}
 		d.add(k, true)
 		spread(&d.first, &d.last, at)
 	}
@@ -306,6 +343,8 @@ func (t *tally) shownRows() []row {
 		}
 		m.pq, m.classic, m.other, m.without = m.pq+r.pq, m.classic+r.classic, m.other+r.other, m.without+r.without
 		m.conflicted += r.conflicted
+		m.left.pq, m.left.classic, m.left.other, m.left.without = m.left.pq+r.left.pq, m.left.classic+r.left.classic, m.left.other+r.left.other, m.left.without+r.left.without
+		m.search += r.search
 		spread(&m.first, &m.last, r.first)
 		spread(&m.first, &m.last, r.last)
 		m.lastClassicAtSec = max(m.lastClassicAtSec, r.lastClassicAtSec)

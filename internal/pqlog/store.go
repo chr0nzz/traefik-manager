@@ -66,7 +66,34 @@ func (s *Store) load() {
 			own := NewDaily()
 			own.Add(d)
 			own.Filling = false
+			own.before()
 			s.servers[id] = own
+		}
+	}
+}
+
+func (d *Daily) before() {
+	for day, n := range d.Bots {
+		if _, noted := d.Was[day]; noted {
+			continue
+		}
+		for _, r := range d.Days[day] {
+			n += r.PQ + r.Classic + r.Other
+		}
+		d.Was[day] = n
+	}
+}
+
+func (d *Daily) replaced(by *Daily) {
+	for day, was := range d.Was {
+		if n, old := by.Bots[day]; old && by.All[day] == 0 {
+			for _, r := range by.Days[day] {
+				n += r.PQ + r.Classic + r.Other
+			}
+			d.Was[day] = max(was, n)
+		} else if by.All[day] >= was {
+			delete(d.Was, day)
+			delete(d.Bots, day)
 		}
 	}
 }
@@ -95,7 +122,9 @@ func (s *Store) Put(server string, d *Daily, now time.Time) error {
 		mine = NewDaily()
 		s.servers[server] = mine
 	}
+	mine.before()
 	mine.Keep(d)
+	mine.replaced(d)
 	mine.Filling = d.Filling
 	mine.Trim(now)
 	if s.whole == nil {

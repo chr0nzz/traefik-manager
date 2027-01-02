@@ -8,27 +8,30 @@ import (
 
 type Saved struct {
 	Days    map[string]map[string]SavedRoute
+	Left    map[string]int64
+	Before  map[string]int64
 	Filling bool
 	Old     bool
 }
 
 const mostSaved = 1 << 40
 
-type SavedRoute struct{ PQ, Classic, Other int64 }
+type SavedRoute struct{ PQ, Classic, Other, Bots, Search int64 }
 
 func (s SavedRoute) all() int64 { return s.PQ + s.Classic + s.Other }
 
+func number(n int64) int64 { return min(max(0, n), mostSaved) }
+
 func (s SavedRoute) sane() SavedRoute {
-	number := func(n int64) int64 { return min(max(0, n), mostSaved) }
-	return SavedRoute{number(s.PQ), number(s.Classic), number(s.Other)}
+	return SavedRoute{number(s.PQ), number(s.Classic), number(s.Other), number(s.Bots), number(s.Search)}
 }
 
 func (s SavedRoute) plus(o SavedRoute) SavedRoute {
-	return SavedRoute{s.PQ + o.PQ, s.Classic + o.Classic, s.Other + o.Other}
+	return SavedRoute{s.PQ + o.PQ, s.Classic + o.Classic, s.Other + o.Other, s.Bots + o.Bots, s.Search + o.Search}
 }
 
 func (s SavedRoute) over(o SavedRoute) SavedRoute {
-	return SavedRoute{max(0, s.PQ-o.PQ), max(0, s.Classic-o.Classic), max(0, s.Other-o.Other)}
+	return SavedRoute{max(0, s.PQ-o.PQ), max(0, s.Classic-o.Classic), max(0, s.Other-o.Other), max(0, s.Bots-o.Bots), max(0, s.Search-o.Search)}
 }
 
 type savedDays struct {
@@ -36,10 +39,12 @@ type savedDays struct {
 	last   map[string]string
 	days   map[string]int64
 	beside bool
+	bots   int64
+	before int64
 }
 
 func (in Input) saved() (out savedDays) {
-	out = savedDays{map[string]SavedRoute{}, map[string]string{}, map[string]int64{}, false}
+	out = savedDays{map[string]SavedRoute{}, map[string]string{}, map[string]int64{}, false, 0, 0}
 	if in.Saved == nil {
 		return out
 	}
@@ -49,16 +54,31 @@ func (in Input) saved() (out savedDays) {
 			live[d.Day] = true
 		}
 	}
+	sameBots := int64(0)
+	for day, n := range in.Saved.Left {
+		if live[day] {
+			sameBots += number(n)
+		} else {
+			out.bots += number(n)
+		}
+	}
+	if in.Count != nil {
+		sameBots = max(0, sameBots-in.Count.Bots)
+	}
+	for _, n := range in.Saved.Before {
+		out.before += number(n)
+	}
+	out.bots += sameBots
 	today, oldest, blank := in.Now.UTC().Format(time.DateOnly), in.Now.UTC().AddDate(0, 0, -LongestAgo).Format(time.DateOnly), false
 	for _, day := range slices.Sorted(maps.Keys(in.Saved.Days)) {
 		var sum SavedRoute
 		for _, r := range in.Saved.Days[day] {
 			sum = sum.plus(r.sane())
 		}
-		if _, err := time.Parse(time.DateOnly, day); err != nil || day > today || day < oldest || sum.all() == 0 {
+		if _, err := time.Parse(time.DateOnly, day); err != nil || day > today || day < oldest || sum.all()+sum.Bots+sum.Search == 0 {
 			continue
 		}
-		if sum.PQ+sum.Classic == 0 {
+		if sum.all() > 0 && sum.PQ+sum.Classic == 0 {
 			blank = true
 			continue
 		}
@@ -77,12 +97,14 @@ func (in Input) saved() (out savedDays) {
 				out.routes[name] = out.routes[name].plus(r)
 			}
 		}
-		blank, out.days[day], out.beside = false, total, out.beside || !live[day]
+		if blank = false; total > 0 {
+			out.days[day], out.beside = total, out.beside || !live[day]
+		}
 	}
 	seen := map[string]SavedRoute{}
 	if in.Count != nil {
 		for _, s := range in.Count.Routers {
-			seen[s.Router] = seen[s.Router].plus(SavedRoute{s.PQ, s.Classic, s.Other + s.Without})
+			seen[s.Router] = seen[s.Router].plus(SavedRoute{s.PQ, s.Classic, s.Other + s.Without, s.Left.all(), s.Search})
 		}
 	}
 	for name, r := range same {

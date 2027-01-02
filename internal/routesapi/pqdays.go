@@ -93,8 +93,13 @@ func (a *API) pqCounted(c *gate.Call, server string, p *pqSetting) map[string]an
 			requests, classic = requests+r.PQ+r.Classic+r.Other, classic+r.Classic
 		}
 	}
-	for _, n := range d.Bots {
-		bots += n
+	for day, n := range d.Left {
+		bots += max(n, d.Bots[day])
+	}
+	for day, n := range d.Bots {
+		if _, again := d.Left[day]; !again {
+			bots += n
+		}
 	}
 	reason, final := "", a.Days == nil
 	if requests == 0 {

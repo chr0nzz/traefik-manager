@@ -3,12 +3,16 @@ package pqlog
 import (
 	"bytes"
 	"net/netip"
+	"slices"
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 )
 
-const unknownDevice = "unknown"
+const (
+	unknownDevice = "unknown"
+	monitor       = "monitoring"
+)
 
 type device struct {
 	code, name string
@@ -16,6 +20,7 @@ type device struct {
 }
 
 var devices = []device{
+	{monitor, "Uptime monitor", []string{"uptime", "pingdom", "statuscake", "site24x7", "updown.io", "hetrixtools", "checkly", "datadogsynthetics", "newrelicpinger", "freshping", "health-check-service", "cloudflare-healthchecks", "stackdrivermonitoring", "prometheus", "blackbox", "zabbix", "nagios", "check_http", "gatus", "statping", "healthchecks"}},
 	{"docker", "Docker", []string{"docker/", "containerd/", "buildkit/", "podman/"}},
 	{"chromecast", "Chromecast", []string{"crkey"}},
 	{"roku", "Roku", []string{"roku"}},
@@ -32,7 +37,6 @@ var devices = []device{
 	{"homeassistant", "Home Assistant app", []string{"home assistant", "homeassistant"}},
 	{"player", "Video player", []string{"jellyfin", "findroid", "plex", "emby", "kodi", "infuse", "vlc", "exoplayer", "media3", "stagefright", "libmpv", "lavf", "mpv", "applecoremedia"}},
 	{"git", "Git", []string{"git/"}},
-	{"monitoring", "Monitoring", []string{"uptime-kuma", "prometheus", "blackbox", "zabbix", "gatus", "statping", "healthchecks"}},
 	{"edge", "Edge", []string{"edg/", "edga/", "edgios/"}},
 	{"opera", "Opera", []string{"opr/"}},
 	{"samsung", "Samsung Internet", []string{"samsungbrowser"}},
@@ -54,9 +58,10 @@ var systems = []device{
 
 var withSystem = map[string]bool{"immich": true, "nextcloud": true, "homeassistant": true, "edge": true, "opera": true, "firefox": true, "chrome": true, "safari": true, "player": true}
 
-var scanners = []string{"censys", "shodan", "zgrab", "masscan", "nuclei", "nikto", "sqlmap", "leakix", "internet-measurement", "internetmeasurement", "internettl", "netcraft", "projectdiscovery", "gobuster", "dirbuster", "wpscan", "+http"}
+var scanners = []string{"censys", "shodan", "zgrab", "masscan", "nmap", "nuclei", "nikto", "sqlmap", "leakix", "l9explore", "l9tcpid", "internet-measurement", "internetmeasurement", "internettl", "netcraft", "projectdiscovery", "gobuster", "dirbuster", "wpscan", "expanse",
+	"ahrefsbot", "semrushbot", "mj12bot", "dotbot", "blexbot", "dataforseobot", "serpstatbot", "megaindex", "zoominfobot", "bytespider", "gptbot", "claudebot", "ccbot", "amazonbot"}
 
-var scannerWords = map[string]bool{"bot": true, "bots": true, "spider": true, "crawl": true, "crawler": true, "crawling": true, "scan": true, "scans": true, "scanner": true, "scanning": true, "probe": true, "probes": true, "nmap": true, "expanse": true}
+var searchEngines = []string{"googlebot", "google-inspectiontool", "bingbot", "bingpreview", "duckduckbot", "yandexbot", "baiduspider", "applebot", "yahoo! slurp", "sogou", "seznambot", "qwantbot", "qwantify", "petalbot", "naverbot", "yeti/", "mojeekbot", "bravebot"}
 
 func first(list []device, agent string) string {
 	for _, d := range list {
@@ -83,36 +88,26 @@ func deviceOf(raw []byte) string {
 	return code
 }
 
-func isScanner(raw []byte) bool {
+func named(list []string, raw []byte) bool {
 	agent := bytes.ToLower(raw[:min(len(raw), 512)])
-	for _, s := range scanners {
-		if bytes.Contains(agent, []byte(s)) {
-			return true
-		}
-	}
-	for start, i := 0, 0; i <= len(agent); i++ {
-		if i < len(agent) && (agent[i] >= 'a' && agent[i] <= 'z' || agent[i] >= '0' && agent[i] <= '9') {
-			continue
-		}
-		word := string(agent[start:i])
-		start = i + 1
-		named := i < len(agent) && (agent[i] == '/' || agent[i] == '-')
-		if scannerWords[word] || strings.HasSuffix(word, "spider") || strings.HasSuffix(word, "crawler") || named && strings.HasSuffix(word, "bot") {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(list, func(name string) bool { return bytes.Contains(agent, []byte(name)) })
 }
 
 var shared = netip.MustParsePrefix("100.64.0.0/10")
 
 func atHome(raw []byte) bool {
+	home, _ := placeOf(raw)
+	return home
+}
+
+func placeOf(raw []byte) (home, internet bool) {
 	a, err := netip.ParseAddr(string(raw[:min(len(raw), 64)]))
 	if err != nil {
-		return false
+		return false, false
 	}
 	a = a.Unmap().WithZone("")
-	return a.IsPrivate() || a.IsLoopback() || a.IsLinkLocalUnicast() || shared.Contains(a)
+	home = a.IsPrivate() || a.IsLoopback() || a.IsLinkLocalUnicast() || shared.Contains(a)
+	return home, !home
 }
 
 func nameOf(list []device, code string) string {
@@ -132,8 +127,8 @@ func DeviceName(code string, t *i18n.Translations) string {
 		name = t.Gettext("Video player")
 	case "script":
 		name = t.Gettext("Script or program")
-	case "monitoring":
-		name = t.Gettext("Monitoring")
+	case monitor:
+		name = t.Gettext("Uptime monitor")
 	}
 	if name == "" {
 		name = t.Gettext("Unknown device")

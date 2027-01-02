@@ -1381,10 +1381,9 @@ function _pqrHtml(d) {
         ready: ['ph-check-circle', t('Ready'), tn('Every encrypted request to a route used post-quantum encryption, on {n} day with traffic.', 'Every encrypted request to a route used post-quantum encryption, on {n} different days.', Number(p.days) || 0, { n: tmNumber(p.days) })],
         not_ready: ['ph-x-circle', t('Not ready'), t('Something has to change first:')],
     }[d.result] || ['ph-question', t('Cannot tell'), t('Nobody can say yet who would be locked out:')];
-    const kind = ['ready', 'not_ready', 'unused_routes'].includes(d.result) ? d.result : 'cannot_tell', stray = d.stray || {};
+    const kind = ['ready', 'not_ready', 'unused_routes'].includes(d.result) ? d.result : 'cannot_tell';
     const share = p.requests && p.from ? `<p class="pqr-text">${th('Counted: {n} encrypted requests since {date}, {share} of them post-quantum.', { n: tmNumber(p.requests), date: _pqrDate(p.from), share: pctText(Number(p.pq) || 0, Number(p.requests)) })}</p>` : '';
-    const notes = (d.notes || []).map(n => `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${_esc(n.text)}${n.since ? ' (' + _esc(t('since {date}', { date: _pqrDate(n.since) })) + ')' : ''}</p>`).join('')
-        + (Number(stray.requests) ? `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${thn('{n} request matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', '{n} requests matched no route, {classic} of them without post-quantum encryption. Probably bots, so they do not decide.', Number(stray.requests), { n: tmNumber(stray.requests), classic: tmNumber(stray.classic) })}</p>` : '');
+    const notes = (d.notes || []).map(n => `<p class="pqr-text pqr-note"><i class="ph-bold ph-info" aria-hidden="true"></i> ${_esc(n.text)}${n.since ? ' (' + _esc(t('since {date}', { date: _pqrDate(n.since) })) + ')' : ''}</p>`).join('');
     const open = d.reasons.filter(r => !r.stops);
     const why = list => (list.length ? `<ul class="pqr-reasons">${list.map(r => `<li>${_esc(r.text)}${r.routers && all(r.routers) ? ': ' + _pqrNames(r.routers) : ''}${r.code === 'quiet' ? '. ' + th('Open them once with every device you use there.') : ''}</li>`).join('')}</ul>` : '');
     const parts = [_pqrPart('Traefik', '', _pqrList(_pqrTraefik(d.version)))];

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -42,17 +43,22 @@ type RouteDay struct {
 	Other   int64              `json:"other"`
 	Home    map[string]*Device `json:"home,omitempty"`
 	Away    map[string]*Device `json:"away,omitempty"`
+	Bots    int64              `json:"bots,omitempty"`
+	Search  int64              `json:"search,omitempty"`
 }
 
 type Daily struct {
 	Days    map[string]map[string]*RouteDay `json:"days"`
 	Bots    map[string]int64                `json:"bots"`
+	Was     map[string]int64                `json:"was,omitempty"`
+	Left    map[string]int64                `json:"left"`
+	All     map[string]int64                `json:"all"`
 	Agents  bool                            `json:"agents"`
 	Filling bool                            `json:"filling"`
 }
 
 func NewDaily() *Daily {
-	return &Daily{Days: map[string]map[string]*RouteDay{}, Bots: map[string]int64{}}
+	return &Daily{Days: map[string]map[string]*RouteDay{}, Bots: map[string]int64{}, Was: map[string]int64{}, Left: map[string]int64{}, All: map[string]int64{}}
 }
 
 func (d *Daily) row(day, route string) *RouteDay {
@@ -91,6 +97,10 @@ func (r *RouteDay) device(code string, home bool) *Device {
 	return d
 }
 
+func (d *Daily) perDay() []map[string]int64 {
+	return []map[string]int64{d.Bots, d.Was, d.Left, d.All}
+}
+
 func (d *Daily) join(o *Daily, join func(a, b int64) int64) {
 	for day, routes := range o.Days {
 		for name, r := range routes {
@@ -99,6 +109,7 @@ func (d *Daily) join(o *Daily, join func(a, b int64) int64) {
 				continue
 			}
 			mine.PQ, mine.Classic, mine.Other = join(mine.PQ, r.PQ), join(mine.Classic, r.Classic), join(mine.Other, r.Other)
+			mine.Bots, mine.Search = join(mine.Bots, r.Bots), join(mine.Search, r.Search)
 			for _, home := range []bool{true, false} {
 				list := r.Away
 				if home {
@@ -113,8 +124,11 @@ func (d *Daily) join(o *Daily, join func(a, b int64) int64) {
 			}
 		}
 	}
-	for day, n := range o.Bots {
-		d.Bots[day] = join(d.Bots[day], n)
+	for i, list := range o.perDay() {
+		mine := d.perDay()[i]
+		for day, n := range list {
+			mine[day] = join(mine[day], n)
+		}
 	}
 	d.Agents = d.Agents || o.Agents
 }
@@ -130,10 +144,8 @@ func (d *Daily) Trim(now time.Time) {
 			delete(d.Days, day)
 		}
 	}
-	for day := range d.Bots {
-		if old(day) {
-			delete(d.Bots, day)
-		}
+	for _, list := range d.perDay() {
+		maps.DeleteFunc(list, func(day string, _ int64) bool { return old(day) })
 	}
 }
 
@@ -154,12 +166,12 @@ func (d *dayReader) line(line []byte) {
 	}
 	day := time.Unix(at, 0).UTC().Format(dayFormat)
 	d.Agents = d.Agents || len(e.agent) > 0
-	home, status := atHome(e.client), string(e.status)
-	if len(e.router) == 0 || !home && (strings.HasPrefix(status, "4") || isScanner(e.agent)) {
-		d.Bots[day]++
-		return
+	d.All[day]++
+	home, status, how := atHome(e.client), string(e.status), e.judged()
+	if how == leftOut {
+		d.Left[day]++
 	}
-	if len(e.router) > maxName+maxLabel {
+	if len(e.router) > maxName+maxLabel || len(e.router) == 0 && (how == leftOut || e.stray()) {
 		return
 	}
 	name := unquoted(e.router)
@@ -168,6 +180,10 @@ func (d *dayReader) line(line []byte) {
 	}
 	r := d.row(day, name)
 	if r == nil {
+		return
+	}
+	if how == leftOut {
+		r.Bots++
 		return
 	}
 	k := kindOf(unquoted(e.curve[:min(len(e.curve), maxLabel)]))
@@ -182,12 +198,17 @@ func (d *dayReader) line(line []byte) {
 		r.Other++
 		return
 	}
+	if how == searchEngine {
+		r.Search++
+		return
+	}
 	r.Classic++
-	x := r.device(deviceOf(e.agent), home)
+	code := deviceOf(e.agent)
+	x := r.device(code, home)
 	x.N++
 	if ok := strings.HasPrefix(status, "2") || strings.HasPrefix(status, "3") || status == "101"; ok {
 		x.OK = true
-		if !strings.HasPrefix(status, "3") && realUse(e.path) {
+		if !strings.HasPrefix(status, "3") && (code == monitor || realUse(e.path)) {
 			x.Real++
 		}
 	}

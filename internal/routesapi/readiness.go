@@ -183,12 +183,15 @@ func (a *API) savedDays(server string) *readiness.Saved {
 		return nil
 	}
 	d, known := a.Days.Of(server)
-	out := &readiness.Saved{Days: map[string]map[string]readiness.SavedRoute{}, Filling: !known || !a.Days.Whole(server), Old: a.Days.Old(server)}
+	out := &readiness.Saved{Days: map[string]map[string]readiness.SavedRoute{}, Left: d.Left, Before: map[string]int64{}, Filling: !known || !a.Days.Whole(server), Old: a.Days.Old(server)}
+	for day, n := range d.Bots {
+		out.Before[day] = max(0, n-d.Left[day])
+	}
 	for day, rows := range d.Days {
 		out.Days[day] = map[string]readiness.SavedRoute{}
 		for name, r := range rows {
 			if r != nil {
-				out.Days[day][name] = readiness.SavedRoute{PQ: r.PQ, Classic: r.Classic, Other: r.Other}
+				out.Days[day][name] = readiness.SavedRoute{PQ: r.PQ, Classic: r.Classic, Other: r.Other, Bots: r.Bots, Search: r.Search}
 			}
 		}
 	}
