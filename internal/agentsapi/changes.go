@@ -244,7 +244,7 @@ func (a *API) countdown(c *gate.Call, id string, b body) *gate.Reply {
 	if until == 0 || ag == nil {
 		return nil
 	}
-	resp, err := a.Reach.Send(c.Request().Context(), &reach.Request{Method: "GET", URL: ag.URL + "/health", Timeout: healthTimeout, Open: true, NoBody: true})
+	resp, err := a.Reach.Send(c.Request().Context(), &reach.Request{Method: "GET", URL: ag.URL + "/health", Timeout: healthTimeout, Open: true, NoBody: true, Strong: ag.Strong})
 	away := err != nil || resp.Status != 200
 	d, _ := b.value().(yamlrt.Map)
 	if force, _ := d.Get("force"); away && force == true {

@@ -1,6 +1,7 @@
 package agentsapi
 
 import (
+	"crypto/tls"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chr0nzz/traefik-manager/internal/reach"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
@@ -49,5 +51,25 @@ func TestAnAgentWithAnOpenQuestionStays(t *testing.T) {
 	r = newRig(t, agent.URL)
 	if w := r.do("DELETE", "/api/agents/a1", ""); w.Code == 409 {
 		t.Errorf("no question is open: %s", w.Body)
+	}
+}
+
+func TestARefusedLinkIsOutOfReachForTheRemoval(t *testing.T) {
+	l, r := newLinkAgent(t)
+	r.api.judgeLinks(t.Context(), nil, nil)
+	r.api.Settings.Modify(func(yamlrt.Map) settings.Changes {
+		return settings.Changes{{Key: "managed_middlewares", Value: yamlrt.Map{{Key: "agent_a1::pq::default", Value: yamlrt.Map{{Key: "kind", Value: "post-quantum-only"}, {Key: "until", Value: time.Now().Unix() + 40}}}}}}
+	})
+	if w := r.do("DELETE", "/api/agents/a1", ""); w.Code != 409 || !strings.Contains(w.Body.String(), `"may_force":false`) {
+		t.Errorf("a good link: %d %s", w.Code, w.Body)
+	}
+	l.offers("2.0.0", tls.X25519)
+	l.srv.CloseClientConnections()
+	r.api.Reach.Getter.(*reach.HTTPGetter).Client.CloseIdleConnections()
+	if w := r.do("DELETE", "/api/agents/a1", ""); w.Code != 409 || !strings.Contains(w.Body.String(), `"may_force":true`) {
+		t.Errorf("a refused link: %d %s", w.Code, w.Body)
+	}
+	if w := r.do("DELETE", "/api/agents/a1", `{"force":true}`); w.Code == 409 || l.took() != "" {
+		t.Errorf("%d %s", w.Code, w.Body)
 	}
 }
