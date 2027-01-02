@@ -62,7 +62,7 @@ func (a *API) judgeLinks(ctx context.Context, tell func(level string, note *i18n
 		slots <- struct{}{}
 		all.Go(func() {
 			defer func() { <-slots }()
-			if link := a.judgeLink(ctx, url); link != "" {
+			if link, _ := a.judgeLink(ctx, url); link != "" {
 				mu.Lock()
 				defer mu.Unlock()
 				found[ag.Text("id")] = verdict{url, link}
@@ -84,22 +84,22 @@ func (a *API) judgeLinks(ctx context.Context, tell func(level string, note *i18n
 
 type verdict struct{ url, link string }
 
-func (a *API) judgeLink(ctx context.Context, url string) string {
+func (a *API) judgeLink(ctx context.Context, url string) (link string, strong bool) {
 	resp, err := a.Reach.Send(ctx, healthRequest(url))
 	if err != nil || resp.Status != 200 {
-		return ""
+		return "", false
 	}
 	v, _ := agentcfg.DecodeJSON(resp.Body)
 	m, _ := v.(yamlrt.Map)
 	said, _ := m.Get("version")
 	version, _ := said.(string)
 	if version == "" {
-		return ""
+		return "", false
 	}
 	if strings.HasPrefix(strings.TrimPrefix(version, "v"), "2.") && resp.Strong() {
-		return agentstore.LinkStrong
+		return agentstore.LinkStrong, true
 	}
-	return agentstore.LinkAny
+	return agentstore.LinkAny, resp.Strong()
 }
 
 func (a *API) keepLinks(found map[string]verdict) (strong []string) {

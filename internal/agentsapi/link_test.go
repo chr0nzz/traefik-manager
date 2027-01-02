@@ -295,3 +295,23 @@ func TestANewAddressIsLookedAtBeforeTheKey(t *testing.T) {
 		}
 	}
 }
+
+func TestAnOlderAgentThatIsPostQuantumOnlyMovesWithoutAQuestion(t *testing.T) {
+	l, r := newLinkAgent(t)
+	list, _ := r.api.Agents.Load()
+	key, url := list[0].Text("api_key"), list[0].Text("url")
+	move := func(to string) (int, string) {
+		w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q}`, to, key))
+		return w.Code, w.Body.String()
+	}
+	r.do("PUT", "/api/agents/a1", `{"pq_link":"require"}`)
+	move("https://agent.invalid")
+	l.offers("1.17.4", tls.X25519)
+	if code, body := move(url); code != 409 || !strings.Contains(body, "weaker_link") {
+		t.Errorf("a classic address still asks: %d %s", code, body)
+	}
+	l.offers("1.17.4", tls.X25519MLKEM768)
+	if code, body := move(url); code != 200 || r.link(t) != agentstore.LinkStrong || l.took() != "" {
+		t.Errorf("%d %s %q", code, body, r.link(t))
+	}
+}

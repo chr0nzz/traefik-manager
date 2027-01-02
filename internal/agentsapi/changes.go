@@ -494,9 +494,10 @@ func (a *API) lookFirst(c *gate.Call, old agentstore.Agent, url string) (link, n
 		}
 		return "", "", ""
 	}
-	switch link = a.judgeLink(c.Request().Context(), url); {
-	case link == agentstore.LinkStrong:
-		return link, tr(c, "The new address offers post-quantum encryption, so the key of this agent is only sent over it"), ""
+	link, offers := a.judgeLink(c.Request().Context(), url)
+	switch {
+	case link == agentstore.LinkStrong, strong && offers:
+		return agentstore.LinkStrong, tr(c, "The new address offers post-quantum encryption, so the key of this agent is only sent over it"), ""
 	case link == agentstore.LinkAny && strong:
 		return "", "", tr(c, "The new address does not offer post-quantum encryption, or the agent is older than version 2. The key of this agent is then sent over encryption that can be recorded now and broken later")
 	case link == agentstore.LinkAny:
