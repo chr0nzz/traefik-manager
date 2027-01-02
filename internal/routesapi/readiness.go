@@ -95,6 +95,7 @@ func (a *API) readinessData(c *gate.Call, server string) (d *readinessData, no *
 			}
 		}
 	}
+	in.Saved = a.savedDays(server)
 	d.in = in
 	return d, nil, true
 }
@@ -175,4 +176,21 @@ func routerOf(proto string, m map[string]any) readiness.Router {
 		r.Unlogged = o["accessLogs"] == false
 	}
 	return r
+}
+
+func (a *API) savedDays(server string) *readiness.Saved {
+	if a.Days == nil {
+		return nil
+	}
+	d, known := a.Days.Of(server)
+	out := &readiness.Saved{Days: map[string]map[string]readiness.SavedRoute{}, Filling: d.Filling || !known, Old: a.Days.Old(server)}
+	for day, rows := range d.Days {
+		out.Days[day] = map[string]readiness.SavedRoute{}
+		for name, r := range rows {
+			if r != nil {
+				out.Days[day][name] = readiness.SavedRoute{PQ: r.PQ, Classic: r.Classic, Other: r.Other}
+			}
+		}
+	}
+	return out
 }

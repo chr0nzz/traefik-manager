@@ -103,6 +103,8 @@ func (s Support) Accepts(name string) bool {
 	return !s.Known || Classic(name) || listed(s.Curves, name)
 }
 
+func Hybrids() []string { return slices.Clone(fourCurves) }
+
 func (s Support) Strict() []string { return slices.Clone(s.Curves) }
 
 var numbered = map[string]string{"curveid(514)": pureMLKEM, "curveid(4587)": p256Hybrid, "curveid(4588)": x25519Hybrid, "curveid(4589)": p384Hybrid}
