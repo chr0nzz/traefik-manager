@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -2047,6 +2047,10 @@ msgstr "已由 Authelia、Authentik 或 forward-auth 中间件等外部提供者
 #. Used in the browser
 msgid "Also accept older encryption"
 msgstr "也接受较旧的加密"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "也接受较旧的加密？"
 
 msgid "Also pass selected certificate fields"
 msgstr "同时传递所选证书字段"
@@ -13546,6 +13550,12 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "密钥通过环境变量传递，因此不会出现在 %(ps)s 输出中。"
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr "此 Agent 的密钥随后将通过现在可被记录、以后可被破解的加密发送。"
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "该密钥仍然有效，无法将其删除：%(detail)s"
@@ -13639,6 +13649,32 @@ msgid ""
 msgstr ""
 "Traefik 作为 SNI 发送并用于校验后端证书的名称。当后端为不同于目标地址的名称提"
 "供证书时使用。通过命名的 serversTransport 添加 serverName。"
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr "新地址没有响应。此 Agent 的密钥仍然只通过后量子加密发送"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr "新地址没有响应。Traefik Manager 会自动再次检查"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+"新地址不提供后量子加密，或者 Agent 早于版本 2。因此此 Agent 现在也接受较旧的"
+"加密"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr "新地址提供后量子加密，因此此 Agent 的密钥只通过它发送"
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
+msgstr "新地址使用 HTTP，因此此 Agent 的密钥不再仅限于后量子加密"
 
 #. Used in the browser
 #, python-brace-format

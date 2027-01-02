@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -1962,6 +1962,10 @@ msgstr ""
 
 #. Used in the browser
 msgid "Also accept older encryption"
+msgstr ""
+
+#. Used in the browser
+msgid "Also accept older encryption?"
 msgstr ""
 
 msgid "Also pass selected certificate fields"
@@ -13082,6 +13086,12 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr ""
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr ""
@@ -13164,6 +13174,30 @@ msgid ""
 "The name Traefik sends as SNI and checks the backend certificate against. "
 "Use it when the backend serves its certificate for a different name than the "
 "target address. Adds serverName via a named serversTransport."
+msgstr ""
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr ""
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
 msgstr ""
 
 #. Used in the browser

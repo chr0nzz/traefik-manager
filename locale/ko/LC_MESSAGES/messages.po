@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2177,6 +2177,10 @@ msgstr ""
 #. Used in the browser
 msgid "Also accept older encryption"
 msgstr "이전 암호화도 허용"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "이전 암호화도 허용할까요?"
 
 msgid "Also pass selected certificate fields"
 msgstr "선택한 인증서 필드도 전달"
@@ -14075,6 +14079,14 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "키는 환경 변수로 전달되므로 %(ps)s 출력에 나타나지 않습니다."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"그러면 이 에이전트의 키가 지금 기록되어 나중에 해독될 수 있는 암호화로 전송됩"
+"니다."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "키를 삭제하지 못해 키가 여전히 작동합니다: %(detail)s"
@@ -14179,6 +14191,39 @@ msgstr ""
 "Traefik이 SNI로 보내고 백엔드 인증서를 검증할 때 사용하는 이름입니다. 백엔드"
 "가 대상 주소와 다른 이름의 인증서를 제공할 때 사용하세요. 이름이 지정된 "
 "serversTransport를 통해 serverName을 추가합니다."
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"새 주소가 응답하지 않았습니다. 이 에이전트의 키는 계속 양자 내성 암호화로만 "
+"전송됩니다"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr ""
+"새 주소가 응답하지 않았습니다. Traefik Manager가 자동으로 다시 확인합니다"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+"새 주소가 양자 내성 암호화를 제공하지 않거나 에이전트가 버전 2보다 오래되었습"
+"니다. 그래서 이 에이전트는 이제 이전 암호화도 허용합니다"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"새 주소가 양자 내성 암호화를 제공하므로 이 에이전트의 키는 그 암호화로만 전송"
+"됩니다"
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
+msgstr ""
+"새 주소가 HTTP를 사용하므로 이 에이전트의 키는 더 이상 양자 내성 암호화로 제"
+"한되지 않습니다"
 
 #. Used in the browser
 #, python-brace-format

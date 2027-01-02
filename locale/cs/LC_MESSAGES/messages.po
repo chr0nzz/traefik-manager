@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2253,6 +2253,10 @@ msgstr ""
 #. Used in the browser
 msgid "Also accept older encryption"
 msgstr "Přijímat i starší šifrování"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "Přijímat i starší šifrování?"
 
 msgid "Also pass selected certificate fields"
 msgstr "Předávat také vybraná pole certifikátu"
@@ -14420,6 +14424,14 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "Klíč se předává přes prostředí, takže se neobjeví ve výstupu %(ps)s."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"Klíč tohoto agenta se pak posílá přes šifrování, které lze dnes zaznamenat a "
+"později prolomit."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "Klíč stále funguje, nepodařilo se ho smazat: %(detail)s"
@@ -14524,6 +14536,38 @@ msgstr ""
 "Název, který Traefik posílá jako SNI a proti kterému ověřuje certifikát "
 "backendu. Použijte ho, když backend poskytuje certifikát pro jiný název, než "
 "je cílová adresa. Přidá serverName přes pojmenovaný serversTransport."
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"Nová adresa neodpověděla. Klíč tohoto agenta se dál posílá jen přes "
+"postkvantové šifrování"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr "Nová adresa neodpověděla. Traefik Manager ji sám zkontroluje znovu"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+"Nová adresa nenabízí postkvantové šifrování, nebo je agent starší než verze "
+"2. Proto teď tento agent přijímá i starší šifrování"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"Nová adresa nabízí postkvantové šifrování, klíč tohoto agenta se proto "
+"posílá jen přes něj"
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
+msgstr ""
+"Nová adresa používá HTTP, klíč tohoto agenta už proto není omezen na "
+"postkvantové šifrování"
 
 #. Used in the browser
 #, python-brace-format

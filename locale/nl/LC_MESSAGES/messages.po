@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2249,6 +2249,10 @@ msgstr ""
 #. Used in the browser
 msgid "Also accept older encryption"
 msgstr "Ook oudere versleuteling accepteren"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "Ook oudere versleuteling accepteren?"
 
 msgid "Also pass selected certificate fields"
 msgstr "Ook geselecteerde certificaatvelden doorgeven"
@@ -14481,6 +14485,14 @@ msgstr ""
 "De sleutel wordt via de omgeving doorgegeven, zodat hij buiten de uitvoer "
 "van %(ps)s blijft."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"De sleutel van deze agent wordt dan verstuurd over versleuteling die nu kan "
+"worden opgenomen en later gekraakt."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "De sleutel werkt nog, deze kon niet worden verwijderd: %(detail)s"
@@ -14593,6 +14605,40 @@ msgstr ""
 "wordt gecontroleerd. Gebruik dit als de backend zijn certificaat voor een "
 "andere naam aanbiedt dan het doeladres. Voegt serverName toe via een "
 "benoemde serversTransport."
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"Het nieuwe adres gaf geen antwoord. De sleutel van deze agent wordt nog "
+"steeds alleen over post-kwantumversleuteling verstuurd"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr ""
+"Het nieuwe adres gaf geen antwoord. Traefik Manager kijkt vanzelf nog een "
+"keer"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+"Het nieuwe adres biedt geen post-kwantumversleuteling, of de agent is ouder "
+"dan versie 2. Daarom accepteert deze agent nu ook oudere versleuteling"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"Het nieuwe adres biedt post-kwantumversleuteling, dus de sleutel van deze "
+"agent wordt alleen daarover verstuurd"
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
+msgstr ""
+"Het nieuwe adres gebruikt HTTP, dus de sleutel van deze agent is niet langer "
+"beperkt tot post-kwantumversleuteling"
 
 #. Used in the browser
 #, python-brace-format

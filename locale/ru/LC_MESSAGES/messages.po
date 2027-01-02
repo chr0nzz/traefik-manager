@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:18-0500\n"
+"POT-Creation-Date: 2027-01-01 21:32-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2298,6 +2298,10 @@ msgstr ""
 #. Used in the browser
 msgid "Also accept older encryption"
 msgstr "Принимать и более старое шифрование"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "Принимать и более старое шифрование?"
 
 msgid "Also pass selected certificate fields"
 msgstr "Также передавать выбранные поля сертификата"
@@ -14577,6 +14581,14 @@ msgid ""
 msgstr ""
 "Ключ передаётся через окружение, поэтому он не попадает в вывод %(ps)s."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"Тогда ключ этого агента отправляется с шифрованием, которое можно записать "
+"сейчас и взломать позже."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "Ключ по-прежнему действует, удалить его не удалось: %(detail)s"
@@ -14683,6 +14695,38 @@ msgstr ""
 "бэкенда. Используйте его, когда бэкенд отдаёт сертификат для имени, "
 "отличного от адреса назначения. Добавляет serverName через именованный "
 "serversTransport."
+
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"Новый адрес не ответил. Ключ этого агента по-прежнему отправляется только с "
+"постквантовым шифрованием"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr "Новый адрес не ответил. Traefik Manager сам проверит его ещё раз"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption now"
+msgstr ""
+"Новый адрес не предлагает постквантовое шифрование, или агент старше версии "
+"2. Поэтому этот агент теперь принимает и более старое шифрование"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"Новый адрес предлагает постквантовое шифрование, поэтому ключ этого агента "
+"отправляется только с ним"
+
+msgid ""
+"The new address uses HTTP, so the key of this agent is no longer limited to "
+"post-quantum encryption"
+msgstr ""
+"Новый адрес использует HTTP, поэтому ключ этого агента больше не ограничен "
+"постквантовым шифрованием"
 
 #. Used in the browser
 #, python-brace-format
