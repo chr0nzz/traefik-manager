@@ -35,12 +35,14 @@ func TestTheSavedDaysOfEachServerDecide(t *testing.T) {
 	bot := line(now.AddDate(0, 0, -3), "X25519", "Googlebot/2.1", "200", "203.0.113.9")
 	path := filepath.Join(t.TempDir(), pqlog.StoreName)
 	store := &pqlog.Store{Path: path}
+	api := &API{Days: store}
 	store.Put("", read(steady...), now)
 	store.Put("a1", read(append(slices.Clone(steady), older)...), now)
 	store.Put("a2", read(append(slices.Clone(steady), bot)...), now)
 	store.SetOld("a3", true)
-	api := &API{Days: &pqlog.Store{Path: path}}
-	api.Days.SetOld("a3", true)
+	if got := (&API{Days: &pqlog.Store{Path: path}}).savedDays(""); len(got.Days) != 13 || !got.Filling {
+		t.Errorf("after a start nothing is judged before the first whole count: %d, %v", len(got.Days), got.Filling)
+	}
 	for server, want := range map[string]struct {
 		days         int
 		classic      int64

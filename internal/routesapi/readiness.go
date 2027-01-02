@@ -183,7 +183,7 @@ func (a *API) savedDays(server string) *readiness.Saved {
 		return nil
 	}
 	d, known := a.Days.Of(server)
-	out := &readiness.Saved{Days: map[string]map[string]readiness.SavedRoute{}, Filling: d.Filling || !known, Old: a.Days.Old(server)}
+	out := &readiness.Saved{Days: map[string]map[string]readiness.SavedRoute{}, Filling: !known || !a.Days.Whole(server), Old: a.Days.Old(server)}
 	for day, rows := range d.Days {
 		out.Days[day] = map[string]readiness.SavedRoute{}
 		for name, r := range rows {
