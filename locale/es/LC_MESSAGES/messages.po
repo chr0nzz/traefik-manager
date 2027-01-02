@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 19:31-0500\n"
+"POT-Creation-Date: 2027-01-01 21:15-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -793,6 +793,10 @@ msgstr[0] "%(num)d fuente"
 msgstr[1] "%(num)d fuentes"
 
 #, python-format
+msgid "%(one)s; %(more)s"
+msgstr "%(one)s; %(more)s"
+
+#, python-format
 msgid ""
 "%(original)s matches more than one certificate store, so this backup cannot "
 "be restored safely"
@@ -873,6 +877,26 @@ msgstr "%(section)s no es un mapa, así que no se muestra"
 #, python-format
 msgid "%(server)s: %(message)s"
 msgstr "%(server)s: %(message)s"
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than before, "
+"so it uses the profile default now"
+msgstr ""
+"%(site)s: su perfil TLS %(profile)s ya no existe o acepta más que antes, así "
+"que ahora usa el perfil default"
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back "
+"when you enable it"
+msgstr ""
+"%(site)s: la ruta está desactivada, recuperará su perfil TLS %(profile)s "
+"cuando la actives"
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
+msgstr "%(site)s: no se encontró la ruta con el perfil TLS %(profile)s"
 
 #, python-format
 msgid ""
@@ -10255,13 +10279,11 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Post-quantum only is off. These sites had a TLS profile of your own that is "
-"gone or accepts more than before, so they use the profile default now: "
+"Post-quantum only is off. Some sites did not get their own TLS profile back. "
 "%(sites)s"
 msgstr ""
-"Solo poscuántico está desactivado. Estos sitios tenían un perfil TLS tuyo "
-"que ya no existe o acepta más que antes, así que ahora usan el perfil "
-"default: %(sites)s"
+"Solo poscuántico está desactivado. Algunos sitios no recuperaron su propio "
+"perfil TLS. %(sites)s"
 
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"

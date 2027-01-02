@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 19:31-0500\n"
+"POT-Creation-Date: 2027-01-01 21:15-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/traefik-manager/"
@@ -802,6 +802,10 @@ msgstr[1] "%(num)d zdroje"
 msgstr[2] "%(num)d zdrojů"
 
 #, python-format
+msgid "%(one)s; %(more)s"
+msgstr "%(one)s; %(more)s"
+
+#, python-format
 msgid ""
 "%(original)s matches more than one certificate store, so this backup cannot "
 "be restored safely"
@@ -880,6 +884,26 @@ msgstr "%(section)s není mapování, takže se nezobrazuje"
 #, python-format
 msgid "%(server)s: %(message)s"
 msgstr "%(server)s: %(message)s"
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than before, "
+"so it uses the profile default now"
+msgstr ""
+"%(site)s: profil TLS %(profile)s už neexistuje nebo přijímá víc než dříve, "
+"proto teď platí profil default"
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back "
+"when you enable it"
+msgstr ""
+"%(site)s: trasa je vypnutá, svůj profil TLS %(profile)s dostane zpět, až ji "
+"zapnete"
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
+msgstr "%(site)s: trasa s profilem TLS %(profile)s nebyla nalezena"
 
 #, python-format
 msgid ""
@@ -10197,13 +10221,11 @@ msgstr ""
 
 #, python-format
 msgid ""
-"Post-quantum only is off. These sites had a TLS profile of your own that is "
-"gone or accepts more than before, so they use the profile default now: "
+"Post-quantum only is off. Some sites did not get their own TLS profile back. "
 "%(sites)s"
 msgstr ""
-"Jen postkvantová je vypnuto. Tyto weby měly váš vlastní profil TLS, který už "
-"neexistuje nebo přijímá víc než dříve. Teď používají profil default: "
-"%(sites)s"
+"Jen postkvantová je vypnuto. Některé weby nedostaly zpět svůj vlastní profil "
+"TLS. %(sites)s"
 
 #. Used in the browser
 msgid "Post-quantum only is on and waits for your answer"
