@@ -149,7 +149,11 @@ func (s *Store) parse(rec yamlrt.Map) (Agent, error) {
 		return Agent{}, err
 	}
 	add("provider_tabs_seen", seen)
-	if link := LinkOf(raw(Link, nil)); link != "" {
+	if v, there := rec.Get(Link); there {
+		link := LinkOf(v)
+		if link == "" {
+			link = LinkStrong
+		}
 		add(Link, link)
 	}
 	return a, nil
