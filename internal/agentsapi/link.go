@@ -128,3 +128,11 @@ func (a *API) keepLinks(found map[string]verdict) (strong []string) {
 	}
 	return strong
 }
+
+func (a *API) linkSetting(id string) string {
+	list, err := a.Agents.Load()
+	if ag := agentstore.ByID(list, id); err == nil && ag != nil {
+		return ag.Text(agentstore.Link)
+	}
+	return ""
+}
