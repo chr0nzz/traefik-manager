@@ -777,6 +777,9 @@ Counts the key exchanges in the access log. Same access and same log file as [`G
 | `from`, `to` | Time of the first and last request with a key exchange, without days that have only one. When there is none, of any request. Or `null` |
 | `older`, `later` | Lines without a key exchange before and after the first one that has it. Requests to no route and without TLS are left out |
 | `stray` | Requests that matched no route: no `RouterName`, status 404 or 421. They are part of the other numbers |
+| `left`, `bots` | Requests from the internet that look like scanners, see [What is counted](post-quantum.md#what-is-counted). `bots` is their number. `left` has those that are not `stray` by kind, also per route, day and curve. They are part of the other numbers |
+| `search` | Requests of search engines without post-quantum encryption, also per route and day |
+| `strayHome` | The part of `stray` that did not come from the internet |
 | `days` | The newest 90 days with requests to a route that have a key exchange, in UTC. `first` and `last` are `null` on days with only stray requests |
 | `rotated`, `start` | Older files such as `access.log.1` lie next to the log, they are not read. Time of the first line read, of any kind |
 | `whole` | The file was read from its start |
@@ -827,7 +830,7 @@ Says whether a server could accept only post-quantum encryption without locking 
 | `result` | `ready`, `unused_routes` (nothing speaks against it, but the routes in `quiet` were hardly used), `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
 | `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
 | `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
-| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `curve_names`: the saved days do not name the key exchange, so one this Traefik refuses is only seen in the current log. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
+| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `bots`: requests from the internet that look like scanners and did not decide, with their number and routes. `bots_before`: how many more an earlier version left out at most. `no_route`: requests that matched no route. `search`: routes search engines would no longer reach. `curve_names`: the saved days do not name the key exchange, so one this Traefik refuses is only seen in the current log. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
 | `period` | `days` counts different days with at least 2 encrypted requests to routes, `from` and `to` are the first and last of them |
 | `stray` | Requests that matched no route |
 | `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |

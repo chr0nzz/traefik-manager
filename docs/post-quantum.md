@@ -156,7 +156,9 @@ A device that was not used in these days is not in the list. TVs, old phones and
 | Source | The JSON access log of Traefik 3.7.23, 3.8.3 or newer. The first count also reads rotated files next to it, also `.gz` |
 | Kept | Requests per route and day, and the kind of device, for 14 days, in `pq_counts.json` next to `manager.yml`. The Host keeps the counts of its agents |
 | Never kept | Addresses, user agents, paths |
-| Left out | Bots, requests that matched no route, requests that were not encrypted |
+| Left out | Requests that were not encrypted, and requests from the internet that look like scanners: no route, a known scanner or collector, or answered with a 4xx status other than 401, 405 and 429. **Details** says how many and on which routes |
+| Never left out | Everything from your network that reached a route, whatever the answer. Also monitors such as UptimeRobot, your own scripts, and apps whose sign-in expired |
+| Search engines | Do not decide. **Details** names the routes they would no longer reach |
 | On your network | The address is private. That is also true for a VPN such as Tailscale from abroad. Behind a tunnel or some Docker setups every visitor looks like that, so the list can show too many sites. Devices from outside are listed only after at least 20 answered requests on one day. The front page, sign-in pages, redirects, scripts and styles do not count, so scanners stay out |
 | No log that can be read | The list starts empty and says why. Add the sites by hand |
 | Agents before 2.0.0-beta.4 | Cannot count days. Update the agent or add the sites by hand |
@@ -336,6 +338,6 @@ The record is in `manager.yml` under `managed_middlewares`. Older versions of TM
 
 **Ready is no guarantee.** Devices that were refused are not in the access log. Neither is a device that connects once a month.
 
-It judges the days Traefik Manager has saved, 14 at most, together with the current log file, in UTC days. So it does not matter how often the log is rotated, and there is nothing to set up. The saved days hold no entry point and no name of the key exchange: these two come from the current log only. An agent before 2.0.0-beta.4 saves no days, there only its current log counts. Requests to routes with a TLS profile of their own do not decide. Below the result it lists the version, routes with older devices, hosts with two profiles, all TLS profiles, routes it cannot see, the connections to your backends, and which apps and devices can do post-quantum encryption.
+The same rules for bots apply to the current log and to the saved days, see [What is counted](#what-is-counted). It judges the days Traefik Manager has saved, 14 at most, together with the current log file, in UTC days. So it does not matter how often the log is rotated, and there is nothing to set up. The saved days hold no entry point and no name of the key exchange: these two come from the current log only. An agent before 2.0.0-beta.4 saves no days, there only its current log counts. Requests to routes with a TLS profile of their own do not decide. Below the result it lists the version, routes with older devices, hosts with two profiles, all TLS profiles, routes it cannot see, the connections to your backends, and which apps and devices can do post-quantum encryption.
 
 Traefik documentation: [TLS Algorithms](https://doc.traefik.io/traefik/v3.8/security/tls-algorithms/)

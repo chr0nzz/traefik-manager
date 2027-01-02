@@ -1471,6 +1471,10 @@ paths:
                       older: { type: integer, description: Lines without a key exchange before the first one that has it. }
                       later: { type: integer, description: Lines without a key exchange after the first one that has it. }
                       stray: { $ref: "#/components/schemas/PqCounts" }
+                      left: { $ref: "#/components/schemas/PqCounts" }
+                      bots: { type: integer, description: "Requests from the internet that look like scanners. They are part of the other numbers." }
+                      strayHome: { type: integer, description: Requests to no route that did not come from the internet. }
+                      search: { type: integer, description: Requests of search engines without post-quantum encryption. }
                       days:
                         type: array
                         description: The newest 90 days with requests that have a key exchange, in UTC, without requests to no route.
@@ -2887,7 +2891,7 @@ paths:
                     items:
                       type: object
                       properties:
-                        code: { type: string, enum: [static, strict, curve_names, entrypoints, part, older] }
+                        code: { type: string, enum: [static, strict, bots, bots_before, no_route, search, curve_names, entrypoints, part, older] }
                         text: { type: string }
                         since: { type: string }
                   stray:
