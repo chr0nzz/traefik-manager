@@ -57,7 +57,9 @@ func (a *API) health(c *gate.Call) (gate.Reply, bool) {
 	}
 	out := map[string]any{"ok": resp.Status == 200, "latency_ms": ms, "version": version, "status": int64(resp.Status)}
 	if strings.HasPrefix(ag.URL, "https://") {
-		out["pq_link"] = a.linkSetting(id)
+		if set := a.linkSetting(id); set != "" {
+			out["pq_link"] = set
+		}
 		if out["link"], out["curve"] = linkState(resp), resp.Curve(); ag.Strong && !resp.Strong() {
 			out["ok"], out["reason"], out["error"] = false, agentcfg.LinkRefused, i18n.Render(agentcfg.LinkText, c.T())
 		}

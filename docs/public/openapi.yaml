@@ -3934,7 +3934,7 @@ paths:
                   latency_ms: { type: integer, description: "Round trip in ms, or -1 when unreachable.", example: 34 }
                   version: { type: string, description: "Agent version, when it answered." }
                   status: { type: integer, description: "HTTP status from the agent." }
-                  pq_link: { type: string, enum: [require, allow, ""], description: "Only with an https:// address: the setting of this agent, empty while it is not decided." }
+                  pq_link: { type: string, enum: [require, allow], description: "Only with an https:// address: the setting of this agent. Not there while it is not decided." }
                   error: { type: string, description: "Present only on failure." }
                   link: { type: string, enum: [pq, classic], description: "What this connection used. Only for https:// addresses." }
                   curve: { type: string, example: X25519MLKEM768 }

@@ -136,8 +136,11 @@ func TestTheFirstLookDecides(t *testing.T) {
 
 func TestALinkThatLostItGetsNoKey(t *testing.T) {
 	l, r := newLinkAgent(t)
+	if got := r.asked(t, "a1/health"); got["link"] != "pq" || got["pq_link"] != nil {
+		t.Errorf("not decided yet: %v", got)
+	}
 	r.api.judgeLinks(t.Context(), nil, nil)
-	if got := r.asked(t, "a1/health"); got["ok"] != true || got["link"] != "pq" || got["curve"] != "X25519MLKEM768" || l.took() != "" {
+	if got := r.asked(t, "a1/health"); got["ok"] != true || got["pq_link"] != agentstore.LinkStrong || got["link"] != "pq" || got["curve"] != "X25519MLKEM768" || l.took() != "" {
 		t.Errorf("%v", got)
 	}
 	if got := r.asked(t, "proxy/a1/traefik/version"); got["http"] != 200 || l.took() == "" {
