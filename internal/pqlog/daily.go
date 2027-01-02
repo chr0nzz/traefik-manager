@@ -28,7 +28,6 @@ const (
 	mostFiles  = 60
 	mostRoutes = 3000
 	mostKinds  = 60
-	ownAgent   = "traefik-manager"
 )
 
 type Device struct {
@@ -150,7 +149,7 @@ func (d *dayReader) line(line []byte) {
 		return
 	}
 	at := d.clock.seconds(e.at)
-	if at < d.from || at > d.to || len(e.curve) == 0 && len(e.version) == 0 && string(e.scheme) != "https" || bytes.HasPrefix(e.agent, []byte(ownAgent)) {
+	if at < d.from || at > d.to || len(e.curve) == 0 && len(e.version) == 0 && string(e.scheme) != "https" || e.ownTest() {
 		return
 	}
 	day := time.Unix(at, 0).UTC().Format(dayFormat)

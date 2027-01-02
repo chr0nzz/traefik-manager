@@ -142,6 +142,9 @@ func (t *tally) line(line []byte) {
 		t.unclear++
 		return
 	}
+	if e.ownTest() {
+		return
+	}
 	named, stray := len(e.curve) > 0, e.stray()
 	k := t.curveKind(e.curve, stray)
 	if !named && bytes.HasPrefix(e.cipher, []byte("TLS_RSA_WITH_")) {
