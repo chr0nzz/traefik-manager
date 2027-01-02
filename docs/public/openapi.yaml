@@ -3834,7 +3834,7 @@ paths:
                     current_api_key:
                       type: string
                       writeOnly: true
-                      description: The agent's current API key. Required only when `url` changes, never stored.
+                      description: The agent's current API key. Required only when `url` changes, never stored. A new `url` that offers less than `pq_link` `require` is answered with 409 and `code` `weaker_link`, and nothing is changed. Send `pq_link` `allow` with it to accept that.
       responses:
         "409": { $ref: "#/components/responses/Conflict" }
         "413": { $ref: "#/components/responses/TooLarge" }
@@ -3934,6 +3934,7 @@ paths:
                   latency_ms: { type: integer, description: "Round trip in ms, or -1 when unreachable.", example: 34 }
                   version: { type: string, description: "Agent version, when it answered." }
                   status: { type: integer, description: "HTTP status from the agent." }
+                  pq_link: { type: string, enum: [require, allow, ""], description: "Only with an https:// address: the setting of this agent, empty while it is not decided." }
                   error: { type: string, description: "Present only on failure." }
                   link: { type: string, enum: [pq, classic], description: "What this connection used. Only for https:// addresses." }
                   curve: { type: string, example: X25519MLKEM768 }
@@ -4574,6 +4575,7 @@ paths:
                   enabled: { type: boolean }
                   interval: { type: integer }
                   checked_at: { type: [integer, "null"] }
+                  link: { type: string, enum: [refused], description: "Only with `agent_id`, when the last check found that the address of this agent no longer offers the post-quantum encryption it must have." }
                   routes:
                     type: object
                     additionalProperties:

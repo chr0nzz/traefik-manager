@@ -48,7 +48,7 @@ With the switch **Post-quantum only**, TM sends the key of this agent only over 
 |---|---|
 | On by itself | When a version 2 agent answers for the first time and its address already offers post-quantum encryption. TM tells you with a notification |
 | Off by itself | Every other agent, also version 1. You can switch it on when its address offers it |
-| A new address | TM looks at it when you save, before it sends the key there, and says what it found. Does it not answer, **Post-quantum only** stays on if it was on |
+| A new address | TM looks at it when you save, before it sends the key there, and says what it found. Was **Post-quantum only** on and the new address offers less, or uses HTTP, TM asks first. Cancel keeps the old address. Does it not answer, **Post-quantum only** stays on if it was on |
 | The address no longer offers it | The card and the page say so, with the button **Also accept older encryption**. TM asks first: the key is then sent over encryption that can be recorded now and broken later. The check behind it never sends the key. The setting is on the Host, so it works while the agent is out of reach |
 | Updating the agent | Changes nothing, the proxy does the encryption |
 | `pq_link` in `agents.yml` has an unknown value | Counts as **Post-quantum only** |
