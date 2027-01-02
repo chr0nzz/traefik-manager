@@ -109,12 +109,13 @@ function _confirmWith(o) {
         const onKey = e => {
             const on = document.activeElement, other = on !== ok && on?.tagName === 'BUTTON' && overlay?.contains(on);
             const yes = e.key === 'Enter' && !other || e.key === ' ' && on === ok;
+            const no = e.key === 'Escape' || on === cancel && ['Enter', ' '].includes(e.key);
             if (e.key === 'Tab') _confirmTab(e, box);
             if (yes || e.repeat && ['Enter', ' '].includes(e.key) && on !== input) e.preventDefault();
-            if (e.repeat || e.key !== 'Escape' && !(yes && matches())) return;
+            if (e.repeat || !no && !(yes && matches())) return;
             e.preventDefault();
             _confirmHeld(e.key);
-            done(e.key !== 'Escape');
+            done(!no);
         };
         const done = (val) => {
             if (!open) return;

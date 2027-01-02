@@ -74,6 +74,13 @@ const run = async () => {
         nodes.customConfirmCancel.focus();
         press(key);
         check((await answer).ok === false && !clicks, `"${key}" on Cancel is no`, clicks);
+        answer = open({ okLabel: 'Yes' });
+        clicks = 0;
+        nodes.customConfirmCancel.focus();
+        down(key);
+        down(key, { repeat: true });
+        up(key);
+        check((await answer).ok === false && !clicks && nodes.customConfirmOverlay.style.display === 'none', `"${key}" held on Cancel does not ask again`, clicks);
     }
     answer = open({ okLabel: 'Yes' });
     clicks = 0;
