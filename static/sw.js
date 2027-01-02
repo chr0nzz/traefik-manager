@@ -1,4 +1,4 @@
-const CACHE_NAME = 'traefik-manager-v2.0.0-beta.3';
+const CACHE_NAME = 'traefik-manager-v2.0.0-beta.4';
 
 const HOME = new URL('.', self.location).pathname;
 
