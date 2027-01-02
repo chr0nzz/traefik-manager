@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2869,6 +2869,10 @@ msgstr "Bag proxyer - udelad proxy-IP'er"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Bag proxyer - antal betroede hop"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "Kontrolleres…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10757,6 +10761,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Opdater"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Afvist"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "Regex"
@@ -13966,6 +13975,10 @@ msgstr ""
 "Denne agents adresse tilbyder ikke længere post-kvante-kryptering, så "
 "Traefik Manager sender ikke dens nøgle"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "Adressen blev ikke ændret"
+
 msgid "The agent API key is incorrect."
 msgstr "Agentens API-nøgle er forkert."
 
@@ -14433,10 +14446,19 @@ msgstr ""
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
 "Den nye adresse tilbyder ikke post-kvante-kryptering, eller agenten er ældre "
-"end version 2. Derfor accepterer denne agent nu også ældre kryptering"
+"end version 2. Derfor accepterer denne agent også ældre kryptering"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"Den nye adresse tilbyder ikke post-kvante-kryptering, eller agenten er ældre "
+"end version 2. Nøglen til denne agent sendes så over kryptering, der kan "
+"optages nu og brydes senere"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -14446,11 +14468,11 @@ msgstr ""
 "sendes kun over den"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
-"Den nye adresse bruger HTTP, så nøglen til denne agent er ikke længere "
-"begrænset til post-kvante-kryptering"
+"Den nye adresse bruger HTTP, så Traefik Manager kan ikke se, om nøglen til "
+"denne agent er beskyttet undervejs"
 
 #. Used in the browser
 #, python-brace-format
@@ -21530,6 +21552,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} af {n} forespørgsel i dette vindue ({pct}%)."
 msgstr[1] "{name}: {count} af {n} forespørgsler i dette vindue ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2810,6 +2810,10 @@ msgstr "프록시 뒤 - 프록시 IP 제외"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "프록시 뒤 - 신뢰할 홉 깊이"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "확인하는 중…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10581,6 +10585,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "새로 고침"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "거부됨"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "정규식"
@@ -13749,6 +13758,10 @@ msgstr ""
 "이 에이전트의 주소가 더 이상 양자 내성 암호화를 제공하지 않아 Traefik Manager"
 "가 키를 보내지 않습니다"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "주소를 변경하지 않았습니다"
+
 msgid "The agent API key is incorrect."
 msgstr "에이전트 API 키가 올바르지 않습니다."
 
@@ -14206,10 +14219,19 @@ msgstr ""
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
 "새 주소가 양자 내성 암호화를 제공하지 않거나 에이전트가 버전 2보다 오래되었습"
-"니다. 그래서 이 에이전트는 이제 이전 암호화도 허용합니다"
+"니다. 그래서 이 에이전트는 이전 암호화도 허용합니다"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"새 주소가 양자 내성 암호화를 제공하지 않거나 에이전트가 버전 2보다 오래되었습"
+"니다. 그러면 이 에이전트의 키가 지금 기록되어 나중에 해독될 수 있는 암호화로 "
+"전송됩니다"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -14219,11 +14241,11 @@ msgstr ""
 "됩니다"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
-"새 주소가 HTTP를 사용하므로 이 에이전트의 키는 더 이상 양자 내성 암호화로 제"
-"한되지 않습니다"
+"새 주소가 HTTP를 사용하므로 Traefik Manager는 이 에이전트의 키가 전송 중에 보"
+"호되는지 알 수 없습니다"
 
 #. Used in the browser
 #, python-brace-format
@@ -21074,6 +21096,11 @@ msgstr[0] "{name}: 이 기간의 요청 {n}개 중 {count}개({pct}%), {failed}�
 msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: 이 기간의 요청 {n}개 중 {count}개({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format

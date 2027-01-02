@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -2666,6 +2666,10 @@ msgstr "位于代理后 - 排除代理 IP"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "位于代理后 - 受信任跳数深度"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "正在检查…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10202,6 +10206,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "刷新"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "已拒绝"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "正则表达式"
@@ -13256,6 +13265,10 @@ msgid ""
 "Traefik Manager does not send its key"
 msgstr "此 Agent 的地址不再提供后量子加密，因此 Traefik Manager 不发送其密钥"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "地址未更改"
+
 msgid "The agent API key is incorrect."
 msgstr "Agent API 密钥不正确。"
 
@@ -13661,10 +13674,17 @@ msgstr "新地址没有响应。Traefik Manager 会自动再次检查"
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
-"新地址不提供后量子加密，或者 Agent 早于版本 2。因此此 Agent 现在也接受较旧的"
-"加密"
+"新地址不提供后量子加密，或者 Agent 早于版本 2。因此此 Agent 也接受较旧的加密"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"新地址不提供后量子加密，或者 Agent 早于版本 2。此 Agent 的密钥随后将通过现在"
+"可被记录、以后可被破解的加密发送"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -13672,9 +13692,11 @@ msgid ""
 msgstr "新地址提供后量子加密，因此此 Agent 的密钥只通过它发送"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
-msgstr "新地址使用 HTTP，因此此 Agent 的密钥不再仅限于后量子加密"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
+msgstr ""
+"新地址使用 HTTP，因此 Traefik Manager 无法判断此 Agent 的密钥在传输途中是否受"
+"到保护"
 
 #. Used in the browser
 #, python-brace-format
@@ -20246,6 +20268,11 @@ msgstr[0] ""
 msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}：此窗口内 {n} 个请求中的 {count} 个（{pct}%）。"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}：{text}"
 
 #. Used in the browser
 #, python-brace-format

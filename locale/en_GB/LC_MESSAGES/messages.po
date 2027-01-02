@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -2576,6 +2576,10 @@ msgid "Behind proxies - exclude proxy IPs"
 msgstr ""
 
 msgid "Behind proxies - trusted hop depth"
+msgstr ""
+
+#. Used in the browser
+msgid "Being checked…"
 msgstr ""
 
 #. Used in the browser
@@ -9861,6 +9865,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr ""
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr ""
+
 msgctxt "setting"
 msgid "Regex"
 msgstr ""
@@ -12820,6 +12829,10 @@ msgid ""
 "Traefik Manager does not send its key"
 msgstr ""
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr ""
+
 msgid "The agent API key is incorrect."
 msgstr ""
 
@@ -13187,7 +13200,13 @@ msgstr ""
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
+msgstr ""
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
 msgstr ""
 
 msgid ""
@@ -13196,8 +13215,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
 
 #. Used in the browser
@@ -19657,6 +19676,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] ""
 msgstr[1] ""
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr ""
 
 #. Used in the browser
 #, python-brace-format

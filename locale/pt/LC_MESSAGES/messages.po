@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/traefik-"
@@ -2914,6 +2914,10 @@ msgstr "Atrás de proxies - excluir IPs dos proxies"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Atrás de proxies - profundidade de saltos de confiança"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "A verificar…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10886,6 +10890,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Atualizar"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Recusado"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "Regex"
@@ -14152,6 +14161,10 @@ msgstr ""
 "O endereço deste agente já não oferece encriptação pós-quântica, por isso o "
 "Traefik Manager não envia a chave"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "O endereço não foi alterado"
+
 msgid "The agent API key is incorrect."
 msgstr "A chave de API do agente está incorreta."
 
@@ -14632,10 +14645,19 @@ msgstr ""
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
 "O novo endereço não oferece encriptação pós-quântica, ou o agente é anterior "
-"à versão 2. Por isso este agente aceita agora também encriptação mais antiga"
+"à versão 2. Por isso este agente aceita também encriptação mais antiga"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"O novo endereço não oferece encriptação pós-quântica, ou o agente é anterior "
+"à versão 2. A chave deste agente é então enviada com encriptação que pode "
+"ser gravada agora e quebrada mais tarde"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -14645,11 +14667,11 @@ msgstr ""
 "agente só é enviada com ela"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
-"O novo endereço usa HTTP, por isso a chave deste agente já não está limitada "
-"à encriptação pós-quântica"
+"O novo endereço usa HTTP, por isso o Traefik Manager não consegue saber se a "
+"chave deste agente está protegida no caminho"
 
 #. Used in the browser
 #, python-brace-format
@@ -21823,6 +21845,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} de {n} pedido nesta janela ({pct}%)."
 msgstr[1] "{name}: {count} de {n} pedidos nesta janela ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format

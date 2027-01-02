@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2985,6 +2985,10 @@ msgstr "За прокси - исключить IP прокси"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "За прокси - доверенная глубина хопов"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "Проверяется…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10958,6 +10962,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Обновить"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Отказано"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "Regex"
@@ -14239,6 +14248,10 @@ msgstr ""
 "Адрес этого агента больше не предлагает постквантовое шифрование, поэтому "
 "Traefik Manager не отправляет его ключ"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "Адрес не изменён"
+
 msgid "The agent API key is incorrect."
 msgstr "Неверный API-ключ агента."
 
@@ -14709,10 +14722,19 @@ msgstr "Новый адрес не ответил. Traefik Manager сам про
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
 "Новый адрес не предлагает постквантовое шифрование, или агент старше версии "
-"2. Поэтому этот агент теперь принимает и более старое шифрование"
+"2. Поэтому этот агент принимает и более старое шифрование"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"Новый адрес не предлагает постквантовое шифрование, или агент старше версии "
+"2. Тогда ключ этого агента отправляется с шифрованием, которое можно "
+"записать сейчас и взломать позже"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -14722,11 +14744,11 @@ msgstr ""
 "отправляется только с ним"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
-"Новый адрес использует HTTP, поэтому ключ этого агента больше не ограничен "
-"постквантовым шифрованием"
+"Новый адрес использует HTTP, поэтому Traefik Manager не может определить, "
+"защищён ли ключ этого агента в пути"
 
 #. Used in the browser
 #, python-brace-format
@@ -22073,6 +22095,11 @@ msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} из {n} запроса за этот период ({pct}%)."
 msgstr[1] "{name}: {count} из {n} запросов за этот период ({pct}%)."
 msgstr[2] "{name}: {count} из {n} запросов за этот период ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format

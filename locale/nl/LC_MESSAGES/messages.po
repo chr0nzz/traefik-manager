@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2027-01-01 21:32-0500\n"
+"POT-Creation-Date: 2027-01-01 22:19-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -2923,6 +2923,10 @@ msgstr "Achter proxy’s - proxy-IP’s uitsluiten"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Achter proxy’s - vertrouwde hopdiepte"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "Wordt gecontroleerd…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -10870,6 +10874,11 @@ msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Vernieuwen"
 
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Geweigerd"
+
 msgctxt "setting"
 msgid "Regex"
 msgstr "Regex"
@@ -14135,6 +14144,10 @@ msgstr ""
 "Het adres van deze agent biedt geen post-kwantumversleuteling meer, dus "
 "Traefik Manager verstuurt de sleutel niet"
 
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "Het adres is niet gewijzigd"
+
 msgid "The agent API key is incorrect."
 msgstr "De API-sleutel van de agent is onjuist."
 
@@ -14621,10 +14634,19 @@ msgstr ""
 
 msgid ""
 "The new address does not offer post-quantum encryption, or the agent is "
-"older than version 2. So this agent also accepts older encryption now"
+"older than version 2. So this agent also accepts older encryption"
 msgstr ""
 "Het nieuwe adres biedt geen post-kwantumversleuteling, of de agent is ouder "
-"dan versie 2. Daarom accepteert deze agent nu ook oudere versleuteling"
+"dan versie 2. Daarom accepteert deze agent ook oudere versleuteling"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"Het nieuwe adres biedt geen post-kwantumversleuteling, of de agent is ouder "
+"dan versie 2. De sleutel van deze agent wordt dan verstuurd over "
+"versleuteling die nu kan worden opgenomen en later gekraakt"
 
 msgid ""
 "The new address offers post-quantum encryption, so the key of this agent is "
@@ -14634,11 +14656,11 @@ msgstr ""
 "agent wordt alleen daarover verstuurd"
 
 msgid ""
-"The new address uses HTTP, so the key of this agent is no longer limited to "
-"post-quantum encryption"
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
 msgstr ""
-"Het nieuwe adres gebruikt HTTP, dus de sleutel van deze agent is niet langer "
-"beperkt tot post-kwantumversleuteling"
+"Het nieuwe adres gebruikt HTTP, dus Traefik Manager kan niet zien of de "
+"sleutel van deze agent onderweg beschermd is"
 
 #. Used in the browser
 #, python-brace-format
@@ -21807,6 +21829,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} van {n} verzoek in dit venster ({pct}%)."
 msgstr[1] "{name}: {count} van {n} verzoeken in dit venster ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format
