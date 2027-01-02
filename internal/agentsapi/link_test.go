@@ -187,7 +187,7 @@ func TestTheSettingOfALink(t *testing.T) {
 	if code := move("http://10.0.0.9:8090", `,"pq_link":"require"`); code != 400 || r.link(t) != agentstore.LinkStrong {
 		t.Errorf("http cannot be required: %d %q", code, r.link(t))
 	}
-	if code := move("http://10.0.0.9:8090", ""); code != 200 || r.link(t) != "" {
+	if code := move("http://10.0.0.9:8090", `,"pq_link":"allow"`); code != 200 || move("http://10.0.0.8:8090", "") != 200 || r.link(t) != "" {
 		t.Errorf("a changed address is looked at again: %d %q", code, r.link(t))
 	}
 	r.api.judgeLinks(t.Context(), nil, nil)
@@ -200,7 +200,7 @@ func TestTheSettingOfALink(t *testing.T) {
 	if code := move("https://agent2.invalid", `,"pq_link":"require"`); code != 200 || move("https://agent3.invalid", "") != 200 || r.link(t) != agentstore.LinkStrong {
 		t.Errorf("a new address that does not answer drops nothing: %q", r.link(t))
 	}
-	move("http://10.0.0.9:8090", "")
+	move("http://10.0.0.9:8090", `,"pq_link":"allow"`)
 	move("https://agent.invalid", "")
 	r.api.judgeLinks(t.Context(), nil, nil)
 	if r.link(t) != "" {
@@ -247,7 +247,7 @@ func TestANewAddressIsLookedAtBeforeTheKey(t *testing.T) {
 		link, note string
 	}{
 		"post-quantum": {tls.X25519MLKEM768, agentstore.LinkStrong, "only sent over it"},
-		"classic":      {tls.X25519, agentstore.LinkAny, "also accepts older encryption now"},
+		"classic":      {tls.X25519, agentstore.LinkAny, "also accepts older encryption"},
 	} {
 		l, r := newLinkAgent(t)
 		list, _ := r.api.Agents.Load()
@@ -259,6 +259,29 @@ func TestANewAddressIsLookedAtBeforeTheKey(t *testing.T) {
 		l.offers("2.0.0", tc.curve)
 		if w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":"wrong"}`, url)); w.Code != 403 || l.looks() != 0 {
 			t.Errorf("%s: nobody looks at an address without the key of the agent: %d, %d looks", name, w.Code, l.looks())
+		}
+		if tc.link == agentstore.LinkAny {
+			stays := func(what, to string) {
+				t.Helper()
+				w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q}`, to, key))
+				list, _ := r.api.Agents.Load()
+				if w.Code != 409 || !strings.Contains(w.Body.String(), `"code":"weaker_link"`) || list[0].Text("url") != "https://agent.invalid" || r.link(t) != agentstore.LinkStrong || l.took() != "" {
+					t.Errorf("%s asks first and changes nothing: %d %s, %s %q", what, w.Code, w.Body, list[0].Text("url"), r.link(t))
+				}
+			}
+			stays("classic", url)
+			stays("http", "http://10.0.0.9:8090")
+			if w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q,"pq_link":"allow"}`, url, key)); w.Code != 200 || r.link(t) != agentstore.LinkAny || l.took() != "" {
+				t.Errorf("accepted: %d %s %q", w.Code, w.Body, r.link(t))
+			}
+			if got := r.asked(t, "proxy/a1/traefik/version"); got["http"] != 200 || l.took() == "" {
+				t.Errorf("%s: the first call afterwards: %v", name, got)
+			}
+			r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":"https://agent.invalid","current_api_key":%q}`, key))
+			if w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q}`, url, key)); w.Code != 200 || !strings.Contains(w.Body.String(), tc.note) || r.link(t) != agentstore.LinkAny {
+				t.Errorf("an agent that was not strict needs no question: %d %s", w.Code, w.Body)
+			}
+			continue
 		}
 		w := r.do("PUT", "/api/agents/a1", fmt.Sprintf(`{"url":%q,"current_api_key":%q}`, url, key))
 		if w.Code != 200 || !strings.Contains(w.Body.String(), tc.note) || r.link(t) != tc.link || l.looks() != 1 || l.took() != "" {
