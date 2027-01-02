@@ -20,6 +20,14 @@ function _notice(title, message, notes) {
     return _confirmWith({ title, message, notes, okLabel: tc('button', 'OK'), danger: false, notice: true });
 }
 
+function _confirmTab(e, box) {
+    const list = box ? [...box.querySelectorAll('button, input, a[href]')].filter(x => !x.disabled && x.getClientRects().length) : [];
+    if (!list.length) return;
+    const at = list.indexOf(document.activeElement), next = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+    e.preventDefault();
+    list[next].focus();
+}
+
 function _confirmWith(o) {
     const { message, title, okLabel, typeWord } = o || {};
     const notes   = (o && o.notes) || [];
@@ -68,7 +76,13 @@ function _confirmWith(o) {
         const matches = () => !word || (input && input.value.trim().toUpperCase() === word.toUpperCase());
         const sync = () => { if (ok) ok.disabled = !matches(); };
         sync();
+        const before = document.activeElement, box = overlay && overlay.firstElementChild;
         if (overlay) overlay.style.display = 'flex';
+        if (box) {
+            for (const [name, value] of [['role', 'alertdialog'], ['aria-modal', 'true'], ['aria-labelledby', 'customConfirmTitle'], ['aria-describedby', 'customConfirmMsg'], ['tabindex', '-1']]) box.setAttribute(name, value);
+            box.style.outline = 'none';
+            box.focus({ preventScroll: true });
+        }
         if (word && input) setTimeout(() => input.focus(), 60);
         let open = true;
         if (later) {
@@ -76,7 +90,9 @@ function _confirmWith(o) {
         }
         const onKey = e => {
             if (e.key === 'Escape') done(false);
-            if (e.key === 'Enter' && matches()) done(true);
+            if (e.key === 'Tab') _confirmTab(e, box);
+            const on = document.activeElement;
+            if (e.key === 'Enter' && !e.repeat && matches() && !(on !== ok && on?.tagName === 'BUTTON' && overlay?.contains(on))) done(true);
         };
         const done = (val) => {
             open = false;
@@ -88,6 +104,7 @@ function _confirmWith(o) {
             document.removeEventListener('keydown', onKey);
             if (ok) ok.classList.remove('btn-red');
             if (icon) icon.style.display = 'none';
+            if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
             resolve({ ok: !!(val && matches()),
                       checked: !!(checkBox && checkBox.checked && checkWrap && checkWrap.style.display !== 'none') });
         };
