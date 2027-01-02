@@ -75,6 +75,7 @@
           "keep": false,
           "label": "",
           "listed": false,
+          "maySignIn": false,
           "name": "api",
           "profile": "default",
           "seen": [],
@@ -91,6 +92,7 @@
           "keep": false,
           "label": "",
           "listed": false,
+          "maySignIn": false,
           "name": "app",
           "profile": "default",
           "seen": [],
@@ -107,6 +109,7 @@
           "keep": false,
           "label": "traefik.http.routers.whoami.tls.options=compatible@file",
           "listed": false,
+          "maySignIn": false,
           "name": "whoami",
           "profile": "default",
           "seen": [],
@@ -127,6 +130,7 @@
         "strict": false,
         "why": ""
       },
+      "tmStays": false,
       "undo": false,
       "wait": false,
       "went": ""
@@ -182,6 +186,7 @@
           "keep": false,
           "label": "",
           "listed": false,
+          "maySignIn": false,
           "name": "api",
           "profile": "default",
           "seen": [],
@@ -198,6 +203,7 @@
           "keep": false,
           "label": "",
           "listed": false,
+          "maySignIn": false,
           "name": "app",
           "profile": "default",
           "seen": [],
@@ -214,6 +220,7 @@
           "keep": false,
           "label": "traefik.http.routers.whoami.tls.options=compatible@file",
           "listed": false,
+          "maySignIn": false,
           "name": "whoami",
           "profile": "default",
           "seen": [],
@@ -234,6 +241,7 @@
         "strict": false,
         "why": ""
       },
+      "tmStays": false,
       "undo": false,
       "wait": false,
       "went": ""
@@ -441,7 +449,8 @@
       "file": "",
       "moved": false,
       "next": false,
-      "ok": true
+      "ok": true,
+      "tmStays": false
     }
   },
   {
@@ -471,7 +480,8 @@
       "file": "",
       "moved": false,
       "next": false,
-      "ok": true
+      "ok": true,
+      "tmStays": false
     }
   },
   {
