@@ -46,8 +46,8 @@ func TestTheTableHoldsEveryRouteOnce(t *testing.T) {
 			}
 		}
 	}
-	if len(seen) != 41 {
-		t.Errorf("%d routes, the agent has 41 next to /health", len(seen))
+	if len(seen) != 42 {
+		t.Errorf("%d routes, the agent has 42 next to /health", len(seen))
 	}
 	if got := strings.Join(mainOnly, ","); got != "POST /api/keys,DELETE /api/keys/{}" {
 		t.Errorf("main key only: %s", got)
@@ -56,8 +56,8 @@ func TestTheTableHoldsEveryRouteOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(string(src), "&& m == http.Method"); n != len(seen) {
-		t.Errorf("the v1 agent has %d routes, the table %d", n, len(seen))
+	if n := strings.Count(string(src), "&& m == http.Method"); n != len(seen)-1 || !seen[newInV2] {
+		t.Errorf("the v1 agent has %d routes, the table %d, one is new", n, len(seen))
 	}
 }
 
@@ -107,7 +107,7 @@ func TestEveryRouteRefusesCallersWithoutAKey(t *testing.T) {
 			t.Errorf("%s %s with an extra key: %d %s", r.method, r.path, w.Code, w.Body)
 		}
 	}
-	if len(a.keys.current()) != 1 || ran != 430 {
+	if len(a.keys.current()) != 1 || ran != 440 {
 		t.Fatalf("%d keys, %d refusals", len(a.keys.current()), ran)
 	}
 }

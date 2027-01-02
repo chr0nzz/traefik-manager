@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -124,5 +125,38 @@ func TestReadsStillShareAConnection(t *testing.T) {
 	}
 	if len(conns) != 1 {
 		t.Errorf("%d connections for 5 reads", len(conns))
+	}
+}
+
+func TestARefusedConnectionIsAskedOnceMore(t *testing.T) {
+	for _, always := range []bool{false, true} {
+		for _, method := range []string{"GET", "POST", "DELETE"} {
+			var mu sync.Mutex
+			refused, asked, body := map[string]bool{}, 0, ""
+			srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				mu.Lock()
+				defer mu.Unlock()
+				asked, body = asked+1, string(b)
+				if asked == 1 {
+					refused[r.RemoteAddr] = true
+				}
+				if always || refused[r.RemoteAddr] {
+					w.WriteHeader(http.StatusMisdirectedRequest)
+				}
+			}))
+			srv.EnableHTTP2 = true
+			srv.StartTLS()
+			g := &HTTPGetter{Client: NewHTTPClient(func(string) string { return "" })}
+			got, err := g.Send(context.Background(), &Request{Method: method, URL: srv.URL, Body: []byte("the same body"), Insecure: true})
+			want := 200
+			if always {
+				want = http.StatusMisdirectedRequest
+			}
+			if err != nil || got.Status != want || asked != 2 || body != "the same body" {
+				t.Errorf("always %v, %s: %+v %v after %d tries, %q", always, method, got, err, asked, body)
+			}
+			srv.Close()
+		}
 	}
 }

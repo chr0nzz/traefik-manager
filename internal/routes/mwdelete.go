@@ -61,8 +61,12 @@ func (er *editRun) middlewareDelete(in MiddlewareDeleteInput) *EditResult {
 		proto = found[0]
 	}
 	users := s.middlewareUsers(proto, in.Name)
+	kept := slices.DeleteFunc(s.holding(in.Name, proto, mwSection), func(f *rawFile) bool { return slices.Contains(search, f) })
 	if !in.Force {
 		external := in.Live(proto)
+		if len(kept) > 0 && (users.Any() || len(external) > 0) {
+			return er.definedTwice(in.Name, fileNames(kept), users, external)
+		}
 		if users.Any() || len(external) > 0 {
 			return er.inUse(in.Name, users, external)
 		}
@@ -72,10 +76,7 @@ func (er *editRun) middlewareDelete(in MiddlewareDeleteInput) *EditResult {
 			return res
 		}
 	}
-	last := true
-	for _, f := range s.holding(in.Name, proto, mwSection) {
-		last = last && slices.Contains(search, f)
-	}
+	last := len(kept) == 0
 	var disabled yamlrt.Map
 	for _, f := range s.list {
 		if slices.Contains(search, f) && middlewareDefs(f.data, proto).Has(in.Name) {

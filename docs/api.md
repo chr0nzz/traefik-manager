@@ -20,7 +20,7 @@ X-Api-Key: your-api-key
 
 ### When authentication fails
 
-Every `/api/` endpoint except `GET /api/health` answers an unauthenticated or expired request with **`401`** and a JSON body. It never redirects.
+Every `/api/` endpoint except `GET /api/health` and `GET /api/way/{token}` answers an unauthenticated or expired request with **`401`** and a JSON body. It never redirects.
 
 ```json
 { "ok": false, "error": "Not authenticated", "auth_required": true }
@@ -126,6 +126,9 @@ These rules hold for every request that changes a dynamic or static config file,
 |---|---|
 | Comments, anchors, templates | Kept. In a file with anchors, merge keys, tags or comments at the edited entry, only the lines that change are written |
 | `409` | The edit is not safe, or something it needs is not there. `message` or `error` says why, mostly with file and line, and often with a `code` and `params`. Nothing is written |
+| `400` with `curve_no_field` | `curvePreferences` was added to a servers transport, and this server's Traefik would not read the file any more. Nothing is written |
+| `400` with `curve_not_accepted` or `curve_none_accepted` | A name was added to `curvePreferences` that this server's Traefik does not accept. `params` has `names`, `version` and `accepted`. Nothing is written |
+| `200` with `warnings` | Saved, with something to check: a list of texts. For example the Traefik version is not known, so new names in `curvePreferences` were not checked |
 | `409` with `raw_file_changed` | The file changed on disk during the edit. Send it again |
 | `503` | Another change is being saved. Nothing is written, send it again |
 | `agent_id` or `server` | Both name the agent of an edit, in the body or the URL. Two different names: `400`. An unknown one: `404`, the Host is never changed instead. Raw saves and `POST /api/static/config` only edit the Host and answer `400` |
@@ -256,7 +259,7 @@ Create or update a route. Accepts `application/x-www-form-urlencoded`.
 | `useTls` / `tlsPassthrough` | boolean | TCP only. `tlsPassthrough` wins and writes `tls: {passthrough: true}`. Editing a route with `useTls` keeps its `tls.domains` and `tls.options` |
 | `tlsWildcardMain` | string | Main domain for `tls.domains` (e.g. `example.com`). Use with DNS challenge resolvers for wildcard certs. On an edit it replaces the first entry and keeps the others; leaving it empty removes `tls.domains` |
 | `tlsWildcardSans` | string | Newline-separated SANs for `tls.domains` (e.g. `*.example.com`) |
-| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only |
+| `tlsOptionsProfile` | string | `tls.options` profile name to attach to the router. HTTP only. Empty removes it. When it is not sent, a route keeps the profile `compatible` or `tm-compatible` |
 | `configFile` | string | Target config file (multi-config only) |
 | `agent_id` | string | Write to this agent instead of the Host. An unknown id is a `404`, nothing is written |
 | `isEdit` | boolean | `true` when updating an existing route |
@@ -457,7 +460,7 @@ Create or update a middleware. Config is provided as raw YAML. Accepts `applicat
 |---|---|
 | `400` | No name, a name with forbidden characters, content that is not a middleware, or a `configFile` that cannot be used |
 | `404` | Unknown `agent_id` |
-| `409` | The name is taken, a config file cannot be parsed, or the protocol changes while something still uses the middleware |
+| `409` | The name is taken, a config file cannot be parsed, the agent cannot read the chosen file, or the protocol changes while something still uses the middleware |
 
 A rename changes the routes, chains and disabled routes that use the middleware, in every file. References to a middleware of another provider (`auth@docker`) stay as they are.
 
@@ -482,7 +485,9 @@ and `externalUsers` with only those from other providers. Send `force` to remove
 in the config files and delete it; routers from other providers keep the reference and fail until it
 is removed there. When the Traefik API cannot be reached, only the config files are checked.
 
-When routes would lose their sign-in or allow list, the `409` names them under `opens`, with the same as a sentence in `warning`. `mayOpen` names routes that would lose a plugin, which may be their sign-in. `entryPoints` names entry points of the static config that use the middleware: take it out there first, with `force` their routes stop working. With `force`, a chain that had only this middleware stays with an empty list (`chain: {middlewares: []}`), and its routes run without it. `404` when no middleware has that name.
+When `configFile` is sent and another file defines the name too, no route changes: they use the other definition afterwards. The `409` then has `needsConfirm`, `definedIn` with those files, `keptBy` with the routes, chains and entry points that keep the name, and an empty `inUseBy`. Send `force` to delete this one definition.
+
+When routes would lose their sign-in or allow list, the `409` names them under `opens`, with the same as a sentence in `warning`. `mayOpen` names routes that may lose it: the middleware is a plugin, or a chain with a plugin or with a middleware that is not in the config files, for example one of another provider. `entryPoints` names entry points of the static config that use the middleware: take it out there first, with `force` their routes stop working. With `force`, a chain that had only this middleware stays with an empty list (`chain: {middlewares: []}`), and its routes run without it. `404` when no middleware has that name.
 
 ---
 
@@ -598,6 +603,37 @@ Returns `503` with `{ "ok": false, "latency_ms": null }` when the ping fails.
 
 ---
 
+### `GET /api/traefik/curves`
+
+What the Traefik of a server accepts in `curvePreferences`. The table is in [Post-quantum TLS](post-quantum.md#traefik-versions).
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+
+```json
+{ "ok": true, "known": true, "version": "3.7.16",
+  "accepted": ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"],
+  "strict": ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"],
+  "classic": ["X25519", "x25519", "CurveP256", "secp256r1"],
+  "default": true, "warns": false, "logsCurve": false, "newer": false }
+```
+
+| Field | Description |
+|---|---|
+| `known` | `false` when Traefik cannot be reached or its version is not a release. The lists are then empty and saves are not refused |
+| `accepted` | Post-quantum names. The lower case spelling works too |
+| `strict` | The names the preset **Post-quantum only** writes |
+| `classic` | Other names, accepted by every version |
+| `default` | Offers post-quantum without `curvePreferences` |
+| `warns` | Logs a warning for profiles that are not post-quantum only |
+| `logsCurve` | Writes `TLSCurve` to the JSON access log |
+| `newer` | Newer than the last version TM knows. Names that are not in the lists only warn |
+
+`404` for an unknown agent, `502` when the agent address cannot be used.
+
+---
+
 ### `GET /api/traefik/plugins`
 
 List plugins defined under `experimental.plugins` in the static config.
@@ -701,11 +737,192 @@ Tail Traefik access logs. Requires an access log path, from `ACCESS_LOG_PATH` or
 |---|---|---|
 | `lines` | `100` | Largest `log_line_steps` value, at least `1000`, at most `50000` |
 
-`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out.
+`lines` must be a positive whole number, otherwise the request answers `400`. A larger value is lowered to the max. Line data stops at 20 MB; older lines past it are left out. Of one agent three requests run at a time, a further one waits up to 20 seconds and then answers `503`. Large answers (over 1 MB) pass two at a time per agent and four in all.
 
 ```json
 { "lines": ["..."] }
 ```
+
+---
+
+### `GET /api/logs/pq`
+
+Counts the key exchanges in the access log. Same access and same log file as [`GET /api/traefik/logs`](#get-api-traefik-logs). The answer holds no addresses, paths or headers.
+
+| Query param | Description |
+|---|---|
+| `lines` | Count only the last lines, at most the same number as `GET /api/traefik/logs`. A larger number is lowered. Reads up to 64 MiB or 1 second, then `stopped` says so. Omit it for the whole log |
+
+`400` with `invalid_lines` when `lines` is not a positive whole number. For an agent that cannot count, the host reads its last lines, one request at a time, and keeps the answer for 10 seconds.
+
+```json
+{ "ok": true, "known": true, "reason": "", "version": "", "source": "log",
+  "whole": true, "stopped": "", "behind": false, "read": 857000, "size": 857000,
+  "from": "2026-12-30T08:00:00Z", "to": "2026-12-30T21:14:03Z",
+  "lines": 1000, "broken": 0, "notJson": 0, "plain": 120, "unclear": 0,
+  "pq": 700, "classic": 180, "other": 0, "without": 0,
+  "routers": [ { "router": "web@file", "entryPoint": "websecure", "pq": 700, "classic": 180, "other": 0, "without": 0,
+                 "conflicted": 0, "first": "2026-12-30T08:00:00Z", "last": "2026-12-30T21:14:03Z", "lastClassic": "2026-12-30T20:01:44Z" } ],
+  "rest": { "pq": 0, "classic": 0, "other": 0, "without": 0 },
+  "curves": [ { "name": "X25519MLKEM768", "n": 700, "pq": true, "known": true } ] }
+```
+
+| Field | Description |
+|---|---|
+| `known` | `false` when no request with a key exchange was found. `reason` then says why. Do not show a share |
+| `pq`, `classic` | TLS requests by key exchange |
+| `other` | TLS requests with a key exchange TM does not know |
+| `without` | TLS requests without one: written by an older Traefik, a dropped field, or TLS 1.2 without a key exchange group |
+| `plain`, `notJson`, `unclear`, `broken` | Requests without TLS, lines that are not JSON, JSON lines without the TLS fields, lines nobody can read |
+| `from`, `to` | Time of the first and last request with a key exchange, without days that have only one. When there is none, of any request. Or `null` |
+| `older`, `later` | Lines without a key exchange before and after the first one that has it. Requests to no route and without TLS are left out |
+| `stray` | Requests that matched no route: no `RouterName`, status 404 or 421. They are part of the other numbers |
+| `left`, `bots` | Requests from the internet that look like scanners, see [What is counted](post-quantum.md#what-is-counted). `bots` is their number. `left` has those that are not `stray` by kind, also per route, day and curve. They are part of the other numbers |
+| `search` | Requests of search engines without post-quantum encryption, also per route and day |
+| `strayHome` | The part of `stray` that did not come from the internet |
+| `days` | The newest 90 days with requests to a route that have a key exchange, in UTC. `first` and `last` are `null` on days with only stray requests |
+| `rotated`, `start` | Older files such as `access.log.1` lie next to the log, they are not read. Time of the first line read, of any kind |
+| `whole` | The file was read from its start |
+| `stopped` | `size` or `time`: the limit that kept older lines out. Else empty |
+| `behind` | More new lines than one call reads. The next call goes on |
+| `source` | `log`, or `lines` when an older agent sent its last lines |
+| `routers` | Up to 500 rows, one per router and entry point, most classic requests first. What does not fit is in `rest` |
+| `conflicted` | Requests Traefik logged as `<entry point>-conflicted-<router>`, because two routes of one host use different TLS profiles |
+| `curves` | Up to 32 names as Traefik writes them |
+
+| `reason` | |
+|---|---|
+| `no_path`, `unreadable` | No access log, or it cannot be read |
+| `not_json` | The log is not JSON |
+| `too_old` | The Traefik in `version` does not log the key exchange |
+| `no_field` | TLS requests, but the field is missing |
+| `no_requests`, `no_tls` | Nothing to count |
+
+---
+
+### `GET /api/readiness`
+
+Says whether a server could accept only post-quantum encryption without locking anybody out. Reads only. Same access as `GET /api/tls-options`.
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+
+```json
+{ "ok": true, "result": "not_ready",
+  "reasons": [ { "code": "classic", "stops": true, "text": "3 requests came without post-quantum encryption. ...", "routers": { "list": ["tv@docker"], "all": 1 } } ],
+  "version": { "version": "3.8.3", "known": true, "default": true, "strict": ["X25519MLKEM768"], "logsCurve": true },
+  "period": { "from": "...", "to": "...", "days": 10, "requests": 4000, "pq": 3997, "classic": 3, "source": "log" },
+  "profiles": [ { "name": "default", "file": "", "state": "default", "routes": { "list": ["web@file"], "all": 1 }, "clientCerts": false, "own": false } ],
+  "conflicts": [ { "host": "a.example.com", "entryPoint": "websecure", "routes": [ { "router": "a@file", "profile": "default" } ] } ],
+  "classic": [ { "router": "tv@docker", "entryPoint": "websecure", "classic": 3, "requests": 9, "lastClassic": "..." } ],
+  "quiet": { "list": [], "all": 0 },
+  "hidden": { "tcp": { "list": [], "all": 0 }, "unlogged": { "list": [], "all": 0 }, "passthrough": { "list": [], "all": 0 } },
+  "backends": [ { "name": "nas", "kind": "http", "file": "a.yml", "state": "classic" } ],
+  "clients": { "checked": "2026-12-30", "list": [ { "name": "curl", "since": "...", "source": "..." } ] },
+  "notes": [ { "code": "older", "text": "...", "since": "..." } ],
+  "stray": { "requests": 12, "classic": 9 },
+  "limits": { "days": 7, "requests": 200, "perRoute": 20 } }
+```
+
+| Field | Description |
+|---|---|
+| `result` | `ready`, `unused_routes` (nothing speaks against it, but the routes in `quiet` were hardly used), `not_ready` or `cannot_tell`. Treat every other value as `cannot_tell` |
+| `reasons` | Why it is not ready. `stops`: something is known to break, else something is not known. `text` is in the language of the caller |
+| `state` | `strict`, `preferred`, `classic`, `default`, `refused` (this Traefik does not accept it) or `unknown` (not in the config files) |
+| `notes` | What the result does not cover. `static`: the static config is not known. `part`: older parts of the log were not read. `bots`: requests from the internet that look like scanners and did not decide, with their number and routes. `bots_before`: how many more an earlier version left out at most. `no_route`: requests that matched no route. `search`: routes search engines would no longer reach. `curve_names`: the saved days do not name the key exchange, so one this Traefik refuses is only seen in the current log. `older`: older lines have no key exchange. `strict`: routes that are post-quantum only already. `entrypoints`: used routes with an entry point nobody used. They do not change the result |
+| `period` | `days` counts different days with at least 2 encrypted requests to routes, `from` and `to` are the first and last of them |
+| `stray` | Requests that matched no route |
+| `quiet` | Encrypted routes with fewer than `limits.perRoute` requests in the log |
+| Lists of names | At most 50 names, `all` is the real number |
+
+| `code` | Result |
+|---|---|
+| `traefik_old`, `classic`, `curve`, `conflict` | `not_ready` |
+| `quiet`, when it is the only one | `unused_routes`, or `cannot_tell` when it is more than half of the encrypted routes |
+| `version`, `routers`, `no_routes`, `no_names`, `config`, `count`, `count_<reason of GET /api/logs/pq>`, `old_agent`, `filtered`, `behind`, `broken`, `unclear`, `filling`, `no_days`, `short`, `stale`, `few`, `without`, `other`, `hidden` | `cannot_tell` |
+
+`404` for an unknown agent, `502` for one that does not answer.
+
+---
+
+### `GET /api/post-quantum-only`
+
+The state of one server and its sites. Changes nothing.
+
+| Query param | Description |
+|---|---|
+| `server` | Agent id. Omit it for the Host |
+| `hostname`, `port` | The name and port under which you open TM. The host of the request is always used |
+| `after` | `1`: only asks Traefik about errors and tries two handshakes. Answers with `after` |
+| `mark` | `new` gives a mark. Ask again with that mark from the browser to test |
+| `curve` | A used mark: what the access log says about that request. `browser` is `pq`, `classic` or `unknown` |
+
+| Field | Description |
+|---|---|
+| `state` | `off`, `on`, `changed` (somebody changed what TM wrote) or `by_hand` (strict, but not by TM) |
+| `left` | Seconds until TM goes back by itself, `0` when nothing waits for an answer |
+| `more` | The longer time was used already |
+| `late` | The time is over, and TM could not go back yet |
+| `wait` | The sites that accept older devices are ready, nothing is post-quantum only yet |
+| `lost`, `lostText` | Answer to `off` and `unkeep`, only when it happened: sites that did not get their own TLS profile back, as `name (profile)`, and the sentence with the reason for each: gone or weaker, route disabled, route missing |
+| `tmStays` | The last change was taken back, but TM accepts older devices since then |
+| `went` | How the last switch ended: empty, `auto` (nobody confirmed) or `changed` (could not go back completely) |
+| `strict`, `open` | Number of sites |
+| `rows` | The sites. `state`: `open`, `default` or `strict`. `can`: TM can change it, else see `why` and `label`. `keep`: the switch: what is in place or was chosen, a proposal only before the first choice. `listed`: shown in the first step. `signIn`: a sign-in page, `maySignIn`: perhaps one. `seen`: devices without post-quantum encryption, `ago` in days |
+| `tm` | The way to TM: `state` is `open`, `keep` (can be kept open), `blocked` (cannot, see `why`) or `none`. `strict`: TM refuses older devices, or that was chosen before it was turned off. `can`: this can be changed, else see `no` |
+| `undo` | Not finished: without `on` TM goes back by itself |
+| `profile`, `defined` | The TLS profile for older devices, and whether it exists already. A label may name it only then |
+| `reopened` | With `wait`: all sites are open until `on`, or until TM goes back by itself |
+| `prove` | Confirming needs a mark from a browser with post-quantum encryption |
+| `offer`, `reasons` | Whether it can be switched, and why not |
+| `counted` | What the daily counts hold. `names` is `false` while the log leaves the `User-Agent` out |
+| `idle` | Seconds until Traefik ends a silent connection |
+
+### `POST /api/post-quantum-only`
+
+Session with CSRF token, or an API key. The order is `look`, `prepare`, `on`, `confirm`.
+
+```json
+{ "server": "", "do": "look", "open": ["jellyfin@file"] }
+```
+
+| `do` | |
+|---|---|
+| `look` | What would be written when the sites in `open` accept older devices and all others are post-quantum only. Answers with `opens`, `closes` (names of the sites that change), `merged` (routes that move from `tm-compatible` to `profile`), `instead` (why `profile` is not `compatible`), `changes` and `seen`. Changes nothing |
+| `prepare` | Gives the sites in `open` and TM their TLS profile. `next` is `false` when nothing has to become strict afterwards |
+| `on` | Tests the sites in `open`, then switches all others. TM goes back after 60 seconds without `confirm` |
+| `confirm` | It stays on |
+| `more` | 5 more minutes, once |
+| `back` | The same devices can connect as before. `409` with `too_late` when somebody confirmed already |
+| `off` | Turns it off, the sites keep their profile |
+| `unkeep` | Removes the TLS profile TM gave to the routes, only while it is off |
+
+| Field | Description |
+|---|---|
+| `open` | Ids from `rows`, for `look`, `prepare` and `on` |
+| `seen` | From `look`, for `prepare` and `on` |
+| `lockout` | `true`: for `on` when TM cannot be kept open |
+| `tmStrict` | `true`: TM refuses older devices too, for `look`, `prepare` and `on`. Without it TM accepts older devices. `on` then needs `mark` |
+| `anyway` | `true`: for `on`, skips the test of the sites |
+| `mark` | For `confirm` when `prove` is `true`: a mark this browser used |
+| `force` | `true`: for `off` from `changed` or `by_hand` |
+
+| `409` code | |
+|---|---|
+| `not_seen`, `changed_since` | Look first, or look again |
+| `test_failed` | Nothing is strict. `failed` lists the sites with `name`, `host`, `result` and `text` |
+| `waiting` | A switch waits for its answer, confirm or go back first |
+| `too_late` | The time is over, or somebody answered already |
+| `not_proven`, `needs_lockout`, `needs_confirm`, `still_on` | A confirmation or a step before is missing |
+| `tm_open`, `link` | TM cannot become strict: see the text, or it would lose the agent |
+| `version`, `traefik_old`, `routers`, `providers`, `no_file_provider`, `other_provider`, `no_proof`, `two_files`, `unreadable`, `no_file`, `not_safe`, `own_route`, `raw_...` | Not possible, nothing was changed |
+
+While the way to TM is kept open, every call that saves a route or a TLS profile can answer `409` with `way_closed` when the save would close it. It carries a text in `warnings` when TM added the profile, when an agent saved it and TM could not put it right, or when the routes of Traefik or the files of the agent could not be read.
+
+### `GET /api/way/{token}`
+
+No authentication. Used by TM to test its own address: `{"way": "..."}` with a value only this TM can compute for the token. The token has 32 hex characters, anything else gets `404`.
 
 ---
 
@@ -943,11 +1160,11 @@ Update one or more preferences. Keys not sent keep their current value. A bare o
 
 | Key | Values |
 |---|---|
-| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
+| `showStatCards`, `compactStatCards`, `showEntrypoints`, `showPqCard`, `pqWhole`, `showDocsLink`, `showApiLink`, `showShortcutsBtn`, `showIpDiagBtn`, `showTraefikBadge`, `showTmBadge`, `showRouteIcons`, `logsAutoRefresh` | boolean |
 | `routeViewMode`, `mwViewMode`, `svcViewMode` | `grid` or `list` |
 | `statBarScope` | `all` (stat cards on every tab) or `dashboard` |
 | `logLines` | Lines the Logs tab loads: one of the four line count buttons |
-| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons |
+| `pqLines` | Lines the Dashboard Post-quantum card reads: one of the four line count buttons. Not used while `pqWhole` is `true`, or when it is not set |
 | `layoutMode` | `fluid` or `fixed` (`modern`/`classic` still accepted as aliases) |
 | `dashPodDensity` | `list` or `icons` |
 | `staticPlacement` | `off`, `settings` or `tab` - where the Static Config editor appears |
@@ -1617,7 +1834,7 @@ Only the Host's file is saved here: requests with `server` or `agent_id` return 
 
 A plugin that is removed while middlewares still use it returns `409` with `inUseBy`. A renamed plugin is renamed in the middlewares too.
 
-When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`.
+When the saved config has an HTTP/3 entrypoint and a `/udp` entrypoint on the same UDP port and address, which Traefik will not start with, the file is still written and the response lists the clashes: `{ "ok": true, "warnings": ["..."] }`. A name in `curvePreferences` is checked as described in [Edits of config files](#edits-of-config-files).
 
 ---
 
@@ -2306,9 +2523,24 @@ Changing `url` (after trimming and dropping trailing slashes) needs `current_api
 
 ---
 
+### Post-quantum only for an agent
+
+| `pq_link` in `GET /api/agents` and `PUT /api/agents/{id}` | |
+|---|---|
+| `require` | The key is only sent over post-quantum encryption. Needs an `https://` address |
+| `allow` | Older encryption is accepted too |
+| Any other value in `agents.yml` | Counts as `require` |
+| Not there | Not decided yet, see [Encryption to the agent](agent.md#encryption-to-the-agent) |
+
+With a new `url` TM looks at the new address first, without the key, and decides again. When there is something to say, the answer has `pq_link` (empty: not decided yet) and `link_note`, the sentence about it. An address that does not answer keeps `require`. Does the new address offer less than `require`, or use HTTP, the answer is `409` with `code` `weaker_link` and the reason, and nothing is changed. Send `pq_link` `allow` with the new `url` to accept it. Calls to an agent that is refused answer `502` with `reason` `not_post_quantum`. Nothing was sent then.
+
+---
+
 ### `DELETE /api/agents/{id}`
 
 Remove an agent from TM, along with the Host's per-agent git clone at `{BACKUP_DIR}/git-agent-<id>` and that agent's `disabled_routes` and `managed_middlewares` entries in `manager.json`. Does not stop the agent service on the remote server.
+
+While a change to post-quantum only waits for its answer on this agent: `409` with `code` `pq_waiting` and `seconds`. With `may_force` `true` the agent is out of reach, and the same call with `"force": true` removes it. The change then stays as it is there.
 
 Idempotent: an unknown id returns `200` with `{"ok": true}`, not `404`. Needs a [confirmation](#confirmation), sent as a JSON body.
 
@@ -2321,8 +2553,10 @@ Check connectivity to an agent by calling its `/health`.
 **Response**
 
 ```json
-{ "ok": true, "latency_ms": 12, "version": "2.0.0", "status": 200 }
+{ "ok": true, "latency_ms": 12, "version": "2.0.0", "status": 200, "link": "pq", "curve": "X25519MLKEM768" }
 ```
+
+This call never carries the key of the agent and always uses a new connection. For an `https://` address it says what that connection used: `link` is `pq` or `classic`, `curve` the key exchange. When the agent is post-quantum only and its address is `classic`, `ok` is `false` and `reason` is `not_post_quantum`.
 
 If the agent is unreachable, `ok` is `false`, `latency_ms` is `-1` and `error` names the cause, such as `connection refused`, `DNS name agent.example.com does not resolve`, `connection timed out` or `TLS handshake failed (wrong version number)`. A certificate Traefik Manager does not trust returns `TLS verification failed - the agent certificate is not trusted by Traefik Manager` with the verification reason in parentheses, such as `self-signed certificate` or `unable to get local issuer certificate`. An agent URL that answers with a redirect returns `ok: false` with an error asking for the final URL; redirects are not followed.
 

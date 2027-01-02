@@ -88,6 +88,10 @@ Deleting one a route or chain still uses is refused, and the message names them.
 
 When routes lose their sign-in or allow list this way, the message names them too: they are open afterwards. A chain that had only this middleware stays, empty: its routes keep working without it.
 
+The message also warns when a chain holds a middleware that is not in the config files, for example one from Docker labels: that one may be the sign-in.
+
+When another config file defines the same name, the message says so. The routes keep the name and use the settings from the other file, so check that it protects them too.
+
 Routers from other providers count too. Traefik Manager cannot edit Docker labels or other providers, so when one of them still uses the middleware the prompt says so and offers **Delete anyway**. Those routers keep the reference and stop working until you remove it there.
 
 ## Attaching a middleware to a route

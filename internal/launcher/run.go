@@ -38,6 +38,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/notifyapi"
 	"github.com/chr0nzz/traefik-manager/internal/oidc"
 	"github.com/chr0nzz/traefik-manager/internal/pages"
+	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/providers"
 	"github.com/chr0nzz/traefik-manager/internal/ratelimit"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
@@ -65,6 +66,7 @@ type goParts struct {
 	pushes   func(context.Context) bool
 	checks   *checks
 	start    *startup.Start
+	watch    func(ctx context.Context, g *gate.Gate) (done func(limit time.Duration))
 }
 
 func goHandlers(c *Config, logger *log.Logger) goParts {
@@ -136,7 +138,7 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	if err := templates.Convert(); err != nil {
 		warn.Printf("Could not store %s as JSON: %v", templates.Path, err)
 	}
-	backups := &backupsapi.API{Settings: store, Paths: paths, Reach: api.Reach, Lookup: os.LookupEnv, AppDir: c.AppDir, Notify: api.Notify, Agents: routesAPI}
+	backups := &backupsapi.API{Settings: store, Paths: paths, Reach: api.Reach, Lookup: os.LookupEnv, AppDir: c.AppDir, Notify: api.Notify, Agents: routesAPI, Way: routesAPI.KeptWay}
 	backups.Git = backups.NewRunner(nil)
 	routesAPI.Pushed = func(agentID, action string) {
 		if agentID == "" {
@@ -175,14 +177,23 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 	for k, h := range (&crowdsecapi.API{Settings: store, Client: lapi, Notify: api.Notify}).Handlers() {
 		handlers[k] = h
 	}
-	logs := &logsapi.API{Settings: store, Paths: paths, Configs: rule.Configs, Notify: api.Notify, Reach: api.Reach}
+	logs := &logsapi.API{Settings: store, Paths: paths, Configs: rule.Configs, Notify: api.Notify, Reach: api.Reach, Traefik: routesAPI.HostTraefik}
 	for k, h := range logs.Handlers() {
 		handlers[k] = h
 	}
 	agentsAPI := &agentsapi.API{Settings: store, Agents: agents, Reach: api.Reach, Random: api.Random, Confirm: api, Limits: limits,
 		Paths:    configpaths.Env{Lookup: os.LookupEnv, AppDir: c.AppDir},
-		AutoPush: backups.AutoPushAgent, StaticWarnings: staticedit.Warnings,
+		AutoPush: backups.AutoPushAgent, Way: routesAPI.KeptWay, NoteKept: routesAPI.NoteKept, StaticWarnings: staticedit.Warnings,
 		RemoveClone: func(ctx context.Context, id string) error { return backups.Git.Reset(ctx, gitbackup.AgentRepo(id)) }}
+	routesAPI.LogLines = logs.LastLines
+	routesAPI.PqCount = func(c *gate.Call, server string) []byte {
+		if server == "" {
+			return logs.PqCount(c)
+		}
+		return agentsAPI.PqCount(c, server)
+	}
+	days := &dayCounts{store: &pqlog.Store{Path: filepath.Join(dir, pqlog.StoreName), Info: logger}, host: logs.DayCounts, agent: agentsAPI.DayCounts, agents: agents, warn: warn}
+	routesAPI.Days = days.store
 	certs := &certsapi.API{Settings: store, Paths: paths, Routes: routesAPI, Control: control, Limits: limits, Notify: api.Notify, AgentUsage: agentsAPI.CertUsage}
 	backups.Control, backups.Limits, backups.Certs = control, limits, certs.BackupStores
 	for k, h := range certs.Handlers() {
@@ -196,6 +207,21 @@ func goHandlers(c *Config, logger *log.Logger) goParts {
 		Tabs: &providers.Tabs{Settings: store, Agents: agents}, Info: logger, Warn: warn, Error: errl}
 	parts := goParts{handlers: handlers, rates: rates, pushes: func(ctx context.Context) bool { return waitForPushes(backups, ctx) },
 		checks: newChecks(dir, list, own.prepare, logger, warn, errl)}
+	parts.watch = func(ctx context.Context, g *gate.Gate) func(time.Duration) {
+		over := make(chan struct{})
+		go days.run(ctx, g)
+		go agentsAPI.WatchLinks(ctx, func(level string, note *i18n.Spec) { history.Add(level, notify.Translated(note), "agent", true) }, logger)
+		go func() {
+			defer close(over)
+			routesAPI.WatchPQ(ctx, g)
+		}()
+		return func(limit time.Duration) {
+			select {
+			case <-over:
+			case <-time.After(limit):
+			}
+		}
+	}
 	parts.start = &startup.Start{Settings: store, Paths: paths, Storage: storage, Configs: configs, Lookup: os.LookupEnv,
 		Info: logger, Warn: warn, Error: errl}
 	return parts
@@ -309,6 +335,9 @@ func Run(c *Config, logger *log.Logger) int {
 	if c.TestMonitor == "" {
 		parts.checks.start()
 	}
+	watching, unwatch := context.WithCancel(context.Background())
+	defer unwatch()
+	watched := parts.watch(watching, handler)
 
 	code := 0
 wait:
@@ -328,10 +357,12 @@ wait:
 		}
 	}
 	ended()
+	unwatch()
 	parts.checks.cancel()
 	shutdownCtx, done := context.WithTimeout(context.Background(), c.GracefulAfter)
 	srv.Shutdown(shutdownCtx)
 	done()
+	watched(c.GracefulAfter)
 	finishPushes(c, parts.pushes, logger)
 	if c.Network == "unix" {
 		removeSocket(c.Address)

@@ -20,7 +20,7 @@ import (
 func server(t *testing.T) (string, http.Handler, *bool) {
 	t.Helper()
 	dir := t.TempDir()
-	for name, text := range map[string]string{"static/js/a.js": "0123456789", "static/api.html": "api", "outside.js": "outside", "app/x.js": "x",
+	for name, text := range map[string]string{"static/js/a.js": "0123456789", "static/sw.js": "sw", "static/js/sw.js": "other", "static/api.html": "api", "outside.js": "outside", "app/x.js": "x",
 		"static2/x.js": "neighbour", "config/manager.yml": "setup_complete: true\nauth_enabled: true\npassword_hash: x\notp_enabled: false\n"} {
 		os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755)
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
@@ -72,6 +72,15 @@ func TestNothingOutsideTheFolder(t *testing.T) {
 	}
 	if w := ask(h, "GET", "/static/js/a.js"); w.Code != 200 || w.Body.String() != "0123456789" {
 		t.Fatalf("%d %q", w.Code, w.Body)
+	}
+}
+
+func TestOnlyTheServiceWorkerMayLeaveItsFolder(t *testing.T) {
+	_, h, _ := server(t)
+	for target, want := range map[string]string{"/static/sw.js": "/", "/static/sw.js?v=1": "/", "/static/js/sw.js": "", "/static/js/a.js": "", "/static/none.js": ""} {
+		if got := ask(h, "GET", target).Header().Get("Service-Worker-Allowed"); got != want {
+			t.Errorf("%s: %q", target, got)
+		}
 	}
 }
 

@@ -5,6 +5,7 @@ Access log and GeoIP routes served in Go.
 | Endpoint | Route |
 |---|---|
 | `api_logs` | `GET /api/traefik/logs` |
+| `api_logs_pq` | `GET /api/logs/pq` |
 | `api_geoip_status` | `GET /api/geoip/status` |
 | `api_geoip_lookup` | `POST /api/geoip/lookup` |
 | `api_geoip_update` | `POST /api/geoip/update` |
@@ -15,6 +16,7 @@ The daily GeoIP check is in `internal/monitor`.
 | Package | |
 |---|---|
 | `internal/logtail` | `tail_lines`: last lines, 20 MiB of answer, bad UTF-8 replaced like Python |
+| `internal/pqlog` | Count of the key exchanges, host and agent |
 | `internal/monitorpaths` | Which saved access log and GeoIP paths are allowed, like v1 `core/monitoring_paths.py`. `settings.Paths.Guard` calls it; without it these paths are not decided in Go |
 | `internal/geoip` | Database and download |
 

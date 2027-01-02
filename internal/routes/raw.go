@@ -84,6 +84,7 @@ type rawFile struct {
 	src      *yamlrt.Source
 	refused  *refusal
 	print    string
+	disk     string
 }
 
 type rawDep struct {
@@ -104,6 +105,7 @@ type rawRun struct {
 	hider  *yamlrt.TextHider
 	cmp    *yamlrt.Comparer
 	where  map[string]any
+	plan   *rawPlan
 }
 
 type rawFind struct {

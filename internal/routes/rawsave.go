@@ -455,6 +455,7 @@ func conflict(body map[string]any) *RawReply {
 type RawSaveResult struct {
 	Reply  *RawReply
 	commit func() *RawReply
+	plan   *rawPlan
 }
 
 func (r *RawSaveResult) Writes() bool { return r.commit != nil }

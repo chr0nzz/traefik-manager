@@ -124,7 +124,12 @@ func (a *API) saveTLSOption(c *gate.Call) (*editState, bool) {
 	if st, missing := a.agentMissing(c, server); missing {
 		return st, true
 	}
-	return a.entityEdit(c, server, "tls options save", func(env *routes.EditEnv, ag *routes.SaveAgent, unknown bool, _ *agentcfg.Agent) (*routes.EditResult, error) {
+	curves := ""
+	if v, _ := d.M.Get("curvePreferences"); settings.Truthy(v) {
+		curves = settings.PyStr(v)
+	}
+	in := editInput{agentID: server, scope: scopeOf(server), action: "tls options save", curves: curveWords(curves)}
+	return a.entityEditIn(c, in, func(env *routes.EditEnv, ag *routes.SaveAgent, unknown bool, _ *agentcfg.Agent) (*routes.EditResult, error) {
 		return routes.TLSOptionSave(env, routes.TLSOptionInput{Body: d.M, Agent: ag, UnknownAgent: unknown})
 	}, func(res *routes.EditResult) (string, *i18n.Spec) {
 		return "success", named("TLS profile '%(name)s' saved", res.Saved)

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"slices"
@@ -16,6 +17,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
 	"github.com/chr0nzz/traefik-manager/internal/routes"
+	"github.com/chr0nzz/traefik-manager/internal/routesapi"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -242,6 +244,10 @@ func (a *API) guardRead(ctx context.Context, c *gate.Call, st *proxied, method s
 }
 
 func (a *API) askAgent(ctx context.Context, c *gate.Call, st *proxied, path, query string) (*reach.Response, *gate.Reply) {
+	return a.askAgentWith(ctx, c, st, path, query, func(req *reach.Request) (*reach.Response, error) { return a.Reach.Send(ctx, req) })
+}
+
+func (a *API) askAgentWith(ctx context.Context, c *gate.Call, st *proxied, path, query string, send func(*reach.Request) (*reach.Response, error)) (*reach.Response, *gate.Reply) {
 	target, ok := agentproxy.Prepare(st.agent.URL, path, query)
 	if !ok {
 		r := agentcfg.Unreachable(c, &i18n.Spec{ID: "Invalid URL"})
@@ -250,9 +256,11 @@ func (a *API) askAgent(ctx context.Context, c *gate.Call, st *proxied, path, que
 	req := st.agent.Request(http.MethodGet, "", nil)
 	req.URL, req.MaxBody = target.URL, maxProxyAnswer
 	delete(req.Header, "Content-Type")
-	resp, err := a.Reach.Send(ctx, req)
+	resp, err := send(req)
 	var r gate.Reply
 	switch {
+	case errors.Is(err, reach.ErrBusy):
+		r = routesapi.Busy(c, err)
 	case err != nil:
 		r = sendFailed(c, st.agent, err, tr(c, "Cannot reach agent - check URL and network"))
 	case isRedirect(resp):

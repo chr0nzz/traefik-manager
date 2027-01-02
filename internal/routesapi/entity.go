@@ -102,7 +102,12 @@ func (a *API) staticText(c *gate.Call, s yamlrt.Map, ag *agentcfg.Agent, budget 
 type entityPlan func(env *routes.EditEnv, ag *routes.SaveAgent, unknown bool, rec *agentcfg.Agent) (*routes.EditResult, error)
 
 func (a *API) entityEdit(c *gate.Call, agentID, action string, plan entityPlan, note func(res *routes.EditResult) (string, *i18n.Spec)) (*editState, bool) {
-	return a.lockedEdit(c, editInput{agentID: agentID, scope: scopeOf(agentID), action: action}, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
+	return a.entityEditIn(c, editInput{agentID: agentID, scope: scopeOf(agentID), action: action}, plan, note)
+}
+
+func (a *API) entityEditIn(c *gate.Call, in editInput, plan entityPlan, note func(res *routes.EditResult) (string, *i18n.Spec)) (*editState, bool) {
+	agentID := in.agentID
+	return a.lockedEdit(c, in, func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool) {
 		var target *routes.SaveAgent
 		if ag != nil {
 			target = a.saveAgent(c, ag, agentID, env.Raw.Budget)

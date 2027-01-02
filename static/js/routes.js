@@ -666,6 +666,7 @@ async function _applyRoute38(app) {
     gate(false);
     _gateRouteTpTls(null);
     if (tcpTp) _gateTcpTransport(null, values);
+    if (typeof pqLoad === 'function') pqLoad();
     const parts = await _traefikVersionParts();
     if (seq === _route38Seq) {
         gate(_atLeast38(parts));
@@ -1131,7 +1132,7 @@ async function saveRouteAjax(event) {
         if (!res.ok) { showToast(await _errText(res, t('Error saving route')), 'error'); return; }
         const json = await res.json();
         showToast(json.message || json.error || t('Error saving route'), json.ok ? 'success' : 'error');
-        if (json.ok) { closeModal(); refreshRoutes(); fetchNotifications(); if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData(); setTimeout(fetchNotifications, 8000); }
+        if (json.ok) { saveWarnings(json); closeModal(); refreshRoutes(); fetchNotifications(); if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData(); setTimeout(fetchNotifications, 8000); }
     } catch(e) {
         showToast(_netErrText(e, t('Error saving route')), 'error');
     } finally {
@@ -1202,6 +1203,7 @@ async function toggleRoute(id, currentlyEnabled, silent = false, protocol = '', 
         }
         const json = await res.json();
         if (json.ok) {
+            saveWarnings(json);
             if (!silent) { showToast(currentlyEnabled ? t('Route disabled.') : t('Route enabled.'), 'success'); refreshRoutes(); }
             if (typeof window.rmInvalidateData === 'function') window.rmInvalidateData();
             return { ok: true };
@@ -1226,7 +1228,7 @@ function _clearRouteViews(message) {
     _renderConfigErrorBanner([
         { file: '', error: t('Showing nothing for {where}: {message}. Nothing below is from another server.', { where, message: String(message || '').replace(/\.$/, '') }) },
     ]);
-    if (message) showToast(message, 'error');
+    if (message && !_serverRefused()) showToast(message, 'error');
 }
 
 function _paintRoutes(data) {
@@ -2854,6 +2856,45 @@ let _liveServicesCache = null;
 let _liveEntrypointsCache = null;
 let _currentDetailApp = null;
 
+function _conflictedRouter(app, routers) {
+    const own = String(app.liveName || app.name || ''), name = own.includes('@') ? own : own + '@' + (app.provider || 'file');
+    return (routers || []).find(r => (r.entryPoints || []).some(ep => r.name === ep + '-conflicted-' + name)) || null;
+}
+
+function _routeSeenPlain(app, protocol, liveRouter, found) {
+    const tls = (liveRouter && liveRouter.tls) || (app.tls && typeof app.tls === 'object' ? app.tls : null);
+    if (app.enabled === false) return t('Switched off, so Traefik does not serve it.');
+    if (protocol === 'udp') return t('UDP has no TLS.');
+    if (protocol === 'tcp' && tls && tls.passthrough) return t('Traefik passes the encryption through. The app behind it decides.');
+    if (protocol === 'tcp') return tls || app.tls ? t('TCP routes are not in the access log.') : t('No TLS on this route.');
+    const c = found ? found.counts : null;
+    return tls || _routeTlsOn(app) || (c && c.pq + c.classic + c.other + c.without) ? '' : t('No TLS on this route.');
+}
+
+function _routeSeenHtml(app, protocol, liveRouter, d, done) {
+    const found = d ? pqOfRoute(d, app) : null;
+    const note = text => `<p class="pq-seen-note">${_esc(text)}</p>`;
+    const plain = _routeSeenPlain(app, protocol, liveRouter, found);
+    if (plain) return note(plain);
+    if (!d) return note(done ? t('The count could not be loaded.') : t('Counting the access log…'));
+    const seen = pqSeen(d, found);
+    const lines = seen.state === 'unknown'
+        ? (seen.long ? note(seen.long) : d.known ? note(t('No TLS request for this route in this period.')) : `<p class="pq-seen-note">${pqReason(d)}</p>`) + note(pqPeriod(d))
+        : note(pqSeenCount(d, seen));
+    const conflict = seen.conflicted ? `<p class="pq-seen-note pq-seen-warn"><i class="ph-bold ph-warning" aria-hidden="true"></i> ${_esc(tn('{n} request in a TLS profile conflict', '{n} requests in a TLS profile conflict', seen.conflicted, { n: tmNumber(seen.conflicted) }))}</p>`
+        + note(t('Another router on the same host uses another TLS profile, so Traefik uses the default profile for both.')) : '';
+    return pqSeenBadge(seen) + `<div title="${_esc(pqPeriodTip(d))}">${lines}</div>` + seen.notes.map(note).join('') + conflict;
+}
+
+function _routeSeenLoad(app, protocol, liveRouter) {
+    const paint = (d, done) => {
+        const el = document.getElementById('detailPqSeen');
+        if (el && _currentDetailApp === app) el.innerHTML = _routeSeenHtml(app, protocol, liveRouter, d, done);
+    };
+    if (_routeSeenPlain(app, protocol, liveRouter, null) && protocol !== 'http' || app.enabled === false) return;
+    pqLogLoad(0).then(d => paint(d, true));
+}
+
 function _routeTlsOn(app) {
     return !!(app && (app.tls || app.tlsInherited));
 }
@@ -2907,6 +2948,7 @@ async function openRouteDetail(name, protocol, appData) {
             agentFetch('/api/traefik/services').then(r => r.json()),
             agentFetch('/api/traefik/entrypoints').then(r => r.json()),
         ]);
+        if (_currentDetailApp !== appData) return;
 
         let liveRouter = null, liveService = null, entrypoints = [];
         const apiState = { reachable: false, fileRouters: 0 };
@@ -2920,7 +2962,8 @@ async function openRouteDetail(name, protocol, appData) {
                 ...(routersRes.value.udp  || []),
             ];
             apiState.fileRouters = allRouters.filter(r => (r.provider || '') === 'file' || String(r.name || '').endsWith('@file')).length;
-            liveRouter = findItems({ name: appData.liveName || name, provider: appData.liveName ? '' : appData.provider || 'file' }, routersRes.value[protocol])[0] || null;
+            liveRouter = findItems({ name: appData.liveName || name, provider: appData.liveName ? '' : appData.provider || 'file' }, routersRes.value[protocol])[0]
+                || _conflictedRouter(appData, routersRes.value[protocol]);
         }
 
         if (servicesRes.status === 'fulfilled') {
@@ -2933,9 +2976,11 @@ async function openRouteDetail(name, protocol, appData) {
         }
 
         content.innerHTML = renderDetailPanel(appData, protocol, liveRouter, liveService, entrypoints, apiState);
+        _routeSeenLoad(appData, protocol, liveRouter);
 
     } catch(e) {
         content.innerHTML = renderDetailPanel(appData, protocol, null, null, [], { reachable: false, fileRouters: 0 });
+        _routeSeenLoad(appData, protocol, null);
     }
 }
 
@@ -3054,7 +3099,9 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
         tlsSection = renderSection(tc('label', 'TLS'), 'ph-shield', tlsRows);
     }
 
-    
+    const seenSection = renderDetailBlock(t('Key exchange'), 'ph-pulse',
+        `<div id="detailPqSeen" class="pq-seen-box" aria-live="polite">${_routeSeenHtml(app, protocol, liveRouter, pqLogged(0), false)}</div>`);
+
     const mws = (liveRouter ? liveRouter.middlewares : app.middlewares) || [];
     let mwSection = '';
     if (protocol !== 'udp') {
@@ -3146,6 +3193,7 @@ function renderDetailPanel(app, protocol, liveRouter, liveService, entrypoints, 
     ${flowHtml}
     ${renderSection(t('Router Details'), 'ph-info', routerRows)}
     ${tlsSection}
+    ${seenSection}
     ${mwSection}
     ${renderSection(tc('label', 'Service'), 'ph-lightning', svcRows)}
     ${labelsSection}

@@ -25,6 +25,8 @@ type fileAgent struct {
 	onPost func(name string) int
 
 	unreadable []any
+	version    string
+	stuck      *stuck
 }
 
 func newFileAgent(t *testing.T, single any, files ...string) *fileAgent {
@@ -40,12 +42,23 @@ func newFileAgent(t *testing.T, single any, files ...string) *fileAgent {
 }
 
 func (f *fileAgent) serve(w http.ResponseWriter, r *http.Request) {
+	if f.stuck != nil && r.URL.Path == "/api/traefik/version" {
+		f.stuck.hang(w, r)
+		return
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	if r.URL.Path == "/api/static" {
 		w.WriteHeader(404)
 		w.Write([]byte(`{"ok": false, "code": "static_config_missing"}`))
+		return
+	}
+	if r.URL.Path == "/api/traefik/version" {
+		if f.version == "" {
+			w.WriteHeader(502)
+		}
+		json.NewEncoder(w).Encode(map[string]any{"Version": f.version})
 		return
 	}
 	if r.Method == "GET" {

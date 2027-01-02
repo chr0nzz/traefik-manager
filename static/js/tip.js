@@ -1,6 +1,7 @@
 const TIP_AREA = '.sig-card, .sig-verdict, .sig-ep, .sig-runtime, .sig-key, .lg-row';
 const TIP_STATES = { up: 'ph-fill ph-check-circle', warn: 'ph-fill ph-warning', down: 'ph-fill ph-x-circle', idle: 'ph-bold ph-circle-dashed', info: 'ph-fill ph-info' };
-let _tipFor = null, _tipTitle = null, _tipTimer = null, _tipWatch = null;
+const TIP_SLACK = 6;
+let _tipFor = null, _tipTitle = null, _tipTimer = null, _tipWatch = null, _tipFrom = null, _tipMouse = null;
 
 function tmTip(tip) {
     return ' data-tip="' + _esc(JSON.stringify(typeof tip === 'string' ? { tipText: tip } : tip)) + '"';
@@ -88,7 +89,7 @@ function tmTipHide() {
         _tipFor.classList.remove('tm-tip-on');
         if (_tipTitle !== null) _tipFor.setAttribute('title', _tipTitle);
     }
-    _tipFor = _tipTitle = null;
+    _tipFor = _tipTitle = _tipFrom = null;
     document.getElementById('tmTip')?.classList.remove('on');
 }
 
@@ -102,6 +103,7 @@ function tmTipShow(el) {
     tmTipHide();
     if (!tip) return;
     _tipFor = el;
+    _tipFrom = el.getBoundingClientRect();
     if (el.title) {
         _tipTitle = el.title;
         el.removeAttribute('title');
@@ -115,6 +117,19 @@ function tmTipShow(el) {
         box.classList.add('on');
         _tipWatch = setInterval(() => { if (!el.isConnected || !el.getClientRects().length) tmTipHide(); }, 300);
     }, open ? 0 : 120);
+}
+
+function _tipLeft(el) {
+    const now = el.getBoundingClientRect();
+    if (Math.abs(now.left - _tipFrom.left) <= TIP_SLACK && Math.abs(now.top - _tipFrom.top) <= TIP_SLACK) return false;
+    return !_tipMouse || _tipMouse.x < now.left || _tipMouse.x > now.right || _tipMouse.y < now.top || _tipMouse.y > now.bottom;
+}
+
+function _tipScroll() {
+    if (!_tipFor) return;
+    if (!_tipFor.isConnected || _tipLeft(_tipFor)) { tmTipHide(); return; }
+    const box = document.getElementById('tmTip');
+    if (box?.classList.contains('on')) _tipPlace(box, _tipFor);
 }
 
 function _tipTarget(from) {
@@ -137,17 +152,20 @@ function _tipStep(strip, by) {
 
 document.addEventListener('pointerover', e => {
     if (e.pointerType === 'touch') return;
+    _tipMouse = { x: e.clientX, y: e.clientY };
     const el = _tipTarget(e.target);
     if (el) tmTipShow(el); else tmTipHide();
 });
+document.addEventListener('pointermove', e => { if (_tipFor && e.pointerType !== 'touch') _tipMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
 document.addEventListener('pointerleave', tmTipHide);
 document.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch') { tmTipHide(); return; }
+    _tipMouse = null;
     const el = e.target.closest?.('[data-tip]');
     if (!el || el === _tipFor) tmTipHide(); else tmTipShow(el);
 });
 document.addEventListener('focusin', e => {
-    if (e.target.matches?.('.sig-strip') && e.target.matches(':focus-visible')) _tipStep(e.target, 1);
+    if (e.target.matches?.('.sig-strip') && e.target.matches(':focus-visible')) { _tipMouse = null; _tipStep(e.target, 1); }
 });
 document.addEventListener('focusout', e => { if (e.target.matches?.('.sig-strip')) tmTipHide(); });
 document.addEventListener('keydown', e => {
@@ -155,6 +173,7 @@ document.addEventListener('keydown', e => {
     const strip = document.activeElement;
     if (!strip?.matches('.sig-strip') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
+    _tipMouse = null;
     _tipStep(strip, (e.key === 'ArrowRight') === (document.documentElement.dir !== 'rtl') ? 1 : -1);
 });
-window.addEventListener('scroll', tmTipHide, { capture: true, passive: true });
+window.addEventListener('scroll', _tipScroll, { capture: true, passive: true });

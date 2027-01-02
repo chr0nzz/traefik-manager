@@ -246,6 +246,18 @@ def test_the_workflow_only_reads_and_is_no_check_of_a_pull_request():
     assert 'scripts/check-latest.py' in _read('docs', 'development.md')
 
 
+def test_the_client_table_is_looked_at_before_a_release(check, tmp_path):
+    day = check.datetime.date.fromisoformat(check.re.search(r'ClientsChecked = "([\d-]+)"', _read('internal', 'readiness', 'clients.go')).group(1))
+    later = check.datetime.timedelta(days=check.TABLE_DAYS)
+    assert check.old_table(ROOT, day) == [] == check.old_table(ROOT, day + later)
+    assert 'clients.go' in check.old_table(ROOT, day + later + check.datetime.timedelta(days=1))[0]
+    assert check.old_table(ROOT, day - check.datetime.timedelta(days=1))
+    table = tmp_path / 'internal' / 'readiness' / 'clients.go'
+    table.parent.mkdir(parents=True)
+    table.write_text('package readiness\n')
+    assert check.old_table(tmp_path, day)
+
+
 @pytest.mark.skipif(not shutil.which('python3'), reason='needs python3')
 def test_it_runs_without_any_package():
     done = subprocess.run(['python3', '-I', '-S', os.path.join(ROOT, 'scripts', 'check-latest.py'), '--help'], capture_output=True, text=True)

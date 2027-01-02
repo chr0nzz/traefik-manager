@@ -316,7 +316,7 @@ Before every tag:
 
 | Run | Must say |
 |---|---|
-| `python3 -I scripts/check-latest.py` | Nothing is behind. It compares Go, modules, test tools, npm packages, browser files, Tailwind, Actions and images with their registries, and also runs every Monday |
+| `python3 -I scripts/check-latest.py` | Nothing is behind. It compares Go, modules, test tools, npm packages, browser files, Tailwind, Actions and images with their registries, and also runs every Monday. It also asks for a new look at the list of clients without post-quantum encryption (`internal/readiness/clients.go`) after 60 days |
 
 A pin that has to stay goes into `ALLOWED` in the script, with its version and a reason. Version 1.17.1, which the tests compare with, stays as it was released.
 

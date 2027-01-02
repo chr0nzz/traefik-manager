@@ -1,0 +1,138 @@
+[
+  {
+    "name": "curves anon refused",
+    "method": "GET",
+    "path": "/api/traefik/curves",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "curves",
+    "method": "GET",
+    "path": "/api/traefik/curves",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "accepted": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "classic": [
+        "X25519",
+        "x25519",
+        "CurveP256",
+        "secp256r1",
+        "CurveP384",
+        "secp384r1",
+        "CurveP521",
+        "secp521r1"
+      ],
+      "default": true,
+      "known": true,
+      "logsCurve": false,
+      "newer": false,
+      "ok": true,
+      "strict": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "version": "3.8.0",
+      "warns": false
+    }
+  },
+  {
+    "name": "curves via apikey",
+    "method": "GET",
+    "path": "/api/traefik/curves",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "accepted": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "classic": [
+        "X25519",
+        "x25519",
+        "CurveP256",
+        "secp256r1",
+        "CurveP384",
+        "secp384r1",
+        "CurveP521",
+        "secp521r1"
+      ],
+      "default": true,
+      "known": true,
+      "logsCurve": false,
+      "newer": false,
+      "ok": true,
+      "strict": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "version": "3.8.0",
+      "warns": false
+    }
+  },
+  {
+    "name": "curves unknown server",
+    "method": "GET",
+    "path": "/api/traefik/curves?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "tls save with a name this version does not accept",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "code": "curve_not_accepted",
+      "error": "Traefik 3.8.0 does not accept MLKEM1024 as a curve preference, so nothing was saved. Everything that uses it would stop answering. Of the post-quantum names it accepts: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024",
+      "message": "Traefik 3.8.0 does not accept MLKEM1024 as a curve preference, so nothing was saved. Everything that uses it would stop answering. Of the post-quantum names it accepts: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024",
+      "ok": false,
+      "params": {
+        "accepted": "X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024",
+        "names": "MLKEM1024",
+        "version": "3.8.0"
+      }
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n"
+    }
+  },
+  {
+    "name": "tls save with names this version accepts",
+    "method": "POST",
+    "path": "/api/tls-options",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "ok": true
+    },
+    "files": {
+      "config/dynamic.yml": "http:\n  routers:\n    app:\n      rule: Host(`app.example.com`)\n      entryPoints:\n        - websecure\n      service: app-service\n      middlewares:\n        - secure-headers\n      tls:\n        certResolver: letsencrypt\n    api:\n      rule: Host(`api.example.com`) \u0026\u0026 PathPrefix(`/v1`)\n      entryPoints:\n        - websecure\n      service: api-service\n      tls: {}\n  services:\n    app-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.10:8080\n    api-service:\n      loadBalancer:\n        servers:\n          - url: http://10.0.0.11:3000\n          - url: http://10.0.0.12:3000\n        healthCheck:\n          path: /health\n          interval: 30s\n  middlewares:\n    secure-headers:\n      headers:\n        stsSeconds: 31536000\n        frameDeny: true\n    basic-auth:\n      basicAuth:\n        users:\n          - 'admin:$apr1$contract$0123456789abcdefghijk.'\ntcp:\n  routers:\n    db:\n      rule: HostSNI(`db.example.com`)\n      entryPoints:\n        - postgres\n      service: db-service\n      tls:\n        passthrough: true\n  services:\n    db-service:\n      loadBalancer:\n        servers:\n          - address: 10.0.0.20:5432\ntls:\n  options:\n    modern:\n      minVersion: VersionTLS13\n    pq:\n      minVersion: VersionTLS13\n      curvePreferences:\n        - X25519MLKEM768\n        - SecP256r1MLKEM768\n"
+    }
+  }
+]

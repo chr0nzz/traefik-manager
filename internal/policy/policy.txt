@@ -56,6 +56,7 @@ POST	/api/geoip/lookup	api_geoip_lookup	csrf,login	-
 GET	/api/geoip/status	api_geoip_status	login	-
 POST	/api/geoip/update	api_geoip_update	csrf,login,limit:rate(6 per hour)	-
 GET	/api/health	api_health	public	pwchange-exempt
+GET	/api/logs/pq	api_logs_pq	login	-
 GET	/api/manager/router-names	api_manager_router_names	login	-
 GET	/api/manager/version	api_manager_version	login	-
 GET	/api/mw/templates	api_mw_templates_list	login	-
@@ -78,6 +79,9 @@ POST	/api/notifications/update	api_notifications_update	csrf,login	-
 GET	/api/ping	api_route_ping	login	-
 GET	/api/plugins/catalog	api_plugin_catalog	login	-
 POST	/api/plugins/install	api_plugins_install	csrf,login	-
+GET	/api/post-quantum-only	api_pq_only_get	login	-
+POST	/api/post-quantum-only	api_pq_only_save	csrf,login	-
+GET	/api/readiness	api_pq_readiness	login	-
 POST	/api/restore/<filename>	api_restore	limit:rate(10 per minute),csrf,login	-
 GET	/api/routes	api_routes	login	-
 GET	/api/routes/<path:route_id>/raw	api_route_raw_get	login	-
@@ -119,6 +123,7 @@ DELETE	/api/tls-options/<name>	api_tls_options_delete	csrf,login	-
 POST	/api/tools/digestauth	api_digestauth	csrf,login	-
 POST	/api/tools/htpasswd	api_htpasswd	csrf,login	-
 GET	/api/traefik/certs	api_certs	login	-
+GET	/api/traefik/curves	api_traefik_curves	login	-
 GET	/api/traefik/entrypoints	api_entrypoints	login	-
 GET	/api/traefik/logs	api_logs	login	-
 GET	/api/traefik/middlewares	api_middlewares	login	-
@@ -130,6 +135,7 @@ GET	/api/traefik/routers	api_routers	login	-
 GET	/api/traefik/runtime	api_traefik_runtime	login	-
 GET	/api/traefik/services	api_services	login	-
 GET	/api/traefik/version	api_version	login	-
+GET	/api/way/<token>	api_way	public	pwchange-exempt
 GET	/auth/oidc/callback	oidc_callback	public	pwchange-exempt
 GET	/auth/oidc/login	oidc_login	public,limit:rate(10 per minute)	pwchange-exempt
 POST	/delete-middleware/<mw_name>	delete_middleware	csrf,login	-

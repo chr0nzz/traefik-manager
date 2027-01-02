@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:39-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/traefik-manager/"
@@ -80,8 +80,20 @@ msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s tilhører allerede %(claimed2)s. Vælg et andet navn"
 
 #, python-format
+msgid "%(device)s on %(system)s"
+msgstr "%(device)s på %(system)s"
+
+#, python-format
 msgid "%(field)s must be a list of names"
 msgstr "%(field)s skal være en liste med navne"
+
+#, python-format
+msgid ""
+"%(file)s cannot be changed safely here, for example because of a YAML anchor "
+"or a template. Copy the lines below into it yourself"
+msgstr ""
+"%(file)s kan ikke ændres sikkert her, for eksempel på grund af et YAML-anker "
+"eller en skabelon. Kopiér selv linjerne nedenfor ind i den"
 
 #, python-format
 msgid ""
@@ -136,6 +148,14 @@ msgid ""
 msgstr ""
 "%(file)s kan ikke redigeres her: skabelonen, der begynder på linje %(line)s, "
 "strækker sig over mere end én linje."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so Traefik Manager cannot tell which routes are in "
+"it"
+msgstr ""
+"%(file)s kan ikke læses, så Traefik Manager ved ikke, hvilke ruter der er i "
+"den"
 
 #, python-format
 msgid ""
@@ -378,11 +398,33 @@ msgstr "%(name)s kan ikke bruge sig selv som backend"
 
 #, python-format
 msgid ""
+"%(name)s does not come from a config file, so Traefik Manager cannot give it "
+"a TLS profile of its own"
+msgstr ""
+"%(name)s kommer ikke fra en konfigurationsfil, så Traefik Manager kan ikke "
+"give ruten sin egen TLS-profil"
+
+#, python-format
+msgid ""
 "%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
 "one"
 msgstr ""
 "%(name)s findes både som HTTP- og som TCP-middleware. Send mwProtocol for at "
 "vælge en af dem"
+
+#, python-format
+msgid ""
+"%(name)s has no fixed host name and can also answer for %(host)s. With a "
+"profile for only one of them, Traefik would refuse requests"
+msgstr ""
+"%(name)s har intet fast hostnavn og kan også svare for %(host)s. Med en "
+"profil til kun den ene ville Traefik afvise forespørgsler"
+
+#, python-format
+msgid ""
+"%(name)s has the TLS profile %(profile)s, which Traefik Manager does not "
+"change"
+msgstr "%(name)s har TLS-profilen %(profile)s, som Traefik Manager ikke ændrer"
 
 #, python-format
 msgid ""
@@ -405,6 +447,23 @@ msgid ""
 "%(name)s in manager.yml is not a map of entries. Correct it in manager.yml"
 msgstr ""
 "%(name)s i manager.yml er ikke en mapping af poster. Ret det i manager.yml"
+
+#, python-format
+msgid ""
+"%(name)s is a TCP route, which cannot get a TLS profile for older devices "
+"here"
+msgstr ""
+"%(name)s er en TCP-rute, som ikke kan få en TLS-profil til ældre enheder her"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s er også defineret i %(files)s. Disse beholder navnet og bruger "
+"derefter indstillingerne derfra: %(users)s. Hvis denne er et login, og den "
+"anden ikke er, er deres ruter åbne for alle"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -476,6 +535,10 @@ msgstr ""
 "indrykket liste med poster, eller rediger selve filen."
 
 #, python-format
+msgid "%(name)s uses the TLS profile default"
+msgstr "%(name)s bruger TLS-profilen default"
+
+#, python-format
 msgid ""
 "%(name)s was not found, and %(file)s could not be read to look for it. Fix "
 "that file first."
@@ -511,6 +574,14 @@ msgstr[1] "%(names)s og %(num)d mere"
 
 #, python-format
 msgid ""
+"%(names)s got the TLS profile %(open)s. Without it the way to Traefik "
+"Manager would close"
+msgstr ""
+"%(names)s fik TLS-profilen %(open)s. Uden den ville vejen til Traefik "
+"Manager lukke"
+
+#, python-format
+msgid ""
 "%(new_in_v1)s Static Config Editor lets you manage your Traefik static "
 "config from the UI. %(set_it_up)s"
 msgstr ""
@@ -542,16 +613,143 @@ msgstr[0] "%(num)d time"
 msgstr[1] "%(num)d timer"
 
 #, python-format
+msgid "%(num)d line of the access log cannot be read"
+msgid_plural "%(num)d lines of the access log cannot be read"
+msgstr[0] "%(num)d linje i adgangsloggen kan ikke læses"
+msgstr[1] "%(num)d linjer i adgangsloggen kan ikke læses"
+
+#, python-format
+msgid ""
+"%(num)d line of the access log does not say whether the request was encrypted"
+msgid_plural ""
+"%(num)d lines of the access log do not say whether the request was encrypted"
+msgstr[0] ""
+"%(num)d linje i adgangsloggen siger ikke, om forespørgslen var krypteret"
+msgstr[1] ""
+"%(num)d linjer i adgangsloggen siger ikke, om forespørgslen var krypteret"
+
+#, python-format
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d minut"
 msgstr[1] "%(num)d minutter"
 
 #, python-format
+msgid ""
+"%(num)d older line has no key exchange, from before Traefik wrote it. Only "
+"the time after it is judged"
+msgid_plural ""
+"%(num)d older lines have no key exchange, from before Traefik wrote it. Only "
+"the time after them is judged"
+msgstr[0] ""
+"%(num)d ældre linje har ingen nøgleudveksling, fra før Traefik skrev den. "
+"Kun tiden derefter vurderes"
+msgstr[1] ""
+"%(num)d ældre linjer har ingen nøgleudveksling, fra før Traefik skrev den. "
+"Kun tiden derefter vurderes"
+
+#, python-format
+msgid ""
+"%(num)d request came without post-quantum encryption. That client would be "
+"refused"
+msgid_plural ""
+"%(num)d requests came without post-quantum encryption. Those clients would "
+"be refused"
+msgstr[0] ""
+"%(num)d forespørgsel kom uden post-kvante-kryptering. Den klient ville blive "
+"afvist"
+msgstr[1] ""
+"%(num)d forespørgsler kom uden post-kvante-kryptering. De klienter ville "
+"blive afvist"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d anmodning fra internettet lignede en scanner, så den afgør intet. Du "
+"finder den i adgangsloggen"
+msgstr[1] ""
+"%(num)d anmodninger fra internettet lignede scannere, så de afgør intet. Du "
+"finder dem i adgangsloggen"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d anmodning fra internettet lignede en scanner, så den afgør intet. Du "
+"finder den i adgangsloggen, på denne rute: %(names)s"
+msgstr[1] ""
+"%(num)d anmodninger fra internettet lignede scannere, så de afgør intet. Du "
+"finder dem i adgangsloggen, på disse ruter: %(names)s"
+
+#, python-format
+msgid "%(num)d request has no key exchange in the log"
+msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] "%(num)d forespørgsel har ingen nøgleudveksling i loggen"
+msgstr[1] "%(num)d forespørgsler har ingen nøgleudveksling i loggen"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "%(num)d anmodning passede ikke til nogen rute, så den afgør intet"
+msgstr[1] "%(num)d anmodninger passede ikke til nogen rute, så de afgør intet"
+
+#, python-format
+msgid ""
+"%(num)d request used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgid_plural ""
+"%(num)d requests used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgstr[0] ""
+"%(num)d forespørgsel brugte %(names)s, som denne Traefik afviser, når den "
+"kun accepterer post-kvante-kryptering"
+msgstr[1] ""
+"%(num)d forespørgsler brugte %(names)s, som denne Traefik afviser, når den "
+"kun accepterer post-kvante-kryptering"
+
+#, python-format
+msgid "%(num)d request used a key exchange Traefik Manager does not know"
+msgid_plural ""
+"%(num)d requests used a key exchange Traefik Manager does not know"
+msgstr[0] ""
+"%(num)d forespørgsel brugte en nøgleudveksling, Traefik Manager ikke kender"
+msgstr[1] ""
+"%(num)d forespørgsler brugte en nøgleudveksling, Traefik Manager ikke kender"
+
+#, python-format
+msgid ""
+"%(num)d route already takes only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgid_plural ""
+"%(num)d routes already take only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgstr[0] ""
+"%(num)d rute accepterer allerede kun post-kvante-kryptering. Klienter, der "
+"blev afvist der, er ikke i loggen"
+msgstr[1] ""
+"%(num)d ruter accepterer allerede kun post-kvante-kryptering. Klienter, der "
+"blev afvist der, er ikke i loggen"
+
+#, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "%(num)d rute-backend er forringet: %(names)s"
 msgstr[1] "%(num)d rute-backends er forringet: %(names)s"
+
+#, python-format
+msgid "%(num)d route is never in the access log, but would change too"
+msgid_plural "%(num)d routes are never in the access log, but would change too"
+msgstr[0] "%(num)d rute er aldrig i adgangsloggen, men ville også ændre sig"
+msgstr[1] "%(num)d ruter er aldrig i adgangsloggen, men ville også ændre sig"
 
 #, python-format
 msgid "%(num)d route is reachable again: %(names)s"
@@ -594,6 +792,10 @@ msgid "%(num)d source"
 msgid_plural "%(num)d sources"
 msgstr[0] "%(num)d kilde"
 msgstr[1] "%(num)d kilder"
+
+#, python-format
+msgid "%(one)s; %(more)s"
+msgstr "%(one)s; %(more)s"
 
 #, python-format
 msgid ""
@@ -673,6 +875,26 @@ msgstr "%(section)s er ikke en mapping, så det vises ikke"
 #, python-format
 msgid "%(server)s: %(message)s"
 msgstr "%(server)s: %(message)s"
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than before, "
+"so it uses the profile default now"
+msgstr ""
+"%(site)s: TLS-profilen %(profile)s er væk eller accepterer mere end før, så "
+"nu bruges profilen default"
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back "
+"when you enable it"
+msgstr ""
+"%(site)s: ruten er deaktiveret, den får sin TLS-profil %(profile)s tilbage, "
+"når du aktiverer den"
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
+msgstr "%(site)s: ruten med TLS-profilen %(profile)s blev ikke fundet"
 
 #, python-format
 msgid ""
@@ -935,8 +1157,14 @@ msgstr "1.2.3.4 eller 1.2.3.0/24"
 msgid "15 minutes"
 msgstr "15 minutter"
 
+msgid "22.24, 24.22, 26.10 and newer"
+msgstr "22.24, 24.22, 26.10 og nyere"
+
 msgid "24 hours"
 msgstr "24 timer"
+
+msgid "25.0.5, 27 and newer"
+msgstr "25.0.5, 27 og nyere"
 
 #. Used in the browser
 msgid "2FA disabled"
@@ -1022,6 +1250,25 @@ msgstr ""
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "Der findes allerede en certifikat-resolver med navnet %(name)s"
 
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"En ændring af Kun post-kvante venter stadig på et svar på denne agent, højst "
+"%(seconds)s sekunder. Besvar den i TLS-indstillinger, eller fjern agenten "
+"bagefter"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"En ændring af Kun post-kvante venter stadig på et svar på denne agent, og "
+"agenten svarer ikke. Hvis du fjerner den nu, kan Traefik Manager ikke tage "
+"ændringen tilbage, og ældre enheder afvises måske stadig der"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -1040,6 +1287,10 @@ msgstr ""
 "Indstillinger, Backupper, Certifikater."
 
 #. Used in the browser
+msgid "A device that was not used in these days is not in this list."
+msgstr "En enhed, der ikke blev brugt i disse dage, er ikke på listen."
+
+#. Used in the browser
 msgid "A forwardAuth middleware is in use, so this is high priority."
 msgstr "En forwardAuth-middleware er i brug, så dette har høj prioritet."
 
@@ -1054,6 +1305,14 @@ msgstr ""
 
 msgid "A label for the device this key belongs to."
 msgstr "En etiket for den enhed, som denne nøgle tilhører."
+
+#, python-format
+msgid ""
+"A label or an entry point uses the TLS profile %(name)s, which Traefik "
+"Manager cannot change there"
+msgstr ""
+"En label eller et indgangspunkt bruger TLS-profilen %(name)s, som Traefik "
+"Manager ikke kan ændre dér"
 
 #, python-format
 msgid "A middleware named %(name)s already exists"
@@ -1260,8 +1519,29 @@ msgid "Accept PROXY protocol from everyone"
 msgstr "Acceptér PROXY-protokol fra alle"
 
 #. Used in the browser
+msgid "Accept older devices on another site"
+msgstr "Accepter ældre enheder på endnu et site"
+
+#. Used in the browser
+msgid "Accept older devices on another site…"
+msgstr "Accepter ældre enheder på endnu et site…"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Accept older devices: {names}"
+msgstr "Accepterer ældre enheder: {names}"
+
+#. Used in the browser
 msgid "Accepted"
 msgstr "Accepteret"
+
+#. Used in the browser
+msgid "Accepts older devices"
+msgstr "Accepterer ældre enheder"
+
+#. Used in the browser
+msgid "Accepts older devices, so you can always get back in"
+msgstr "Accepterer ældre enheder, så du altid kan komme ind igen"
 
 msgid "Access Control"
 msgstr "Adgangskontrol"
@@ -1312,6 +1592,11 @@ msgstr "Adgangslogsti afvist: %(refused)s"
 #, python-format
 msgid "Access log path: %(problem)s"
 msgstr "Sti til adgangslog: %(problem)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "Adgangslog, {period}"
 
 msgid "Access logs not loaded"
 msgstr "Adgangslogs ikke indlæst"
@@ -1500,6 +1785,10 @@ msgid "Add service"
 msgstr "Tilføj service"
 
 #. Used in the browser
+msgid "Add this label to the container:"
+msgstr "Føj denne label til containeren:"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Add this volume to the {traefik_manager} service in your "
@@ -1542,6 +1831,10 @@ msgid ""
 msgstr ""
 "Tilføjet manuelt, fra denne brugerflade eller fra CLI'en. CrowdSec mærker "
 "disse cscli eller manual afhængigt af versionen"
+
+#. Used in the browser
+msgid "Added by you"
+msgstr "Tilføjet af dig"
 
 #. Used in the browser
 #, python-brace-format
@@ -1639,6 +1932,21 @@ msgstr ""
 msgid "After it finishes"
 msgstr "Når den er færdig"
 
+msgid ""
+"After the restore older devices may no longer reach Traefik Manager. Look at "
+"Post-quantum only in TLS Options"
+msgstr ""
+"Efter gendannelsen når ældre enheder måske ikke længere Traefik Manager. Se "
+"på Kun post-kvante i TLS-indstillinger"
+
+#. Used in the browser
+msgid ""
+"Afterwards older devices cannot open Traefik Manager. You have to confirm it "
+"with a browser that can do post-quantum encryption."
+msgstr ""
+"Derefter kan ældre enheder ikke åbne Traefik Manager. Du skal bekræfte det "
+"med en browser, der kan post-kvante-kryptering."
+
 #. Used in the browser
 msgctxt "label"
 msgid "Agent"
@@ -1651,6 +1959,14 @@ msgstr "Agent"
 #, python-format
 msgid "Agent %(name)s is back online"
 msgstr "Agenten %(name)s er online igen"
+
+#, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"Agenten %(name)s er nu kun post-kvante. Dens nøgle sendes ikke længere over "
+"ældre kryptering"
 
 #, python-format
 msgid "Agent %(name)s is unreachable"
@@ -1846,6 +2162,15 @@ msgstr "Alle fra abonnementer, ingen udløst af et angreb på denne vært"
 msgid "All plugins current"
 msgstr "Alle plugins er opdaterede"
 
+#. Used in the browser
+msgid "All sites accept older devices again. Your open pages keep working."
+msgstr ""
+"Alle sites accepterer igen ældre enheder. Dine åbne sider virker fortsat."
+
+#. Used in the browser
+msgid "All sites also accept older devices."
+msgstr "Alle sites accepterer også ældre enheder."
+
 msgid "Allow any authenticated account"
 msgstr "Tillad enhver godkendt konto"
 
@@ -1906,12 +2231,23 @@ msgstr ""
 "Tillader vedvarende %(average)s req/s med et %(burst)s på ekstra "
 "forespørgsler over %(period)s."
 
+msgid "Alpine 3.22 works, Debian and Ubuntu do not"
+msgstr "Alpine 3.22 kan, Debian og Ubuntu kan ikke"
+
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
 msgstr ""
 "Allerede beskyttet af en ekstern provider som Authelia, Authentik eller en "
 "forward-auth-middleware?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Accepter også ældre kryptering"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "Acceptér også ældre kryptering?"
 
 msgid "Also pass selected certificate fields"
 msgstr "Send også udvalgte certifikatfelter"
@@ -1952,9 +2288,44 @@ msgstr ""
 "En agent kører ved siden af Traefik på en fjernvært, så denne instans kan "
 "administrere den. Vælg, hvordan du vil installere den."
 
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Go back or press Change later, and let that site accept older devices."
+msgstr ""
+"Melder en app om en certifikat- eller forbindelsesfejl? Dens enhed er "
+"sandsynligvis for gammel. Gå tilbage eller tryk senere på Skift, og lad det "
+"site acceptere ældre enheder."
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Press Change and let that site accept older devices."
+msgstr ""
+"Melder en app om en certifikat- eller forbindelsesfejl? Dens enhed er "
+"sandsynligvis for gammel. Tryk på Skift, og lad det site acceptere ældre "
+"enheder."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"En tidligere version udelod op til %(num)d anmodning mere på dage, hvis log "
+"er væk. Ruten blev ikke noteret"
+msgstr[1] ""
+"En tidligere version udelod op til %(num)d anmodninger mere på dage, hvis "
+"log er væk. Ruterne blev ikke noteret"
+
 #, python-format
 msgid "An entry point named %(name)s already exists"
 msgstr "Der findes allerede et entrypoint med navnet %(name)s"
+
+msgid "An older device is refused"
+msgstr "En ældre enhed afvises"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -1965,6 +2336,18 @@ msgstr ""
 
 msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr "En anden ændring er ved at blive gemt, så intet blev ændret. Prøv igen"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr ""
+"En anden router på samme host bruger en anden TLS-profil, så Traefik bruger "
+"standardprofilen til begge."
+
+#. Used in the browser
+msgid "Answer"
+msgstr "Svar"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -2018,10 +2401,17 @@ msgstr "Anvend"
 msgid "Apply & Save"
 msgstr "Anvend og gem"
 
+msgid "Apps on Android, also the Traefik Manager app"
+msgstr "Apps på Android, også Traefik Manager-appen"
+
 #. Used in the browser
 msgctxt "label"
 msgid "As logged"
 msgstr "Som logget"
+
+#. Used in the browser
+msgid "Asks for client certificates."
+msgstr "Beder om klientcertifikater."
 
 msgid ""
 "Assign a route to a group with the pencil on its card. A group disappears "
@@ -2181,6 +2571,7 @@ msgstr ""
 "Gennemsnitlig forespørgselsrate over hele det hentede vindue, ikke over den "
 "aktuelle markering."
 
+#. Used in the browser
 msgctxt "button"
 msgid "Back"
 msgstr "Tilbage"
@@ -2513,6 +2904,10 @@ msgstr ""
 "Sammenlægning af BasicAuth-forespørgsler genindfører et timing-orakel til "
 "opregning af brugernavne"
 
+#. Used in the browser
+msgid "Becomes post-quantum only:"
+msgstr "Bliver kun post-kvante:"
+
 msgctxt "heading"
 msgid "Behaviour"
 msgstr "Adfærd"
@@ -2522,6 +2917,10 @@ msgstr "Bag proxyer - udelad proxy-IP'er"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Bag proxyer - antal betroede hop"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "Kontrolleres…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -2588,6 +2987,9 @@ msgstr "Buffering skal være et helt antal linjer, fik %(buffer)s"
 
 msgid "Build backends"
 msgstr "Byg backends"
+
+msgid "Built with Go 1.24 and newer"
+msgstr "Bygget med Go 1.24 og nyere"
 
 msgid "Built-in authentication"
 msgstr "Indbygget godkendelse"
@@ -2658,6 +3060,10 @@ msgctxt "tooltip"
 msgid "Cancel"
 msgstr "Annuller"
 
+#. Used in the browser
+msgid "Cannot accept older devices here."
+msgstr "Kan ikke acceptere ældre enheder her."
+
 msgid "Cannot reach agent"
 msgstr "Kan ikke nå agenten"
 
@@ -2693,6 +3099,10 @@ msgstr "Kan ikke læse konfigurationsmappen"
 
 msgid "Cannot read the config file"
 msgstr "Kan ikke læse konfigurationsfilen"
+
+#. Used in the browser
+msgid "Cannot tell"
+msgstr "Kan ikke afgøres"
 
 #, python-format
 msgid "Cannot write to '%(config_file)s'"
@@ -2854,8 +3264,17 @@ msgstr "Certifikater"
 msgid "Challenge type"
 msgstr "Challenge-type"
 
+#. Used in the browser
+msgid "Change"
+msgstr "Skift"
+
 msgid "Change Password - Traefik Manager"
 msgstr "Skift adgangskode - Traefik Manager"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Change in {file}"
+msgstr "Ændring i {file}"
 
 msgid "Change password"
 msgstr "Skift adgangskode"
@@ -2910,9 +3329,18 @@ msgstr ""
 msgid "Check the LAPI URL and the bouncer key in Settings"
 msgstr "Tjek LAPI-URL'en og bouncer-nøglen i Indstillinger"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Checked on {date}. This list is not complete."
+msgstr "Kontrolleret den {date}. Listen er ikke fuldstændig."
+
 msgctxt "label"
 msgid "Checking"
 msgstr "Tjekker"
+
+#. Used in the browser
+msgid "Checking…"
+msgstr "Kontrollerer…"
 
 #. Used in the browser
 msgctxt "label"
@@ -2937,6 +3365,9 @@ msgstr "Vælg load balancer, weighted, mirroring eller failover"
 msgid "Choose your views"
 msgstr "Vælg dine visninger"
 
+msgid "Chrome and Edge on computers and Android"
+msgstr "Chrome og Edge på computere og Android"
+
 #. Used in the browser
 msgid "Cipher Suites"
 msgstr "Cipher suites"
@@ -2959,6 +3390,10 @@ msgstr "Klassisk"
 #. Used in the browser
 msgid "Classic only"
 msgstr "Kun klassisk"
+
+#. Used in the browser
+msgid "Clean up"
+msgstr "Ryd op"
 
 #. Used in the browser
 msgctxt "button"
@@ -3132,6 +3567,7 @@ msgstr "Klon"
 msgid "Clone Route"
 msgstr "Klon rute"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Close"
 msgstr "Luk"
@@ -3369,6 +3805,10 @@ msgid "Connection failed: {error}"
 msgstr "Forbindelsen mislykkedes: {error}"
 
 #. Used in the browser
+msgid "Connection not known"
+msgstr "Forbindelsen er ukendt"
+
+#. Used in the browser
 msgid "Connection settings saved"
 msgstr "Forbindelsesindstillinger gemt"
 
@@ -3384,6 +3824,10 @@ msgid ""
 "Connection timed out - the API URL may be unreachable from the container"
 msgstr ""
 "Forbindelsen fik timeout - API-URL'en kan være utilgængelig fra containeren"
+
+#. Used in the browser
+msgid "Connections to your backends"
+msgstr "Forbindelser til dine backends"
 
 #. Used in the browser
 msgctxt "label"
@@ -3543,6 +3987,10 @@ msgid "Could not load templates"
 msgstr "Kunne ikke indlæse skabeloner"
 
 #. Used in the browser
+msgid "Could not load this part"
+msgstr "Denne del kunne ikke indlæses"
+
+#. Used in the browser
 msgid "Could not reach repository"
 msgstr "Kunne ikke nå repositoryet"
 
@@ -3612,6 +4060,17 @@ msgstr "Kunne ikke opdatere den statiske konfiguration"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Kunne ikke skrive acme.json: %(error)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
+msgstr ""
+"Talt: {n} krypterede forespørgsler siden {date}, heraf {share} post-kvante."
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "Tæller adgangsloggen…"
 
 #. Used in the browser
 msgid ""
@@ -4283,6 +4742,10 @@ msgid "Destination"
 msgstr "Destination"
 
 #. Used in the browser
+msgid "Details"
+msgstr "Detaljer"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Details"
 msgstr "Detaljer"
@@ -4313,6 +4776,14 @@ msgstr "Enheds-endpoint"
 
 msgid "Device name"
 msgstr "Enhedsnavn"
+
+#. Used in the browser
+msgid ""
+"Devices on the sites that change can see an error until their old connection "
+"ends."
+msgstr ""
+"Enheder på de sites, der ændres, kan se en fejl, indtil deres gamle "
+"forbindelse slutter."
 
 msgid "Dial timeout"
 msgstr "Forbindelses-timeout"
@@ -4533,6 +5004,14 @@ msgstr "Dokumentation"
 msgctxt "tooltip"
 msgid "Documentation"
 msgstr "Dokumentation"
+
+#. Used in the browser
+msgid ""
+"Does it take longer? Then close the tabs of other sites behind this Traefik "
+"too. With a wildcard certificate they can share the old connection."
+msgstr ""
+"Tager det længere tid? Luk så også fanerne med andre sider bag denne "
+"Traefik. Med et wildcard-certifikat kan de dele den gamle forbindelse."
 
 #. Used in the browser
 msgid "Domain"
@@ -5079,6 +5558,13 @@ msgstr ""
 msgid "Every ban still in force was subscribed rather than earned."
 msgstr "Alle stadig aktive blokeringer var abonnerede snarere end fortjente."
 
+msgid ""
+"Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. "
+"Safari on Mac"
+msgstr ""
+"Alle browsere og apps på iPhone og iPad, også Chrome, Edge og Firefox. "
+"Safari på Mac"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -5147,6 +5633,21 @@ msgstr ""
 "Hver aktiveret kanal får sin egen kopi af en hændelse, filtreret efter de "
 "kategorier, den alvorlighed, den opsummering og de stille timer, der er "
 "angivet på den."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Every encrypted request to a route used post-quantum encryption, on {n} day "
+"with traffic."
+msgid_plural ""
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"different days."
+msgstr[0] ""
+"Hver krypteret forespørgsel til en rute brugte post-kvante-kryptering, på "
+"{n} dag med trafik."
+msgstr[1] ""
+"Hver krypteret forespørgsel til en rute brugte post-kvante-kryptering, på "
+"{n} forskellige dage."
 
 #. Used in the browser
 msgid "Every file provider route is managed here"
@@ -5488,6 +5989,13 @@ msgid "Fetching live data…"
 msgstr "Henter live-data…"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Fewer than {n} request in the log"
+msgid_plural "Fewer than {n} requests in the log"
+msgstr[0] "Færre end {n} forespørgsel i loggen"
+msgstr[1] "Færre end {n} forespørgsler i loggen"
+
+#. Used in the browser
 msgctxt "label"
 msgid "File"
 msgstr "Fil"
@@ -5630,6 +6138,18 @@ msgstr "Færdig"
 msgctxt "button"
 msgid "Finish setup"
 msgstr "Afslut opsætning"
+
+msgid "Firefox on computers and Android"
+msgstr "Firefox på computere og Android"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"First create a TLS profile named {name} with minimum version TLS 1.2 in TLS "
+"Options. Then add this label to the container:"
+msgstr ""
+"Opret først en TLS-profil med navnet {name} og mindst TLS 1.2 i TLS-"
+"indstillinger. Føj derefter denne label til containeren:"
 
 msgid "Fit to screen"
 msgstr "Tilpas til skærm"
@@ -5957,13 +6477,30 @@ msgstr ""
 "allerede selv router til denne container."
 
 #. Used in the browser
+msgctxt "button"
+msgid "Go back"
+msgstr "Gå tilbage"
+
+#. Used in the browser
 msgid "Go back to the attack evidence, the primary view"
 msgstr "Gå tilbage til bevismaterialet for angreb, den primære visning"
+
+#. Used in the browser
+msgid "Go on"
+msgstr "Fortsæt"
+
+#. Used in the browser
+msgid "Go on anyway"
+msgstr "Fortsæt alligevel"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Go to {sec}"
 msgstr "Gå til {sec}"
+
+#. Used in the browser
+msgid "Going back…"
+msgstr "Går tilbage…"
 
 #. Used in the browser
 msgid "Gone"
@@ -6228,6 +6765,10 @@ msgid "Hostname"
 msgstr "Værtsnavn"
 
 #. Used in the browser
+msgid "Hosts with two TLS profiles"
+msgstr "Hosts med to TLS-profiler"
+
+#. Used in the browser
 msgid "Hourly"
 msgstr "Hver time"
 
@@ -6260,6 +6801,10 @@ msgstr ""
 "Hvordan Traefik når denne container inde fra netværket. Normalt compose-"
 "servicenavnet og porten."
 
+#. Used in the browser
+msgid "How do I undo this without Traefik Manager?"
+msgstr "Hvordan fortryder jeg dette uden Traefik Manager?"
+
 #, python-format
 msgid ""
 "How many of the most recent alerts to read, 0 to 100000. Blank uses "
@@ -6277,6 +6822,10 @@ msgstr "HttpOnly"
 #. Used in the browser
 msgid "I am a teapot"
 msgstr "Jeg er en tekande"
+
+#. Used in the browser
+msgid "I need more time (5 minutes)"
+msgstr "Jeg har brug for mere tid (5 minutter)"
 
 #. Used in the browser
 msgid "I understand"
@@ -6336,6 +6885,14 @@ msgstr ""
 "listen læse den rigtige klient-IP fra %(x_forwarded_for)s i stedet for "
 "proxyens forbindelses-IP - ellers ser alle forespørgsler ud til at komme fra "
 "proxyen."
+
+#. Used in the browser
+msgid ""
+"If you go on, older devices may not reach them. Traefik Manager still goes "
+"back by itself when you do not answer."
+msgstr ""
+"Hvis du fortsætter, kan ældre enheder måske ikke nå dem. Traefik Manager går "
+"stadig tilbage af sig selv, når du ikke svarer."
 
 msgid ""
 "If you run CrowdSec, Traefik Manager can read its local API and show who is "
@@ -6600,6 +7157,10 @@ msgstr "Ugyldig traefik_api_url - skal starte med http:// eller https://"
 msgid "Invalid type"
 msgstr "Ugyldig type"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Ugyldig værdi for %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr ""
 "Udstedt af en resolver, der ikke længere findes i den statiske konfiguration"
@@ -6609,6 +7170,47 @@ msgstr "Udsteders Common Name"
 
 msgid "It adopts an existing install"
 msgstr "Den overtager en eksisterende installation"
+
+#. Used in the browser
+msgid "It already offers it to every client by default."
+msgstr "Den tilbyder det allerede til alle klienter som standard."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "Den accepterer også ældre kryptering."
+
+#. Used in the browser
+msgid "It cannot be switched on here."
+msgstr "Det kan ikke slås til her."
+
+msgid "It cannot be tested, because Traefik asks for a client certificate"
+msgstr "Det kan ikke testes, fordi Traefik beder om et klientcertifikat"
+
+msgid ""
+"It could not be tested, Traefik Manager got no connection to this address"
+msgstr ""
+"Det kunne ikke testes, Traefik Manager fik ingen forbindelse til denne "
+"adresse"
+
+#, python-format
+msgid "It could not be tested, the answer was HTTP %(status)s"
+msgstr "Det kunne ikke testes, svaret var HTTP %(status)s"
+
+#. Used in the browser
+msgid ""
+"It could not go back completely, because somebody changed the config files "
+"meanwhile. Look at the sites and press Change, or turn it off."
+msgstr ""
+"Det kunne ikke gå helt tilbage, fordi nogen har ændret konfigurationsfilerne "
+"imens. Se på dine sites og tryk på Skift, eller slå det fra."
+
+#. Used in the browser
+msgid "It does not offer it to clients."
+msgstr "Den tilbyder det ikke til klienter."
+
+#. Used in the browser
+msgid "It does not write the key exchange to the access log."
+msgstr "Den skriver ikke nøgleudvekslingen i adgangsloggen."
 
 #. Used in the browser
 #, python-brace-format
@@ -6622,8 +7224,63 @@ msgid ""
 msgstr ""
 "Den fjernes også fra {names}, som slettes, hvis intet er tilbage i den."
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads %(file)s, which holds the TLS profile "
+"default. Move the profile to a file with one of your routes"
+msgstr ""
+"Det er ikke sikkert, at Traefik læser %(file)s, som indeholder TLS-profilen "
+"default. Flyt profilen til en fil med en af dine ruter"
+
+#, python-format
+msgid ""
+"It is not certain that Traefik reads the file with the TLS profile %(name)s"
+msgstr "Det er ikke sikkert, at Traefik læser filen med TLS-profilen %(name)s"
+
+msgid ""
+"It is not certain that you can still reach Traefik Manager afterwards. "
+"Confirm that you know the way back"
+msgstr ""
+"Det er ikke sikkert, at du stadig kan nå Traefik Manager bagefter. Bekræft, "
+"at du kender vejen tilbage"
+
+#. Used in the browser
+msgid ""
+"It is not known which sites an older device uses. Add those you use with one."
+msgstr ""
+"Det vides ikke, hvilke sites en ældre enhed bruger. Tilføj dem, du bruger "
+"med en."
+
+#. Used in the browser
+msgid "It is on. Does everything work?"
+msgstr "Det er slået til. Virker alt?"
+
 msgid "It will not be shown again."
 msgstr "Den vises ikke igen."
+
+#. Used in the browser
+msgid "It writes the key exchange to the access log."
+msgstr "Den skriver nøgleudvekslingen i adgangsloggen."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "Dens adresse tilbyder ikke post-kvante-kryptering."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"Dens adresse tilbyder ikke længere post-kvante-kryptering, så Traefik "
+"Manager sender ikke dens nøgle."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "Dens nøgle sendes nu kun over post-kvante-kryptering"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "Dens nøgle sendes kun over post-kvante-kryptering."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -6641,6 +7298,10 @@ msgstr "Behold (standard)"
 #. Used in the browser
 msgid "Keep - allow aliased headers"
 msgstr "Behold - tillad alias-headers"
+
+#. Used in the browser
+msgid "Keep it"
+msgstr "Behold"
 
 msgid "Keep last N backups per file"
 msgstr "Behold de seneste N backupper pr. fil"
@@ -6771,6 +7432,11 @@ msgstr "Sidst set"
 
 #. Used in the browser
 #, python-brace-format
+msgid "Last seen {date}."
+msgstr "Sidst set {date}."
+
+#. Used in the browser
+#, python-brace-format
 msgid "Last used {date}"
 msgstr "Sidst brugt {date}"
 
@@ -6828,6 +7494,10 @@ msgid "Leave empty if not required"
 msgstr "Lad stå tomt, hvis det ikke kræves"
 
 #. Used in the browser
+msgid "Leave it off"
+msgstr "Lad det være slået fra"
+
+#. Used in the browser
 msgid "Leave the URL blank to skip"
 msgstr "Lad URL'en stå tom for at springe over"
 
@@ -6838,6 +7508,13 @@ msgstr "Lad felterne stå tomme for at springe over"
 #. Used in the browser
 msgid "Leave the hostname blank to skip"
 msgstr "Lad værtsnavnet stå tomt for at springe over"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Left out: {n} request from bots and scanners."
+msgid_plural "Left out: {n} requests from bots and scanners."
+msgstr[0] "Ikke talt med: {n} anmodning fra bots og scannere."
+msgstr[1] "Ikke talt med: {n} anmodninger fra bots og scannere."
 
 #. Used in the browser
 msgid "Length Required"
@@ -7080,6 +7757,13 @@ msgid "Logs"
 msgstr "Logs"
 
 #. Used in the browser
+msgid "Look again"
+msgstr "Se igen"
+
+msgid "Look at the change first, then confirm it"
+msgstr "Se først på ændringen, og bekræft den så"
+
+#. Used in the browser
 msgctxt "ip"
 msgid "Loopback"
 msgstr "Loopback"
@@ -7207,6 +7891,10 @@ msgstr "Maks.: standard"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Maksimum på 10 API-nøgler nået"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "Måske din login-side"
 
 #. Used in the browser
 msgctxt "group"
@@ -7396,6 +8084,9 @@ msgstr "Modul"
 msgctxt "group"
 msgid "Monitoring"
 msgstr "Overvågning"
+
+msgid "Monitoring services"
+msgstr "Overvågningstjenester"
 
 #. Used in the browser
 msgctxt "tooltip"
@@ -7643,6 +8334,11 @@ msgstr "Nye entrypoints kræver, at porten er åben på dit system"
 msgid "New entrypoints require additional steps after saving"
 msgstr "Nye entrypoints kræver yderligere trin efter gemning"
 
+#. Used in the browser
+#, python-brace-format
+msgid "New errors: {names}"
+msgstr "Nye fejl: {names}"
+
 msgid "New group name…"
 msgstr "Nyt gruppenavn…"
 
@@ -7669,6 +8365,10 @@ msgstr "Den nye adgangskode skal være mindst 8 tegn og højst 72 bytes."
 #. Used in the browser
 msgid "New password must be at least 8 characters."
 msgstr "Den nye adgangskode skal være mindst 8 tegn."
+
+#. Used in the browser
+msgid "Next"
+msgstr "Næste"
 
 msgid "Next server"
 msgstr "Næste server"
@@ -7755,8 +8455,16 @@ msgid "No TLS"
 msgstr "Ingen TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "Ingen TLS på denne rute."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "Ingen TLS-profiler defineret."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "Ingen TLS-forespørgsel til denne rute i denne periode."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -7787,6 +8495,11 @@ msgstr "Ingen ZooKeeper-ruter fundet"
 msgid "No access log format matched this line"
 msgstr "Intet adgangslogformat matchede denne linje"
 
+msgid "No access log was found, so nobody knows which clients connect"
+msgstr ""
+"Der blev ikke fundet nogen adgangslog, så ingen ved, hvilke klienter der "
+"forbinder"
+
 #. Used in the browser
 msgid ""
 "No active decision for this source right now. The ban has probably expired"
@@ -7801,6 +8514,10 @@ msgstr "Ingen aktive nøgler"
 #. Used in the browser
 msgid "No agents configured"
 msgstr "Ingen agenter konfigureret"
+
+#. Used in the browser
+msgid "No answer. Look again to see whether it was saved"
+msgstr "Intet svar. Se igen, om det blev gemt"
 
 msgid "No authentication is active"
 msgstr "Ingen godkendelse er aktiv"
@@ -7992,6 +8709,10 @@ msgstr ""
 "ufuldstændige."
 
 #. Used in the browser
+msgid "No older device seen"
+msgstr "Ingen ældre enhed set"
+
+#. Used in the browser
 msgid "No one has tripped a scenario"
 msgstr "Ingen har udløst et scenario"
 
@@ -8022,9 +8743,15 @@ msgid "No plugins match your search"
 msgstr "Ingen plugins matcher din søgning"
 
 #. Used in the browser
-msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgid "No post-quantum key exchange."
+msgstr "Ingen post-kvante-nøgleudveksling."
+
+#. Used in the browser
+#, python-brace-format
+msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
 msgstr ""
-"Ingen post-kvante-nøgleudveksling. Traefik 3.8.1+ logger en advarsel om det."
+"Ingen post-kvante-nøgleudveksling. Traefik {version} logger en advarsel om "
+"det."
 
 msgid "No provider URL"
 msgstr "Ingen provider-URL"
@@ -8040,6 +8767,10 @@ msgstr "Intet repository konfigureret"
 
 msgid "No repository configured on the Host"
 msgstr "Intet repository konfigureret på Host"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "Ingen forespørgsel i adgangsloggen endnu."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8086,6 +8817,10 @@ msgid "No route currently reports status {apiStatusFilter}."
 msgstr "Ingen rute rapporterer i øjeblikket status {apiStatusFilter}."
 
 #. Used in the browser
+msgid "No route has a new error"
+msgstr "Ingen rute har en ny fejl"
+
+#. Used in the browser
 msgid ""
 "No routes are managed here and the Traefik API reported none. Add one from "
 "the Routes tab, or point traefik-manager at a config file that already has "
@@ -8130,6 +8865,14 @@ msgstr "Ingen services matcher filteret"
 msgid "No settings match your search"
 msgstr "Ingen indstillinger matcher din søgning"
 
+#. Used in the browser
+msgid "No site accepts older devices."
+msgstr "Intet site accepterer ældre enheder."
+
+#. Used in the browser
+msgid "No site is post-quantum only."
+msgstr "Intet site er kun post-kvante."
+
 msgid "No static config entries match your search"
 msgstr "Ingen poster i den statiske konfiguration matcher din søgning"
 
@@ -8151,6 +8894,62 @@ msgctxt "option"
 msgid "NoClientCert"
 msgstr "NoClientCert"
 
+#. Used in the browser
+msgid "Nobody can say yet who would be locked out:"
+msgstr "Ingen kan endnu sige, hvem der ville blive lukket ude:"
+
+msgid ""
+"Nobody confirmed post-quantum only, but Traefik Manager could not go back "
+"yet. It tries again"
+msgstr ""
+"Ingen bekræftede Kun post-kvante, men Traefik Manager kunne ikke gå tilbage "
+"endnu. Det prøver igen"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The same devices can connect as before"
+msgstr ""
+"Ingen bekræftede Kun post-kvante, så Traefik Manager gik tilbage af sig "
+"selv. De samme enheder kan forbinde som før"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"Ingen bekræftede Kun post-kvante, så Traefik Manager gik tilbage af sig "
+"selv. Dine sites er som før, men Traefik Manager accepterer nu ældre enheder"
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
+"every few seconds."
+msgstr ""
+"Ingen bekræftede, men Traefik Manager kunne ikke gå tilbage endnu. Det "
+"prøver igen med få sekunders mellemrum."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so Traefik Manager went back by itself. The same devices "
+"can connect as before."
+msgstr ""
+"Ingen bekræftede, så Traefik Manager gik tilbage af sig selv. De samme "
+"enheder kan forbinde som før."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"Ingen bekræftede, så dine sites er som før. Traefik Manager accepterer nu "
+"ældre enheder."
+
+#, python-format
+msgid "Nobody used these routes on a further entry point yet: %(names)s"
+msgstr "Ingen har endnu brugt disse ruter på et andet entrypoint: %(names)s"
+
+msgid "Nobody, or hardly anybody, used these routes yet"
+msgstr "Ingen, eller næsten ingen, har brugt disse ruter endnu"
+
 msgctxt "button"
 msgid "None"
 msgstr "Ingen"
@@ -8166,6 +8965,10 @@ msgstr "Ingen (standard)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "Ingen (eksternt / eget certifikat)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "Ingen af dem matcher."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -8188,6 +8991,14 @@ msgid "Not Modified"
 msgstr "Ikke ændret"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Ikke TLS"
+
+#. Used in the browser
+msgid "Not accepted"
+msgstr "Ikke accepteret"
+
+#. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "Ikke tilladt. Din session er muligvis udløbet."
 
@@ -8205,12 +9016,43 @@ msgstr "Ikke godkendt"
 msgid "Not downloaded"
 msgstr "Ikke downloadet"
 
+#. Used in the browser
+msgid ""
+"Not finished. All sites accept older devices until you go on. Without an "
+"answer, Traefik Manager goes back by itself."
+msgstr ""
+"Ikke færdig. Alle sites accepterer ældre enheder, indtil du fortsætter. Uden "
+"svar går Traefik Manager tilbage af sig selv."
+
+#. Used in the browser
+msgid ""
+"Not finished. The sites that accept older devices are ready, and nothing is "
+"post-quantum only yet."
+msgstr ""
+"Ikke færdig. De sites, der accepterer ældre enheder, er klar, og intet er "
+"kun post-kvante endnu."
+
+#. Used in the browser
+msgid "Not finished. Without an answer, Traefik Manager goes back by itself."
+msgstr "Ikke færdig. Uden svar går Traefik Manager tilbage af sig selv."
+
 msgid "Not found"
 msgstr "Ikke fundet"
+
+#. Used in the browser
+msgid "Not in the config files"
+msgstr "Ikke i konfigurationsfilerne"
 
 #, python-format
 msgid "Not installed with %(tm)s? %(it_adopts_an)s."
 msgstr "Ikke installeret med %(tm)s? %(it_adopts_an)s."
+
+#. Used in the browser
+msgid "Not known yet either:"
+msgstr "Heller ikke kendt endnu:"
+
+msgid "Not known. Expect them to be refused"
+msgstr "Ikke kendt. Regn med, at de bliver afvist"
 
 #. Used in the browser
 msgid "Not permitted to read alerts"
@@ -8224,6 +9066,10 @@ msgstr "Ikke pushet: %(reasons)s"
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr ""
 "Ikke tilgængelig endnu - kontrollér URL'en, porten og eventuelle firewalls."
+
+#. Used in the browser
+msgid "Not ready"
+msgstr "Ikke klar"
 
 #. Used in the browser
 msgid "Not referenced by any route"
@@ -8244,6 +9090,13 @@ msgid "Not served, the route is disabled"
 msgstr "Serveres ikke, ruten er deaktiveret"
 
 #. Used in the browser
+msgid "Not written to the access log"
+msgstr "Skrives ikke i adgangsloggen"
+
+msgid "Not yet. Planned for January 2027 on Android 12 and newer"
+msgstr "Ikke endnu. Planlagt til januar 2027 på Android 12 og nyere"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Nothing came back from {v1_decisions}, so this list is unknown rather than "
@@ -8255,13 +9108,25 @@ msgstr ""
 "maskintokenet der.{value}"
 
 #. Used in the browser
+msgid "Nothing changes. It is like this already."
+msgstr "Intet ændres. Det er allerede sådan."
+
+#. Used in the browser
 msgid "Nothing configured"
 msgstr "Intet konfigureret"
+
+#. Used in the browser
+msgid "Nothing could be counted."
+msgstr "Intet kunne tælles."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Nothing from {sdScope}"
 msgstr "Intet fra {sdScope}"
+
+#. Used in the browser
+msgid "Nothing has to be written."
+msgstr "Intet skal skrives."
 
 #. Used in the browser
 #, python-brace-format
@@ -8275,6 +9140,14 @@ msgstr "Intet er blokeret"
 #. Used in the browser
 msgid "Nothing is hidden. Use the pencil on a card to hide it."
 msgstr "Intet er skjult. Brug blyanten på et kort for at skjule det."
+
+#. Used in the browser
+msgid ""
+"Nothing is post-quantum only yet. These addresses did not pass the test with "
+"an older device:"
+msgstr ""
+"Intet er kun post-kvante endnu. Disse adresser bestod ikke testen med en "
+"ældre enhed:"
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -8301,6 +9174,10 @@ msgstr ""
 #. Used in the browser
 msgid "Nothing on this row was ever stopped"
 msgstr "Intet på denne række blev nogensinde stoppet"
+
+#. Used in the browser
+msgid "Nothing speaks against it, except:"
+msgstr "Intet taler imod det, undtagen:"
 
 #. Used in the browser
 msgid "Nothing to flag"
@@ -8452,6 +9329,11 @@ msgctxt "button"
 msgid "Off"
 msgstr "Fra"
 
+#. Used in the browser
+msgctxt "state"
+msgid "Off"
+msgstr "Fra"
+
 msgid ""
 "Off by default. Only needed when the provider URL uses https, but the "
 "provider itself names http addresses. The client secret is then sent "
@@ -8485,6 +9367,18 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"Older devices can then not open Traefik Manager any more. The way back "
+"without it is the file on the server."
+msgstr ""
+"Ældre enheder kan så ikke længere åbne Traefik Manager. Vejen tilbage uden "
+"den er filen på serveren."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "Ældre linjer blev ikke læst."
+
+#. Used in the browser
+msgid ""
 "Oldest line to newest line in the fetched window. Filters do not change it, "
 "and earlier requests are not in the fetched tail."
 msgstr ""
@@ -8509,6 +9403,20 @@ msgctxt "colour"
 msgid "Olive"
 msgstr "Oliven"
 
+#. Used in the browser
+msgctxt "state"
+msgid "On"
+msgstr "Til"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"On the server, open {file} {folder}. Remove {one} and {two} from the profile "
+"{name} and save. Traefik takes that without a restart."
+msgstr ""
+"Åbn {file} {folder} på serveren. Fjern {one} og {two} fra profilen {name}, "
+"og gem. Traefik tager det til sig uden genstart."
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8517,6 +9425,10 @@ msgstr ""
 "Én kommando på den eksterne host. Den spørger, om du vil have Docker, Docker "
 "med Traefik eller en systemd-binær, og installerer og starter derefter "
 "agenten. Traefik Manager opretter nøglen for dig."
+
+#. Used in the browser
+msgid "One moment…"
+msgstr "Et øjeblik…"
 
 #. Used in the browser
 msgid ""
@@ -8580,6 +9492,13 @@ msgid ""
 msgstr ""
 "Kun TLS 1.3 med post-kvante-nøgleudveksling. Klienter eller backends uden "
 "det afvises."
+
+#. Used in the browser
+msgid "Only Traefik Manager also accepts older devices."
+msgstr "Kun Traefik Manager accepterer også ældre enheder."
+
+msgid "Only after it is switched on by hand"
+msgstr "Først når det er slået til manuelt"
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -8676,6 +9595,14 @@ msgstr ""
 "Slå det kun til, hvis alle konti hos din provider skal have fuld "
 "administratoradgang."
 
+#. Used in the browser
+msgid ""
+"Only visitors are checked here. The connections from Traefik to your apps "
+"have settings of their own and stay as they are."
+msgstr ""
+"Her kontrolleres kun besøgende. Forbindelserne fra Traefik til dine apps har "
+"deres egne indstillinger og forbliver, som de er."
+
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
 "managed here"
@@ -8699,6 +9626,10 @@ msgstr "Åbn Ruter"
 #. Used in the browser
 msgid "Open Settings, System Monitoring, CrowdSec"
 msgstr "Åbn Indstillinger, Systemovervågning, CrowdSec"
+
+#. Used in the browser
+msgid "Open a few of your sites, also on your phone or TV."
+msgstr "Åbn et par af dine sites, også på din telefon eller dit tv."
 
 #. Used in the browser
 msgid "Open middleware"
@@ -8736,6 +9667,10 @@ msgid "Open the Static Config tab to change the accessLog block"
 msgstr "Åbn fanen Statisk konfiguration for at ændre accessLog-blokken"
 
 #. Used in the browser
+msgid "Open the check in the TLS Options tab"
+msgstr "Åbn kontrollen på fanen TLS-indstillinger"
+
+#. Used in the browser
 msgid ""
 "Open the decision form with this address filled in. Type, duration and "
 "reason stay yours to pick"
@@ -8746,6 +9681,10 @@ msgstr ""
 #. Used in the browser
 msgid "Open the decisions view, the secondary table behind the alert stream"
 msgstr "Åbn decisions-visningen, den sekundære tabel bag alert-strømmen"
+
+#. Used in the browser
+msgid "Open them once with every device you use there."
+msgstr "Åbn dem én gang med hver enhed, du bruger der."
 
 #. Used in the browser
 msgid "Open this route"
@@ -9285,8 +10224,55 @@ msgid "Post-quantum key exchange first, classic curves still accepted."
 msgstr "Post-kvante-nøgleudveksling først, klassiske kurver accepteres stadig."
 
 #. Used in the browser
+#, python-brace-format
+msgid "Post-quantum names Traefik {version} accepts: {names}"
+msgstr "Post-kvante-navne, som Traefik {version} accepterer: {names}"
+
+#. Used in the browser
 msgid "Post-quantum only"
 msgstr "Kun post-kvante"
+
+msgid ""
+"Post-quantum only could not go back completely, because somebody changed the "
+"config files meanwhile. Look at it in TLS Options"
+msgstr ""
+"Kun post-kvante kunne ikke gå helt tilbage, fordi nogen har ændret "
+"konfigurationsfilerne imens. Se på det i TLS-indstillinger"
+
+#, python-format
+msgid ""
+"Post-quantum only is off. Some sites did not get their own TLS profile back. "
+"%(sites)s"
+msgstr ""
+"Kun post-kvante er slået fra. Nogle sites fik ikke deres egen TLS-profil "
+"tilbage. %(sites)s"
+
+#. Used in the browser
+msgid "Post-quantum only is on and waits for your answer"
+msgstr "Kun post-kvante er slået til og venter på dit svar"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Kun post-kvante kræver en HTTPS-adresse. Traefik Manager kan ikke bedømme "
+"netværket under en HTTP-adresse"
+
+msgid "Post-quantum only was confirmed"
+msgstr "Kun post-kvante blev bekræftet"
+
+msgid "Post-quantum only was turned off"
+msgstr "Kun post-kvante blev slået fra"
+
+msgid "Post-quantum only went back. The same devices can connect as before"
+msgstr "Kun post-kvante gik tilbage. De samme enheder kan forbinde som før"
+
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"Kun post-kvante gik tilbage. Dine sites er som før, men Traefik Manager "
+"accepterer nu ældre enheder"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
@@ -9317,6 +10303,10 @@ msgstr "Præfikser %(one_per_line)s"
 msgctxt "label"
 msgid "Preload"
 msgstr "Preload"
+
+#. Used in the browser
+msgid "Prepare the sites that accept older devices"
+msgstr "Gør de sites klar, der accepterer ældre enheder"
 
 #. Used in the browser
 msgid ""
@@ -9387,6 +10377,9 @@ msgstr "Profilnavn er påkrævet"
 
 msgid "Profile not found"
 msgstr "Profil ikke fundet"
+
+msgid "Programs written in Go"
+msgstr "Programmer skrevet i Go"
 
 #. Used in the browser
 #, python-brace-format
@@ -9730,6 +10723,10 @@ msgstr "Klar"
 msgid "Ready - {date}"
 msgstr "Klar - {date}"
 
+#. Used in the browser
+msgid "Ready to switch on?"
+msgstr "Klar til at slå til?"
+
 #, python-format
 msgid "Realm %(optional)s"
 msgstr "Realm %(optional)s"
@@ -9808,6 +10805,11 @@ msgstr "Opdater"
 msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Opdater"
+
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Afvist"
 
 msgctxt "setting"
 msgid "Regex"
@@ -9944,6 +10946,11 @@ msgid "Remove and delete"
 msgstr "Fjern og slet"
 
 #. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "Fjern alligevel"
+
+#. Used in the browser
 msgid "Remove backend"
 msgstr "Fjern backend"
 
@@ -9992,6 +10999,10 @@ msgstr "Fjern fra acme.json"
 #, python-brace-format
 msgid "Remove plugin \"{name}\"?"
 msgstr "Fjern pluginet \"{name}\"?"
+
+#. Used in the browser
+msgid "Remove the profiles"
+msgstr "Fjern profilerne"
 
 #. Used in the browser
 msgid "Remove the saved CrowdSec LAPI URL and API key?"
@@ -10499,6 +11510,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "Roteret"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "Roterede filer tælles ikke med."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "Rotation %(yaml_key)s skal være et heltal, fik %(value)s"
@@ -10797,6 +11812,14 @@ msgstr "Ruter fundet via Kubernetes CRD, Ingress eller Gateway API vises her"
 msgid "Routes grouped by category with app icons and per-card editing"
 msgstr "Ruter grupperet efter kategori med app-ikoner og redigering pr. kort"
 
+#, python-format
+msgid ""
+"Routes on one host use different TLS profiles, so Traefik uses the profile "
+"default for all of them: %(hosts)s. Give them the same profile first"
+msgstr ""
+"Ruter på én host bruger forskellige TLS-profiler, så Traefik bruger profilen "
+"default til dem alle: %(hosts)s. Giv dem først samme profil"
+
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
 msgstr "Ruter hentet fra et HTTP-endpoint vises her"
@@ -10816,6 +11839,22 @@ msgstr "Ruter gemt i ZooKeeper vises her"
 #. Used in the browser
 msgid "Routes stored in etcd will appear here"
 msgstr "Ruter gemt i etcd vises her"
+
+#. Used in the browser
+msgid "Routes the check cannot see"
+msgstr "Ruter, kontrollen ikke kan se"
+
+#, python-format
+msgid ""
+"Routes use the TLS profile %(name)s, but Traefik Manager does not see the "
+"file it is in"
+msgstr ""
+"Ruter bruger TLS-profilen %(name)s, men Traefik Manager ser ikke den fil, "
+"den står i"
+
+#. Used in the browser
+msgid "Routes with clients that would be locked out"
+msgstr "Ruter med klienter, der ville blive lukket ude"
 
 msgid "Routes, middlewares, services"
 msgstr "Ruter, middlewares, services"
@@ -11015,6 +12054,10 @@ msgstr "Kunne ikke gemme: {error}"
 msgid "Save route"
 msgstr "Gem rute"
 
+#. Used in the browser
+msgid "Save the change?"
+msgstr "Gem ændringen?"
+
 msgid "Save this API key - it will not be shown again."
 msgstr "Gem denne API-nøgle - den vises ikke igen."
 
@@ -11046,6 +12089,18 @@ msgstr ""
 "Gemt i manager.yml, så valget følger dig til alle browsere. Følg system "
 "bruger det sprog, din browser beder om, og engelsk, når Traefik Manager ikke "
 "har det. Sættes også med sprogknappen i navigationslinjen."
+
+#. Used in the browser
+msgid "Saved."
+msgstr "Gemt."
+
+#. Used in the browser
+msgid ""
+"Saved. If a device has trouble later, press Change and let its site accept "
+"older devices."
+msgstr ""
+"Gemt. Hvis en enhed får problemer senere, så tryk på Skift og lad dens site "
+"acceptere ældre enheder."
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -11109,6 +12164,9 @@ msgstr "Afgræns alle kort til {p}"
 msgid "Scopes %(one_per_line)s"
 msgstr "Scopes %(one_per_line)s"
 
+msgid "Script or program"
+msgstr "Script eller program"
+
 #. Used in the browser
 msgid "Scroll left"
 msgstr "Rul til venstre"
@@ -11157,6 +12215,10 @@ msgstr "Søg i certifikater…"
 
 msgid "Search docker routes…"
 msgstr "Søg i Docker-ruter…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Søgemaskiner ville ikke længere kunne nå: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Søg i entrypoints, resolvere, plugins…"
@@ -11219,6 +12281,23 @@ msgid ""
 msgstr ""
 "Set præcis én gang. Mest opportunistiske scannere, der gennemgår hele "
 "adresserummet"
+
+#. Used in the browser
+msgid "Seen in traffic: no post-quantum"
+msgstr "Set i trafikken: ingen post-kvante"
+
+#. Used in the browser
+msgid "Seen in traffic: post-quantum"
+msgstr "Set i trafikken: post-kvante"
+
+#. Used in the browser
+msgid "Seen in traffic: unknown"
+msgstr "Set i trafikken: ukendt"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen in traffic: {share} post-quantum"
+msgstr "Set i trafikken: {share} post-kvante"
 
 #. Used in the browser
 msgid "Select a config file for this middleware"
@@ -11534,6 +12613,10 @@ msgstr "Angiv et under Rediger"
 msgid "Set password"
 msgstr "Angiv adgangskode"
 
+#. Used in the browser
+msgid "Set up"
+msgstr "Sæt op"
+
 msgid "Set your password"
 msgstr "Angiv din adgangskode"
 
@@ -11630,6 +12713,21 @@ msgstr "Flere middlewares hedder {name}. Vælg en på listen."
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "Flere ruter hedder {name}. Vælg en på listen."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr ""
+"Flere ruter har dette navn og denne udbyder. Loggen kan ikke skelne mellem "
+"dem."
+
+#, python-format
+msgid ""
+"Several routes on %(host)s use different TLS profiles, so Traefik uses the "
+"profile default for all of them. A profile of its own would not work"
+msgstr ""
+"Flere ruter på %(host)s bruger forskellige TLS-profiler, så Traefik bruger "
+"profilen default til dem alle. En egen profil ville ikke virke"
 
 #. Used in the browser
 msgctxt "column"
@@ -11959,6 +13057,14 @@ msgid "Socket peer"
 msgstr "Socket-peer"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr "Nogle sites er kun post-kvante. Afviste enheder er ikke i loggen."
+
+#. Used in the browser
+msgid "Something has to change first:"
+msgstr "Noget skal ændres først:"
+
+#. Used in the browser
 msgid "Source"
 msgstr "Kilde"
 
@@ -12257,8 +13363,20 @@ msgid "Surface held"
 msgstr "Forsvaret holdt"
 
 #. Used in the browser
+msgid "Switch on"
+msgstr "Slå til"
+
+#. Used in the browser
 msgid "Switch server"
 msgstr "Skift server"
+
+#. Used in the browser
+msgid "Switch the other sites"
+msgstr "Skift de andre sites"
+
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "Slået fra, så Traefik betjener den ikke."
 
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
@@ -12301,6 +13419,10 @@ msgstr "Systemovervågning"
 msgid "TCP / UDP Routers"
 msgstr "TCP-/UDP-routere"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP er ikke i adgangsloggen"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP-middlewares understøtter kun ipAllowList og inFlightConn"
 
@@ -12311,6 +13433,14 @@ msgid ""
 msgstr ""
 "TCP-routere, der terminerer TLS, har ingen handshake-timeout, så ikke-"
 "godkendte klienter kan holde forbindelser åbne"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "TCP-ruter er ikke i adgangsloggen."
+
+#. Used in the browser
+msgid "TCP routes, never in the access log"
+msgstr "TCP-ruter, aldrig i adgangsloggen"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -12327,11 +13457,8 @@ msgstr "TLS"
 
 #. Used in the browser
 msgid ""
-"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
-"refuses anything without them."
-msgstr ""
-"Kun TLS 1.3 og post-kvante-nøgleudvekslinger. Fjerner Traefik-advarslen, men "
-"afviser alt uden dem."
+"TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
+msgstr "Kun TLS 1.3 og post-kvante-nøgleudvekslinger. Afviser alt uden dem."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12396,6 +13523,10 @@ msgid "TLS profile saved"
 msgstr "TLS-profil gemt"
 
 #. Used in the browser
+msgid "TLS profiles and their routes"
+msgstr "TLS-profiler og deres ruter"
+
+#. Used in the browser
 #, python-brace-format
 msgid "TLS resolver {certResolver}"
 msgstr "TLS-resolver {certResolver}"
@@ -12443,6 +13574,9 @@ msgstr "TLS, ingen certResolver"
 #. Used in the browser
 msgid "TLSVersion is present on these lines."
 msgstr "TLSVersion findes på disse linjer."
+
+msgid "TVs, media players and streaming sticks"
+msgstr "Tv, medieafspillere og streamingsticks"
 
 msgctxt "button"
 msgid "Tab"
@@ -12580,6 +13714,10 @@ msgid "Test repository"
 msgstr "Test repository"
 
 #. Used in the browser
+msgid "Test them like an older device"
+msgstr "Test dem som en ældre enhed"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Testing…"
 msgstr "Tester…"
@@ -12590,6 +13728,10 @@ msgstr "Tekst (standard)"
 
 msgid "That block defines several middlewares - paste one at a time"
 msgstr "Den blok definerer flere middlewares - indsæt én ad gangen"
+
+#. Used in the browser
+msgid "That did not work"
+msgstr "Det virkede ikke"
 
 #, python-format
 msgid ""
@@ -12697,6 +13839,58 @@ msgstr ""
 "TLS-indstillingerne %(name)s er ikke defineret nogen steder. Opret dem "
 "først, eller ret navnet."
 
+#, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"TLS-profilen %(name)s accepterer ældre TLS-versioner, end din profil default "
+"gjorde"
+
+#, python-format
+msgid "The TLS profile %(name)s asks for a client certificate"
+msgstr "TLS-profilen %(name)s beder om et klientcertifikat"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s has other settings than your profile default had"
+msgstr ""
+"TLS-profilen %(name)s har andre indstillinger, end din profil default havde"
+
+#, python-format
+msgid "The TLS profile %(name)s is in more than one file"
+msgstr "TLS-profilen %(name)s står i mere end én fil"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot "
+"be changed that way, renamed or removed while it does. If you no longer need "
+"it, first use %(off)s, then %(unkeep)s"
+msgstr ""
+"Med TLS-profilen %(name)s når ældre enheder Traefik Manager. Så længe det er "
+"sådan, kan den ikke ændres på den måde, omdøbes eller fjernes. Har du ikke "
+"længere brug for den, så brug først %(off)s og derefter %(unkeep)s"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach sites you chose, for "
+"example %(route)s. It cannot refuse them, be renamed or be removed while it "
+"is needed. First press Change in TLS Options and make those sites post-"
+"quantum only"
+msgstr ""
+"Med TLS-profilen %(name)s når ældre enheder sites, du har valgt, for "
+"eksempel %(route)s. Så længe der er brug for den, kan den ikke afvise dem, "
+"omdøbes eller fjernes. Tryk først på Skift i TLS-indstillinger, og gør de "
+"sites kun post-kvante"
+
+#, python-format
+msgid "The TLS profile %(name)s refuses older devices"
+msgstr "TLS-profilen %(name)s afviser ældre enheder"
+
+#, python-format
+msgid "The TLS profile %(profile)s takes only post-quantum encryption"
+msgstr "TLS-profilen %(profile)s accepterer kun post-kvante-kryptering"
+
 msgid "The TLS profile could not be deleted. See the server log for details."
 msgstr "TLS-profilen kunne ikke slettes. Se serverloggen for detaljer."
 
@@ -12705,11 +13899,118 @@ msgstr "TLS-profilen kunne ikke gemmes. Se serverloggen for detaljer."
 
 #, python-format
 msgid ""
+"The TLS profile default is in more than one file, and Traefik uses only one "
+"of them: %(files)s. Remove one of them first"
+msgstr ""
+"TLS-profilen default er i mere end én fil, og Traefik bruger kun en af dem: "
+"%(files)s. Fjern en af dem først"
+
+msgid ""
+"The TLS profile default is not what Traefik Manager wrote. Look at it before "
+"you go back"
+msgstr ""
+"TLS-profilen default er ikke det, Traefik Manager skrev. Se på den, før du "
+"går tilbage"
+
+msgid "The TLS profile for older devices was removed from your routes"
+msgstr "TLS-profilen til ældre enheder blev fjernet fra dine ruter"
+
+#, python-format
+msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
 "config - commonly %(websecure)s or %(https)s."
 msgstr ""
 "Det Traefik-entrypoint, routeren skal knyttes til, som navngivet i din "
 "statiske konfiguration - typisk %(websecure)s eller %(https)s."
+
+#. Used in the browser
+msgid ""
+"The Traefik version of this server is not known, so \"Post-quantum only\" is "
+"not offered. A name Traefik does not accept stops everything that uses it."
+msgstr ""
+"Traefik-versionen på denne server er ikke kendt, så \"Kun post-kvante\" "
+"tilbydes ikke. Et navn, som Traefik ikke accepterer, stopper alt, der bruger "
+"det."
+
+#, python-format
+msgid ""
+"The Traefik version of this server is not known, so it was not checked "
+"whether it accepts %(names)s as a curve preference. If it does not, "
+"everything that uses it stops answering"
+msgstr ""
+"Traefik-versionen på denne server er ikke kendt, så det blev ikke "
+"kontrolleret, om den accepterer %(names)s som kurvepræference. Hvis den ikke "
+"gør, holder alt, der bruger den, op med at svare"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "Adgangsloggen blev ikke fundet. Kontrollér stien i indstillingerne."
+
+msgid "The access log cannot be read, so nobody knows which clients connect"
+msgstr ""
+"Adgangsloggen kan ikke læses, så ingen ved, hvilke klienter der forbinder"
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "Adgangsloggen kan ikke læses. Kontrollér dens rettigheder."
+
+msgid "The access log could not be counted"
+msgstr "Adgangsloggen kunne ikke tælles"
+
+msgid "The access log does not contain the key exchange"
+msgstr "Adgangsloggen indeholder ikke nøgleudvekslingen"
+
+msgid "The access log does not contain the names of the routes"
+msgstr "Adgangsloggen indeholder ikke navnene på ruterne"
+
+msgid ""
+"The access log does not show which encryption a browser uses. So nobody "
+"could confirm it safely"
+msgstr ""
+"Adgangsloggen viser ikke, hvilken kryptering en browser bruger. Derfor kunne "
+"ingen bekræfte det sikkert"
+
+msgid ""
+"The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr "Adgangsloggen er ikke JSON. Kun da skriver Traefik nøgleudvekslingen"
+
+msgid "The access log is still being read. Check again in a moment"
+msgstr "Adgangsloggen læses stadig. Kontrollér igen om et øjeblik"
+
+#. Used in the browser
+msgid "The access log is still being read. Look again in a minute."
+msgstr "Adgangsloggen læses stadig. Se igen om et minut."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr "Adgangsloggen læses stadig. Sites vises her af sig selv."
+
+msgid ""
+"The access log is too large, only its newest part was read. Requests in the "
+"older part may have come without post-quantum encryption"
+msgstr ""
+"Adgangsloggen er for stor, kun den nyeste del blev læst. I den ældre del kan "
+"der være forespørgsler uden post-kvante-kryptering"
+
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"Adressen på agenten %(name)s tilbyder ikke længere post-kvante-kryptering, "
+"så dens nøgle sendes ikke"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"Denne agents adresse tilbyder ikke længere post-kvante-kryptering, så "
+"Traefik Manager sender ikke dens nøgle"
+
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "Adressen blev ikke ændret"
 
 msgid "The agent API key is incorrect."
 msgstr "Agentens API-nøgle er forkert."
@@ -12810,6 +14111,18 @@ msgstr ""
 msgid "The branch to commit to, and the account the token belongs to."
 msgstr "Den branch, der skal committes til, og den konto, tokenet tilhører."
 
+#. Used in the browser
+msgid "The change could not be loaded"
+msgstr "Ændringen kunne ikke indlæses"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "Ændringen kunne ikke gemmes"
+
+#. Used in the browser
+msgid "The check failed"
+msgstr "Kontrollen mislykkedes"
+
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
 "no runtime fetch."
@@ -12869,6 +14182,23 @@ msgid ""
 msgstr ""
 "Common-loggen skriver hele millisekunder, så timing under et millisekund kan "
 "ikke kendes."
+
+msgid "The config changed since you looked. Look at the change again"
+msgstr "Konfigurationen er ændret, siden du så på den. Se på ændringen igen"
+
+msgid ""
+"The config files cannot be changed safely here, for example because of a "
+"YAML anchor or a template"
+msgstr ""
+"Konfigurationsfilerne kan ikke ændres sikkert her, for eksempel på grund af "
+"et YAML-anker eller en skabelon"
+
+msgid "The config files cannot be read"
+msgstr "Konfigurationsfilerne kan ikke læses"
+
+#. Used in the browser
+msgid "The count could not be loaded."
+msgstr "Optællingen kunne ikke indlæses."
 
 #. Used in the browser
 msgid ""
@@ -12960,6 +14290,13 @@ msgstr ""
 "File-provideren slår godkendelse med klientcertifikat fra, når en CA-fil "
 "ikke kan læses"
 
+msgid ""
+"The files of this agent could not be read, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Denne agents filer kunne ikke læses, så det er ikke sikkert, at ældre "
+"enheder stadig når Traefik Manager. Se på Kun post-kvante i TLS-indstillinger"
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -13012,14 +14349,42 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "Nøglen sendes via miljøet, så den holdes ude af output fra %(ps)s."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"Nøglen til denne agent sendes så over kryptering, der kan optages nu og "
+"brydes senere."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "Nøglen virker stadig, den kunne ikke slettes: %(detail)s"
+
+msgid "The last change still waits for an answer"
+msgstr "Den sidste ændring venter stadig på et svar"
+
+msgid "The last encrypted request in the access log is more than two days old"
+msgstr ""
+"Den seneste krypterede forespørgsel i adgangsloggen er mere end to dage "
+"gammel"
 
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr ""
 "Listen over backends i denne forespørgsel kan ikke læses, så intet blev gemt"
+
+#. Used in the browser
+msgid ""
+"The log does not say which device it was. To see it, keep only this header "
+"in the static config of Traefik:"
+msgstr ""
+"Loggen siger ikke, hvilken enhed det var. Behold kun denne header i Traefiks "
+"statiske konfiguration for at se det:"
+
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "Loggen nævner flere routere, end der tælles enkeltvis."
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -13100,6 +14465,56 @@ msgstr ""
 "Brug det, når backenden leverer sit certifikat til et andet navn end "
 "måladressen. Tilføjer serverName via en navngivet serversTransport."
 
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"Den nye adresse svarede ikke. Nøglen til denne agent sendes stadig kun over "
+"post-kvante-kryptering"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr ""
+"Den nye adresse svarede ikke. Traefik Manager ser på den igen af sig selv"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption"
+msgstr ""
+"Den nye adresse tilbyder ikke post-kvante-kryptering, eller agenten er ældre "
+"end version 2. Derfor accepterer denne agent også ældre kryptering"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"Den nye adresse tilbyder ikke post-kvante-kryptering, eller agenten er ældre "
+"end version 2. Nøglen til denne agent sendes så over kryptering, der kan "
+"optages nu og brydes senere"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"Den nye adresse tilbyder post-kvante-kryptering, så nøglen til denne agent "
+"sendes kun over den"
+
+msgid ""
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
+msgstr ""
+"Den nye adresse bruger HTTP, så Traefik Manager kan ikke se, om nøglen til "
+"denne agent er beskyttet undervejs"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "Tallet gælder hele loggen, listen kun den seneste {n} linje."
+msgstr[1] "Tallet gælder hele loggen, listen kun de seneste {n} linjer."
+
 msgid "The password or two-factor code is incorrect."
 msgstr "Adgangskoden eller tofaktorkoden er forkert."
 
@@ -13126,6 +14541,19 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "Den primære visning"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"The profile {name} is not as Traefik Manager wrote it. Turning it off "
+"removes {one} and {two} from it, everything else stays."
+msgstr ""
+"Profilen {name} er ikke, som Traefik Manager skrev den. Når det slås fra, "
+"fjernes {one} og {two} fra den, alt andet bliver."
+
+#. Used in the browser
+msgid "The profiles were removed."
+msgstr "Profilerne blev fjernet."
 
 #, python-format
 msgid ""
@@ -13291,6 +14719,13 @@ msgstr ""
 "De aktuelt valgte forespørgsler har ingen {requesthost}. Ryd filtrene for at "
 "rangere hele vinduet."
 
+msgid ""
+"The restored files switch this server to post-quantum only. Older devices "
+"are refused now"
+msgstr ""
+"De gendannede filer skifter denne server til kun post-kvante. Ældre enheder "
+"bliver afvist nu"
+
 #. Used in the browser
 msgid ""
 "The resulting bans. Secondary view: decisions are what CrowdSec did, alerts "
@@ -13318,6 +14753,22 @@ msgstr[1] ""
 "vinduesrækken anvendes samtidig, så dette kort har intet tilbage at rangere. "
 "Det skyldes filteret, ikke værten."
 
+#, python-format
+msgid ""
+"The route %(name)s gets its TLS settings from its entry point. Add tls with "
+"the certificate resolver to the route first"
+msgstr ""
+"Ruten %(name)s får sine TLS-indstillinger fra sit entrypoint. Føj først tls "
+"med certifikatresolveren til ruten"
+
+#, python-format
+msgid ""
+"The route %(name)s is not in the config files Traefik Manager edits, or is "
+"there twice"
+msgstr ""
+"Ruten %(name)s er ikke i de konfigurationsfiler, Traefik Manager redigerer, "
+"eller er der to gange"
+
 msgid ""
 "The route list could not be read. Names, icons and launch links all come "
 "from that call, so nothing can be drawn. Check that traefik-manager can "
@@ -13337,11 +14788,29 @@ msgstr ""
 
 #, python-format
 msgid ""
+"The rule of %(name)s has no fixed host name, so Traefik cannot give it a TLS "
+"profile of its own"
+msgstr ""
+"Reglen for %(name)s har intet fast hostnavn, så Traefik kan ikke give den "
+"sin egen TLS-profil"
+
+#, python-format
+msgid ""
 "The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
 "so nothing was saved. Delete that route, or correct it in manager.yml"
 msgstr ""
 "Den gemte kopi af den deaktiverede rute %(name)s i manager.yml kan ikke "
 "bruges, så intet blev gemt. Slet ruten, eller ret den i manager.yml"
+
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "De gemte dage tælles stadig. Kontrollér igen om et øjeblik"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"De gemte dage siger ikke, hvilken post-kvante-nøgleudveksling der blev "
+"brugt. En, som denne Traefik afviser, ses kun i den aktuelle log"
 
 #. Used in the browser
 #, python-brace-format
@@ -13401,6 +14870,10 @@ msgid "The selected routes are already enabled."
 msgstr "De valgte ruter er allerede aktiveret."
 
 #. Used in the browser
+msgid "The server answered with an error"
+msgstr "Serveren svarede med en fejl"
+
+#. Used in the browser
 msgid "The server changed, reload the list and select again"
 msgstr "Serveren er skiftet, genindlæs listen, og vælg igen"
 
@@ -13440,6 +14913,15 @@ msgstr ""
 msgid "The settings cannot be read"
 msgstr "Indstillingerne kan ikke læses"
 
+msgid "The sites that accept older devices have their TLS profile"
+msgstr "De sites, der accepterer ældre enheder, har deres TLS-profil"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The sites you chose still have the TLS profile {name}. It does no harm."
+msgstr ""
+"De sites, du har valgt, har stadig TLS-profilen {name}. Den gør ingen skade."
+
 #, python-format
 msgid ""
 "The static config cannot be read, so it is not known whether an entry point "
@@ -13449,6 +14931,11 @@ msgstr ""
 "entrypoint bruger %(name)s. Ruter på et sådant entrypoint holder op med at "
 "virke uden denne middleware"
 
+msgid "The static config filters the access log, so some requests are missing"
+msgstr ""
+"Den statiske konfiguration filtrerer adgangsloggen, så nogle forespørgsler "
+"mangler"
+
 msgid ""
 "The static config of the agent changed or could not be read again, so "
 "nothing was saved"
@@ -13456,9 +14943,23 @@ msgstr ""
 "Agentens statiske konfiguration blev ændret eller kunne ikke læses igen, så "
 "intet blev gemt"
 
+#. Used in the browser
+msgid "The test did not work everywhere"
+msgstr "Testen lykkedes ikke overalt"
+
+msgid "The test did not work for every site"
+msgstr "Testen lykkedes ikke for alle sites"
+
+msgid "The time is over. Traefik Manager goes back"
+msgstr "Tiden er gået. Traefik Manager går tilbage"
+
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "Værdien af %(field)s er ikke gyldig"
+
+#. Used in the browser
+msgid "The version of Traefik is not known"
+msgstr "Traefik-versionen er ikke kendt"
 
 #. Used in the browser
 #, python-brace-format
@@ -13499,6 +15000,23 @@ msgstr ""
 "Meta-nøglen {user_agent} skrives af HTTP-scenarier. SSH-buckets som "
 "{crowdsecurity_ssh_bf} deler ingen af HTTP-nøglerne, så dette kort holder "
 "sig væk i stedet for at vise en tom liste."
+
+#, python-format
+msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
+msgstr ""
+"Der er færre end %(requests)s krypterede forespørgsler, for få til at vurdere"
+
+#, python-format
+msgid ""
+"There is a TLS profile named %(name)s already. Rename or delete it first"
+msgstr ""
+"Der er allerede en TLS-profil med navnet %(name)s. Omdøb eller slet den først"
+
+msgid "There is no encrypted request in the access log yet"
+msgstr "Der er endnu ingen krypteret forespørgsel i adgangsloggen"
+
+msgid "There is no request in the access log yet"
+msgstr "Der er endnu ingen forespørgsel i adgangsloggen"
 
 #. Used in the browser
 msgid ""
@@ -13577,9 +15095,21 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
 msgstr ""
-"Disse linjer har ingen {tlscurve}. Traefik skriver den fra og med 3.8.3."
+"Disse linjer har ingen {tlscurve}. Enten udelader {accesslog_fields} den, "
+"eller også var Traefik for gammel, da den skrev dem."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
+"3.8.3 on."
+msgstr ""
+"Disse linjer har ingen {tlscurve}. Traefik skriver den fra og med 3.7.23 og "
+"fra og med 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -13705,6 +15235,11 @@ msgstr "Disse ruter har ingen egen TLS-profil og bruger %(name)s: %(routes)s"
 
 #. Used in the browser
 #, python-brace-format
+msgid "These routes move from the TLS profile {old} to {name}: {names}"
+msgstr "Disse ruter flytter fra TLS-profilen {old} til {name}: {names}"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
 "removes them for you, and writes the middleware that uses them."
@@ -13718,6 +15253,15 @@ msgid ""
 msgstr ""
 "Disse indstillinger ændrer, hvordan denne app vises på dashboardet. De rører "
 "ikke selve ruten."
+
+#. Used in the browser
+msgid ""
+"These sites were used by a device without post-quantum encryption, or accept "
+"older devices already. Switch a site off to make it post-quantum only."
+msgstr ""
+"Disse sites blev brugt af en enhed uden post-kvante-kryptering, eller "
+"accepterer allerede ældre enheder. Slå et site fra for at gøre det kun post-"
+"kvante."
 
 #. Used in the browser
 msgid ""
@@ -13747,6 +15291,20 @@ msgstr ""
 "Traefik deler et Docker-netværk med den, eller sæt i stedet labelen "
 "%(label)s på containeren."
 
+msgid ""
+"This Traefik does not write the key exchange to the access log. Traefik "
+"3.7.23, 3.8.3 and newer do"
+msgstr ""
+"Denne Traefik skriver ikke nøgleudvekslingen i adgangsloggen. Det gør "
+"Traefik 3.7.23, 3.8.3 og nyere"
+
+msgid ""
+"This Traefik has no file provider, so it does not read the config files "
+"Traefik Manager writes"
+msgstr ""
+"Denne Traefik har ingen file-provider, så den læser ikke de "
+"konfigurationsfiler, Traefik Manager skriver"
+
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
 msgstr "Denne Traefik-version kræver også en maksimal TLS-version"
@@ -13758,6 +15316,10 @@ msgstr ""
 "Denne handling kan ikke bekræftes med en API-nøgle på denne server. Brug "
 "webgrænsefladen."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Denne agent accepterer nu også ældre kryptering"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -13765,6 +15327,13 @@ msgid ""
 msgstr ""
 "Denne agent kan også pushe selvstændigt med sine egne %(git_backup)s-"
 "miljøvariabler."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Denne agent kan ikke tælle dagene. Opdater agenten, så tæller Traefik "
+"Manager dem af sig selv"
 
 #, python-format
 msgid ""
@@ -13781,6 +15350,13 @@ msgid ""
 msgstr ""
 "Denne agent har én konfigurationsfil, %(file)s, og oplyser ikke, om den kan "
 "have andre, så intet blev gemt. Vælg %(file)s, eller opdater agenten"
+
+#. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "Denne agent er ældre og kan ikke tælle hele sin log."
+
+msgid "This agent is older and only sends the last lines of its log"
+msgstr "Denne agent er ældre og sender kun de sidste linjer af sin log"
 
 #. Used in the browser
 msgid ""
@@ -13806,6 +15382,32 @@ msgid "This backup is not valid JSON, nothing was restored"
 msgstr "Denne backup er ikke gyldig JSON, intet blev gendannet"
 
 #. Used in the browser
+msgid "This browser can do post-quantum encryption"
+msgstr "Denne browser kan post-kvante-kryptering"
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. It reaches only sites that "
+"accept older devices"
+msgstr ""
+"Denne browser kan ikke post-kvante-kryptering. Den når kun sites, der "
+"accepterer ældre enheder"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption, so it "
+"could not open Traefik Manager any more. Nothing is post-quantum only yet"
+msgstr ""
+"Denne browser viste ikke, at den kan post-kvante-kryptering, så den ville "
+"ikke kunne åbne Traefik Manager mere. Intet er kun post-kvante endnu"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption. Confirm "
+"from another browser or device, or go back"
+msgstr ""
+"Denne browser viste ikke, at den kan post-kvante-kryptering. Bekræft fra en "
+"anden browser eller enhed, eller gå tilbage"
+
+#. Used in the browser
 msgid "This browser does not support desktop notifications."
 msgstr "Denne browser understøtter ikke skrivebordsnotifikationer."
 
@@ -13825,6 +15427,14 @@ msgid ""
 msgstr ""
 "Dette kort viser læsefejlen i stedet for det nul, det ellers ville opdigte. "
 "{decErr}"
+
+#, python-format
+msgid ""
+"This chain uses a middleware that is not in the config files. If that one "
+"does the sign-in, these routes lose it: %(routes)s"
+msgstr ""
+"Denne kæde bruger en middleware, der ikke er i konfigurationsfilerne. Hvis "
+"den står for login, mister disse ruter det: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -13871,6 +15481,11 @@ msgstr ""
 "Indstillinger."
 
 #. Used in the browser
+#, python-brace-format
+msgid "This is what changes on {name}."
+msgstr "Dette ændres på {name}."
+
+#. Used in the browser
 msgid ""
 "This looks like a rename, but the definition it came from lives in another "
 "file and saving here does not rename it there. To rename it everywhere, "
@@ -13887,6 +15502,17 @@ msgid ""
 msgstr ""
 "Dette laver en kopi med navnet %(to)s og lader %(from)s blive i %(file)s. "
 "Bekræft for at gemme."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"This page may pause for {time} while your browser reconnects. Leave it open, "
+"it comes back by itself. If other sites use the same wildcard certificate, "
+"close their tabs first."
+msgstr ""
+"Denne side kan holde pause i {time}, mens din browser forbinder igen. Lad "
+"den være åben, den kommer tilbage af sig selv. Hvis andre sites bruger det "
+"samme wildcard-certifikat, så luk deres faner først."
 
 msgid "This page will reconnect automatically."
 msgstr "Siden genopretter automatisk forbindelsen."
@@ -13982,6 +15608,19 @@ msgstr ""
 "angivet uden for Traefik Manager. De bevares."
 
 #. Used in the browser
+msgid "This was answered already. The card shows how it is now"
+msgstr "Dette er allerede besvaret. Kortet viser, hvordan det er nu"
+
+msgid ""
+"This was saved, but it closes the way to Traefik Manager on this server, and "
+"Traefik Manager could not put it right. Look at Post-quantum only in TLS "
+"Options"
+msgstr ""
+"Det blev gemt, men det lukker vejen til Traefik Manager på denne server, og "
+"Traefik Manager kunne ikke rette det. Se under Kun post-kvante i TLS-"
+"indstillinger"
+
+#. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
 "the next push.\n"
@@ -13992,6 +15631,25 @@ msgstr ""
 "ved næste push.\n"
 "\n"
 "Dette påvirker IKKE dit eksterne repository eller nogen commits."
+
+#, python-format
+msgid "This would close the way to Traefik Manager. %(why)s"
+msgstr "Det ville lukke vejen til Traefik Manager. %(why)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. Choose no profile or %(open)s"
+msgstr ""
+"Det ville lukke vejen til Traefik Manager. Vælg ingen profil eller %(open)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"Det ville lukke vejen til Traefik Manager. På %(host)s bruger %(name)s en "
+"anden TLS-profil. Giv den først profilen %(open)s, eller udelad den host"
 
 #. Used in the browser
 msgid "Time left"
@@ -14007,6 +15665,18 @@ msgstr "Timeout"
 
 msgid "Timeouts"
 msgstr "Timeouts"
+
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+"For at ændre dette for Traefik Manager skal du først slå Kun post-kvante fra"
+
+#. Used in the browser
+msgid ""
+"To get there, all sites accept older devices until this page is back in "
+"contact."
+msgstr ""
+"Undervejs accepterer alle sites ældre enheder, indtil denne side har kontakt "
+"igen."
 
 #. Used in the browser
 #, python-brace-format
@@ -14086,6 +15756,69 @@ msgstr "Tracing {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s cannot require post-quantum encryption. Update to "
+"3.7.23, 3.8.3 or newer"
+msgstr ""
+"Traefik %(version)s kan ikke kræve post-kvante-kryptering. Opdater til "
+"3.7.23, 3.8.3 eller nyere"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. Of the post-"
+"quantum names it accepts: %(accepted)s"
+msgstr ""
+"Traefik %(version)s accepterer ikke %(names)s som kurvepræference, så intet "
+"blev gemt. Alt, der bruger den, ville holde op med at svare. Af post-kvante-"
+"navnene accepterer den: %(accepted)s"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. This "
+"version accepts no post-quantum names"
+msgstr ""
+"Traefik %(version)s accepterer ikke %(names)s som kurvepræference, så intet "
+"blev gemt. Alt, der bruger den, ville holde op med at svare. Denne version "
+"accepterer ingen post-kvante-navne"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference. "
+"Everything in the restored files that uses it stops answering"
+msgstr ""
+"Traefik %(version)s accepterer ikke %(names)s som kurve. Alt i de gendannede "
+"filer, der bruger den, holder op med at svare"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport "
+"and does not read a file that has them, so nothing was saved. Traefik "
+"3.7.22, 3.8.2 and newer know them"
+msgstr ""
+"Traefik %(version)s kender ikke kurver i en servers transport og læser ikke "
+"en fil med dem, så intet blev gemt. Traefik 3.7.22, 3.8.2 og nyere kender dem"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport. "
+"It does not read a restored file that has them"
+msgstr ""
+"Traefik %(version)s kender ikke kurver i en servers transport. Det læser "
+"ikke en gendannet fil med dem"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr ""
+"Traefik %(version)s er nyere end de versioner, Traefik Manager kender, så "
+"det blev ikke kontrolleret, om den accepterer %(names)s som kurvepræference. "
+"Hvis den ikke gør, holder alt, der bruger den, op med at svare"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14243,6 +15976,18 @@ msgstr ""
 "tilgængelig."
 
 #. Used in the browser
+msgid "Traefik Manager accepts older devices"
+msgstr "Traefik Manager accepterer ældre enheder"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot accept older devices here. I know how to undo this on "
+"the server."
+msgstr ""
+"Traefik Manager kan ikke acceptere ældre enheder her. Jeg ved, hvordan jeg "
+"fortryder dette på serveren."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik Manager cannot edit {names}, because another provider such as Docker "
@@ -14257,6 +16002,23 @@ msgstr[0] ""
 msgstr[1] ""
 "Traefik Manager kan ikke redigere {names}, fordi en anden provider, f.eks. "
 "Docker-labels, definerer dem. De virker ikke, før du fjerner middlewaren der."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager kan ikke bedømme netværket under en HTTP-adresse, for "
+"eksempel en VPN."
+
+msgid ""
+"Traefik Manager cannot let older devices reach its own address here, and the "
+"access log does not show which encryption a browser uses. So nobody could "
+"confirm the switch safely"
+msgstr ""
+"Traefik Manager kan ikke lade ældre enheder nå sin egen adresse her, og "
+"adgangsloggen viser ikke, hvilken kryptering en browser bruger. Derfor kunne "
+"ingen bekræfte skiftet sikkert"
 
 msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
@@ -14276,6 +16038,10 @@ msgstr ""
 "Traefik Manager kan ikke læse manager.yml, så intet vises eller ændres, før "
 "filen er rettet eller gendannet fra en backup: %(reason)s"
 
+#, python-format
+msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
+msgstr "Traefik Manager kan ikke se, hvad TLS-profilen %(profile)s tillader"
+
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -14287,12 +16053,70 @@ msgid "Traefik Manager could not finish this request right now. Try again"
 msgstr ""
 "Traefik Manager kunne ikke færdiggøre denne forespørgsel lige nu. Prøv igen"
 
+#. Used in the browser
+msgid "Traefik Manager could not go back yet. It tries again."
+msgstr "Traefik Manager kunne ikke gå tilbage endnu. Det prøver igen."
+
+msgid ""
+"Traefik Manager could not reach this agent with post-quantum encryption, so "
+"it would lose it. Nothing is post-quantum only yet"
+msgstr ""
+"Traefik Manager kunne ikke nå denne agent med post-kvante-kryptering og "
+"ville derfor miste den. Intet er kun post-kvante endnu"
+
 msgid "Traefik Manager documentation."
 msgstr "Dokumentation til Traefik Manager."
+
+msgid ""
+"Traefik Manager does not know the static config of this server. A filter "
+"there can keep requests out of the access log"
+msgstr ""
+"Traefik Manager kender ikke den statiske konfiguration på denne server. Et "
+"filter der kan holde forespørgsler ude af adgangsloggen"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr ""
+"Traefik Manager kender ikke disse nøgleudvekslinger, så de tæller som ingen "
+"af delene: {names}"
+
+msgid ""
+"Traefik Manager found no config file that Traefik surely reads. A profile in "
+"a file that is not read would stop the routes that use it"
+msgstr ""
+"Traefik Manager fandt ingen konfigurationsfil, som Traefik med sikkerhed "
+"læser. En profil i en fil, der ikke læses, ville stoppe de ruter, der bruger "
+"den"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager har talt %(n)s af %(days)s dage med krypterede anmodninger. "
+"Den tæller videre af sig selv"
+
+msgid ""
+"Traefik Manager has no note that it made all of this. Look at it before you "
+"remove it"
+msgstr ""
+"Traefik Manager har ingen note om, at den lavede alt dette. Se på det, før "
+"du fjerner det"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager installeret som app."
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only too"
+msgstr "Traefik Manager er også kun post-kvante"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only."
+msgstr "Traefik Manager er kun post-kvante."
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -14318,6 +16142,15 @@ msgstr ""
 msgid "Traefik Manager now manages {name}"
 msgstr "Traefik Manager administrerer nu {name}"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager reaches this agent through the same Traefik, at {host}. It "
+"could lose the agent when that address becomes post-quantum only."
+msgstr ""
+"Traefik Manager når denne agent gennem den samme Traefik, på {host}. Det kan "
+"miste agenten, når den adresse bliver kun post-kvante."
+
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
 "step it cannot work without."
@@ -14336,6 +16169,10 @@ msgstr ""
 "igen og genstarter Traefik."
 
 #. Used in the browser
+msgid "Traefik Manager remembers which sites accept older devices."
+msgstr "Traefik Manager husker, hvilke sites der accepterer ældre enheder."
+
+#. Used in the browser
 #, python-brace-format
 msgid "Traefik Manager removes it from {n} route in your config files."
 msgid_plural "Traefik Manager removes it from {n} routes in your config files."
@@ -14346,6 +16183,11 @@ msgstr[1] ""
 
 msgid "Traefik Manager update available"
 msgstr "Opdatering til Traefik Manager tilgængelig"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik Manager uses {name} instead."
+msgstr "Traefik Manager bruger {name} i stedet."
 
 msgid "Traefik Manager version"
 msgstr "Traefik Manager-version"
@@ -14375,6 +16217,15 @@ msgstr "Traefik Manager: fejl"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager: advarsel"
 
+#, python-format
+msgid ""
+"Traefik also reads its config from %(providers)s. If a TLS profile named "
+"default is there too, Traefik drops both and every route stops"
+msgstr ""
+"Traefik læser også sin konfiguration fra %(providers)s. Hvis der også er en "
+"TLS-profil med navnet default dér, dropper Traefik begge, og alle ruter "
+"stopper"
+
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik answered, the backend said {origin}."
@@ -14394,6 +16245,20 @@ msgstr "Traefik-dashboard og API"
 #. Used in the browser
 msgid "Traefik default"
 msgstr "Traefik-standard"
+
+msgid "Traefik did not say which providers it uses"
+msgstr "Traefik oplyste ikke, hvilke providers den bruger"
+
+msgid "Traefik did not say which routes it serves"
+msgstr "Traefik oplyste ikke, hvilke ruter den betjener"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik sagde ikke, hvilke ruter det betjener, så det er ikke sikkert, at "
+"ældre enheder stadig når Traefik Manager. Se på Kun post-kvante i TLS-"
+"indstillinger"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -14473,13 +16338,30 @@ msgstr ""
 "Traefik åbner en TLS-forbindelse til backenden. Tilføjer tls via en "
 "navngivet serversTransport."
 
+msgid ""
+"Traefik passes the encryption of Traefik Manager through and cannot change it"
+msgstr ""
+"Traefik lader krypteringen til Traefik Manager passere og kan ikke ændre den"
+
 #. Used in the browser
 msgid ""
-"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
-"default."
+"Traefik passes the encryption through, the app behind it decides. Nothing "
+"changes for them"
 msgstr ""
-"Traefik vælger nøgleudvekslingerne. Traefik 3.8.1+ tilbyder post-kvante-"
-"nøgleudvekslinger som standard."
+"Traefik sender krypteringen videre, appen bagved bestemmer. Intet ændrer sig "
+"for dem"
+
+#. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik sender krypteringen videre. Appen bagved bestemmer."
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Its version is not known, so it is not "
+"known whether it offers post-quantum ones."
+msgstr ""
+"Traefik vælger nøgleudvekslingerne. Versionen er ikke kendt, så det vides "
+"ikke, om den tilbyder post-kvante-nøgleudvekslinger."
 
 msgid "Traefik plugin page"
 msgstr "Traefik-pluginside"
@@ -14500,6 +16382,9 @@ msgstr ""
 "dem, der fejler. Uden den rapporterer Traefik alle servere som oppe, så en "
 "død server bliver ved med at modtage forespørgsler."
 
+msgid "Traefik refuses the request (421)"
+msgstr "Traefik afviser anmodningen (421)"
+
 #. Used in the browser
 msgid "Traefik rejected this router"
 msgstr "Traefik afviste denne router"
@@ -14508,6 +16393,10 @@ msgstr "Traefik afviste denne router"
 #, python-brace-format
 msgid "Traefik rejected this router - {message}"
 msgstr "Traefik afviste denne router - {message}"
+
+#, python-format
+msgid "Traefik reports an error on %(name)s"
+msgstr "Traefik melder en fejl på %(name)s"
 
 #. Used in the browser
 msgid "Traefik reports no file provider routes"
@@ -14555,6 +16444,9 @@ msgstr ""
 msgid "Traefik sends traffic to {address}"
 msgstr "Traefik sender trafik til {address}"
 
+msgid "Traefik serves no route with TLS"
+msgstr "Traefik betjener ingen rute med TLS"
+
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr "Traefik betjener disse selv. Dashboardet, API'et og ping findes her"
@@ -14567,6 +16459,11 @@ msgstr ""
 "Traefik fjerner disse fra højre side af %(x_forwarded_for)s og bruger den "
 "næste IP. Bruges når proxyens egne IP'er varierer. Kan ikke kombineres med "
 "en fast dybde."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik then uses the profile {name} for all of them."
+msgstr "Traefik bruger så profilen {name} til dem alle."
 
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
@@ -14587,6 +16484,77 @@ msgid ""
 "Traefik was restarted several times in a row. Try again in %(seconds)s s."
 msgstr ""
 "Traefik blev genstartet flere gange i træk. Prøv igen om %(seconds)s s."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
+"only\" is not offered. It already offers post-quantum key exchanges by "
+"default."
+msgstr ""
+"Traefik {version} accepterer ingen post-kvante-navne her, så \"Kun post-"
+"kvante\" tilbydes ikke. Den tilbyder allerede post-kvante-nøgleudvekslinger "
+"som standard."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} can require post-quantum encryption."
+msgstr "Traefik {version} kan kræve post-kvante-kryptering."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} cannot require post-quantum encryption."
+msgstr "Traefik {version} kan ikke kræve post-kvante-kryptering."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not accept {names} as a curve preference. Everything "
+"that uses it stops answering."
+msgstr ""
+"Traefik {version} accepterer ikke {names} som kurvepræference. Alt, der "
+"bruger den, holder op med at svare."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} logger den ikke"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr ""
+"Traefik {version} logger ikke nøgleudvekslingen. Det gør Traefik 3.7.23, "
+"3.8.3 og nyere."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} has no post-quantum key exchanges, so the presets are not "
+"offered. A newer Traefik has them."
+msgstr ""
+"Traefik {version} har ingen post-kvante-nøgleudvekslinger, så forvalgene "
+"tilbydes ikke. En nyere Traefik har dem."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers no post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} vælger nøgleudvekslingerne og tilbyder ingen post-kvante-"
+"nøgleudvekslinger som standard."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} vælger nøgleudvekslingerne og tilbyder post-kvante-"
+"nøgleudvekslinger som standard."
 
 #. Used in the browser
 #, python-brace-format
@@ -14634,6 +16602,10 @@ msgstr "Trafikken fordeles mellem backends efter vægt."
 msgid "Traffic is split by weight."
 msgstr "Trafikken fordeles efter vægt."
 
+#, python-format
+msgid "Tried by Traefik Manager in containers, %(date)s"
+msgstr "Afprøvet af Traefik Manager i containere, %(date)s"
+
 #. Used in the browser
 msgid ""
 "Trigger buckets have capacity 0 and fire on the first matching event. "
@@ -14671,9 +16643,28 @@ msgid "Trusted hops"
 msgstr "Betroede hops"
 
 #. Used in the browser
+msgid "Try again"
+msgstr "Prøv igen"
+
+#. Used in the browser
 msgctxt "button"
 msgid "Try again"
 msgstr "Prøv igen"
+
+#. Used in the browser
+msgid "Turn it off?"
+msgstr "Slå det fra?"
+
+#. Used in the browser
+msgid "Turn off"
+msgstr "Slå fra"
+
+msgid "Turn post-quantum only off first"
+msgstr "Slå først Kun post-kvante fra"
+
+#. Used in the browser
+msgid "Turned off. All sites accept older devices again."
+msgstr "Slået fra. Alle sites accepterer igen ældre enheder."
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -14733,9 +16724,17 @@ msgstr "Skriv den igen, så en tastefejl ikke låser dig ude."
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "Skriv hele URL'en, eller lad den maskerede være uændret"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP har ingen TLS."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "UDP-routere understøtter ikke regler. Trafik dirigeres kun efter entrypoint."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP, ingen TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -14786,6 +16785,9 @@ msgstr "Ukendt RESTART_METHOD: %(method)s"
 #, python-format
 msgid "Unknown client auth type: %(value)s"
 msgstr "Ukendt type klientgodkendelse: %(value)s"
+
+msgid "Unknown device"
+msgstr "Ukendt enhed"
 
 msgid "Unknown language"
 msgstr "Ukendt sprog"
@@ -14863,6 +16865,13 @@ msgstr ""
 "Usynkroniseret skrivning til den sticky round tripper, der deles af "
 "samtidige HTTP/2-streams"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Until then a reload or a new tab shows only a white page with {text}."
+msgstr ""
+"Indtil da viser en genindlæsning eller en ny fane kun en hvid side med "
+"{text}."
+
 msgctxt "button"
 msgid "Unused"
 msgstr "Ubrugte"
@@ -14910,6 +16919,9 @@ msgstr "Opgradering påkrævet"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Opgraderinger"
+
+msgid "Uptime monitor"
+msgstr "Oppetidsmonitor"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -15042,8 +17054,20 @@ msgstr "Version"
 msgid "Version 1"
 msgstr "Version 1"
 
+msgid "Version 131 on computers, 133 on Android and newer work"
+msgstr "Version 131 på computere, 133 på Android og nyere virker"
+
+msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr "Version 132 på computer, 145 på Android og nyere virker"
+
+msgid "Version 133 and newer work"
+msgstr "Version 133 og nyere virker"
+
 msgid "Version 2"
 msgstr "Version 2"
+
+msgid "Video player"
+msgstr "Videoafspiller"
 
 #. Used in the browser
 msgid "View Details"
@@ -15098,6 +17122,14 @@ msgstr ""
 "værtens filsystem"
 
 #. Used in the browser
+msgid "Wait for this page to reconnect"
+msgstr "Vent, til denne side forbinder igen"
+
+#. Used in the browser
+msgid "Waiting for a new connection"
+msgstr "Venter på en ny forbindelse"
+
+#. Used in the browser
 msgid "Warning"
 msgstr "Advarsel"
 
@@ -15141,6 +17173,9 @@ msgctxt "label"
 msgid "Watch"
 msgstr "Overvåg"
 
+msgid "Web pages inside Android apps (WebView)"
+msgstr "Websider i Android-apps (WebView)"
+
 #. Used in the browser
 msgid "Webhook URL"
 msgstr "Webhook-URL"
@@ -15162,6 +17197,26 @@ msgstr "Weighted"
 msgid "Welcome to Traefik Manager"
 msgstr "Velkommen til Traefik Manager"
 
+#. Used in the browser
+msgid "Went back. The same devices can connect as before."
+msgstr "Gik tilbage. De samme enheder kan forbinde som før."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"Gik tilbage. Dine sites er som før, og Traefik Manager accepterer nu ældre "
+"enheder."
+
+#. Used in the browser
+msgid "What is written?"
+msgstr "Hvad skrives der?"
+
+#. Used in the browser
+msgid "What this does not prove:"
+msgstr "Hvad dette ikke beviser:"
+
 #, python-format
 msgid ""
 "What this instance sees for your own request right now. Use it to check "
@@ -15171,6 +17226,10 @@ msgstr ""
 "Hvad denne instans ser for din egen forespørgsel lige nu. Brug det til at "
 "kontrollere, om den rigtige klient-IP når appen, før den fodrer logs, "
 "CrowdSec og %(ipallowlist)s."
+
+#. Used in the browser
+msgid "What was counted?"
+msgstr "Hvad blev talt?"
 
 #. Used in the browser
 msgid "Where it fails"
@@ -15210,6 +17269,10 @@ msgstr ""
 "normalt %(http_traefik_8080)s - servicenavnet, ikke %(localhost)s. Kræver "
 "%(api)s i din statiske konfiguration."
 
+#. Used in the browser
+msgid "Which apps and devices can do it"
+msgstr "Hvilke apps og enheder der kan"
+
 msgid "Which events raise a desktop notification."
 msgstr "Hvilke hændelser der udløser en skrivebordsnotifikation."
 
@@ -15218,6 +17281,10 @@ msgid ""
 msgstr ""
 "Hvilke typer hændelser der når denne kanal. Vælg ingen for at sende alle "
 "kategorier."
+
+#. Used in the browser
+msgid "Which sites must accept older devices?"
+msgstr "Hvilke sites skal acceptere ældre enheder?"
 
 msgid "Which tabs show the stat cards and entry points"
 msgstr "Hvilke faner der viser statistikkort og entrypoints"
@@ -15233,6 +17300,10 @@ msgstr ""
 "auth-provider allerede sidder foran Traefik Manager, kan du lade det "
 "indbyggede login være slået fra og kvittere for banneret."
 
+#. Used in the browser
+msgid "Who would be locked out by post-quantum only?"
+msgstr "Hvem ville blive lukket ude med kun post-kvante?"
+
 #, python-format
 msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
@@ -15240,6 +17311,19 @@ msgid ""
 msgstr ""
 "Hele tal fra 1 til 50000, alle forskellige, sorteres, når der gemmes. "
 "Miljøvariablen %(log_line_steps)s angiver startværdierne."
+
+#. Used in the browser
+msgid "Will accept older devices:"
+msgstr "Vil acceptere ældre enheder:"
+
+msgid "Windows programs that use the encryption of Windows"
+msgstr "Windows-programmer, der bruger krypteringen i Windows"
+
+msgid "With OpenSSL 3.5 and newer"
+msgstr "Med OpenSSL 3.5 og nyere"
+
+msgid "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"
+msgstr "Med OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 og nyere"
 
 #. Used in the browser
 #, python-brace-format
@@ -15258,6 +17342,14 @@ msgstr ""
 "Med mTLS slås certifikatstierne op %(inside_the_agent)s, så montér dem også "
 "der. Et klientcertifikat erstatter API-nøglen og maskinlogin."
 
+#. Used in the browser
+msgid ""
+"Without an answer, Traefik Manager goes back by itself. So you cannot lock "
+"yourself out."
+msgstr ""
+"Uden svar går Traefik Manager tilbage af sig selv. Så du kan ikke lukke dig "
+"selv ude."
+
 #, python-format
 msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
 msgstr ""
@@ -15272,6 +17364,10 @@ msgstr "Uden den bruger disse ruter Traefiks TLS-standarder"
 msgctxt "button"
 msgid "Wizard"
 msgstr "Guide"
+
+#. Used in the browser
+msgid "Working on it…"
+msgstr "Arbejder på det…"
 
 #. Used in the browser
 msgctxt "button"
@@ -15309,6 +17405,21 @@ msgctxt "label"
 msgid "Yes"
 msgstr "Ja"
 
+msgid ""
+"You can only change this when you open Traefik Manager through this Traefik. "
+"Otherwise nobody could test that you get back in"
+msgstr ""
+"Du kan kun ændre dette, når du åbner Traefik Manager gennem denne Traefik. "
+"Ellers kunne ingen teste, at du kommer ind igen"
+
+#. Used in the browser
+msgid "You do not have to do anything."
+msgstr "Du behøver ikke gøre noget."
+
+#. Used in the browser
+msgid "You do not use it through this Traefik, so that way stays"
+msgstr "Du bruger det ikke gennem denne Traefik, så den vej består"
+
 msgid "You have stated that an external provider protects this instance."
 msgstr "Du har angivet, at en ekstern provider beskytter denne instans."
 
@@ -15342,6 +17453,16 @@ msgstr ""
 msgid "Your account is not authorized to access this application."
 msgstr "Din konto har ikke tilladelse til at tilgå dette program."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Your browser still uses an old connection. Close this browser completely and "
+"open it again, or leave this page alone for {time}. It comes back by itself."
+msgstr ""
+"Din browser bruger stadig en gammel forbindelse. Luk browseren helt, og åbn "
+"den igen, eller lad denne side være i fred i {time}. Den kommer tilbage af "
+"sig selv."
+
 #, python-format
 msgid "Your own proxies / LAN %(one_cidr_or)s"
 msgstr "Dine egne proxyer / LAN %(one_cidr_or)s"
@@ -15368,6 +17489,10 @@ msgstr ""
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "Dit login er udløbet. Indtast din adgangskode igen."
+
+#. Used in the browser
+msgid "Your sign-in page"
+msgstr "Din login-side"
 
 msgid ""
 "Your traefik.yml: entry points, certificate resolvers, providers and "
@@ -15398,6 +17523,16 @@ msgstr ""
 "en catch-all-router kan få serveret ethvert certifikat, så intet kaldes "
 "ubrugt"
 
+#. Used in the browser
+msgid ""
+"a client that was refused is not in the log, and neither is a device that "
+"connects rarely. A TV, an old phone or a monitoring service can still be "
+"locked out."
+msgstr ""
+"En klient, der blev afvist, er ikke i loggen, og det er en enhed, der "
+"sjældent forbinder, heller ikke. Et tv, en gammel telefon eller en "
+"overvågningstjeneste kan stadig blive lukket ude."
+
 msgid "a config file could not be read, so nothing is called unused"
 msgstr "en konfigurationsfil kunne ikke læses, så intet kaldes ubrugt"
 
@@ -15407,6 +17542,13 @@ msgid ""
 msgstr ""
 "en router matcher hosts med regulære udtryk, så dens certifikater kan ikke "
 "udledes"
+
+#. Used in the browser
+#, python-brace-format
+msgid "about {n} minute"
+msgid_plural "about {n} minutes"
+msgstr[0] "cirka {n} minut"
+msgstr[1] "cirka {n} minutter"
 
 #. Used in the browser
 msgid "access log off"
@@ -15594,11 +17736,24 @@ msgid_plural "all {n} servers down"
 msgstr[0] "alle {n} server nede"
 msgstr[1] "alle {n} servere nede"
 
+#. Used in the browser
+msgid "also accepts older devices"
+msgid_plural "also accept older devices"
+msgstr[0] "accepterer også ældre enheder"
+msgstr[1] "accepterer også ældre enheder"
+
 #, python-format
 msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
 msgstr[0] "og %(num)d mere"
 msgstr[1] "og %(num)d mere"
+
+#. Used in the browser
+#, python-brace-format
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "og {n} mere"
+msgstr[1] "og {n} mere"
 
 #. Used in the browser
 msgid "another entry point"
@@ -15886,6 +18041,10 @@ msgstr "sammensat"
 #. Used in the browser
 msgid "configured in traefik.yml"
 msgstr "konfigureret i traefik.yml"
+
+#. Used in the browser
+msgid "conflict"
+msgstr "konflikt"
 
 msgctxt "check failure"
 msgid "connection closed without a response"
@@ -16213,6 +18372,10 @@ msgid "failover service, health lives on its children"
 msgstr "failover-service, status ligger på dens underservices"
 
 #. Used in the browser
+msgid "few requests so far"
+msgstr "få forespørgsler indtil videre"
+
+#. Used in the browser
 msgid "file off"
 msgstr "fil fra"
 
@@ -16305,6 +18468,9 @@ msgstr "værtens GeoIP-DB"
 msgid "http provider"
 msgstr "http-provider"
 
+msgid "iOS, iPadOS and macOS 26 and newer work"
+msgstr "iOS, iPadOS og macOS 26 og nyere virker"
+
 msgid "id is required"
 msgstr "id er påkrævet"
 
@@ -16325,6 +18491,15 @@ msgstr "idle conn (90s)"
 #, python-brace-format
 msgid "idle {timeout}"
 msgstr "idle {timeout}"
+
+#. Used in the browser
+msgid "in the config folder of the agent"
+msgstr "i agentens konfigurationsmappe"
+
+#. Used in the browser
+#, python-brace-format
+msgid "in the folder {folder}, as Traefik Manager sees it"
+msgstr "i mappen {folder}, som Traefik Manager ser den"
 
 #. Used in the browser
 msgid "in use"
@@ -16403,6 +18578,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive, f.eks. 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "nøgleudveksling ikke genkendt"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind skal være en af: %(channel_kinds)s"
@@ -16423,8 +18602,10 @@ msgstr[1] "sidste {n} linjer"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "seneste {n} loglinjer"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "seneste {n} loglinje"
+msgstr[1] "seneste {n} loglinjer"
 
 #. Used in the browser
 msgctxt "label"
@@ -16451,6 +18632,10 @@ msgstr "lad feltet være tomt for at beholde det eksisterende"
 
 msgid "leave empty for Traefik's default"
 msgstr "lad feltet være tomt for Traefiks standard"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "mindre end 1%"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -16679,6 +18864,14 @@ msgstr "ingen SSH-meta"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "ingen ServiceName på disse linjer"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "ingen TLS-forespørgsel i denne periode"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "ingen adgangslog fundet"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -17013,6 +19206,11 @@ msgid "not logged"
 msgstr "ikke logget"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "ikke genkendt"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "ikke refereret"
 
@@ -17214,6 +19412,10 @@ msgid "plain HTTP entry point"
 msgstr "almindeligt HTTP-entrypoint"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "almindelig HTTP, ingen TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "klartekst"
@@ -17347,6 +19549,10 @@ msgstr "omdirigerer til {to}"
 #. Used in the browser
 msgid "referenced by no router"
 msgstr "refereret af ingen router"
+
+#. Used in the browser
+msgid "refused now"
+msgstr "afvises nu"
 
 #. Used in the browser
 msgctxt "label"
@@ -17532,6 +19738,10 @@ msgid "settings"
 msgstr "indstillinger"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "flere ruter har dette navn"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "andel af TLS-forespørgsler med post-kvante-nøgleudveksling"
 
@@ -17564,6 +19774,17 @@ msgstr "simuleret, intet blev håndhævet"
 
 msgid "since must be a non-negative integer"
 msgstr "since skal være et ikke-negativt heltal"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "siden {date}"
+
+#. Used in the browser
+msgid "site is post-quantum only"
+msgid_plural "sites are post-quantum only"
+msgstr[0] "site er kun post-kvante"
+msgstr[1] "sites er kun post-kvante"
 
 #. Used in the browser
 msgctxt "label"
@@ -17665,6 +19886,10 @@ msgstr ""
 "den"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "adgangsloggen kan ikke læses"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "adgangsloggen indeholder ingen user agent"
 
@@ -17675,6 +19900,14 @@ msgid ""
 msgstr ""
 "adgangsloggen er tom, Traefik har ikke betjent en forespørgsel, siden den "
 "sidst blev roteret"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "adgangsloggen er ikke JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "adressen tilbyder ikke post-kvante-kryptering"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -17705,6 +19938,14 @@ msgstr "der kan ikke skrives til filen eller backupmappen"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "link-tilsidesættelsen er ikke en http- eller https-URL. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "loglinjerne indeholder den ikke"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "loggen nævner for mange routere"
 
 msgid "the password is too long"
 msgstr "adgangskoden er for lang"
@@ -17773,6 +20014,10 @@ msgstr "tm CLI-dokumentation"
 msgctxt "time range"
 msgid "to"
 msgstr "til"
+
+#. Used in the browser
+msgid "today"
+msgstr "i dag"
 
 #. Used in the browser
 msgid "tool"
@@ -17949,6 +20194,10 @@ msgid "usage stats on"
 msgstr "brugsstatistik til"
 
 #. Used in the browser
+msgid "used by no route"
+msgstr "bruges ikke af nogen rute"
+
+#. Used in the browser
 msgid "used by routers that list no entrypoints"
 msgstr "bruges af routere, der ikke angiver entrypoints"
 
@@ -18104,6 +20353,10 @@ msgid "with {http}"
 msgstr "med {http}"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "uden post-kvante"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "værst {b}"
@@ -18224,6 +20477,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{b} ok"
 msgstr "{b} ok"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{classic} of {n} request without post-quantum encryption"
+msgid_plural "{classic} of {n} requests without post-quantum encryption"
+msgstr[0] "{classic} af {n} forespørgsel uden post-kvante-kryptering"
+msgstr[1] "{classic} af {n} forespørgsler uden post-kvante-kryptering"
 
 #. Used in the browser
 #, python-brace-format
@@ -18856,6 +21116,16 @@ msgstr "{decErr} Nul ville være opfundet, så her vises intet i stedet"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{device} from the internet, {when}"
+msgstr "{device} fra internettet, {when}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{device} on your network, {when}"
+msgstr "{device} på dit netværk, {when}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{digest} digest"
 msgstr "{digest} opsummering"
 
@@ -19281,6 +21551,14 @@ msgstr "{name} stoler på forwarded headers fra alle"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+"{name} venter på dit svar. Uden svar går Traefik Manager tilbage af sig selv."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}, defineret i {file}"
 
@@ -19309,6 +21587,15 @@ msgstr[1] "{name}, defineret i {file}, bruges af {count} ruter: {routes}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] ""
+"{name}: {count} af {n} TLS-forespørgsel brugte en klassisk nøgleudveksling."
+msgstr[1] ""
+"{name}: {count} af {n} TLS-forespørgsler brugte en klassisk nøgleudveksling."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19326,6 +21613,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} af {n} forespørgsel i dette vindue ({pct}%)."
 msgstr[1] "{name}: {count} af {n} forespørgsler i dette vindue ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format
@@ -19365,6 +21657,13 @@ msgid "{n} TCP route"
 msgid_plural "{n} TCP routes"
 msgstr[0] "{n} TCP-rute"
 msgstr[1] "{n} TCP-ruter"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} TLS-forespørgsel"
+msgstr[1] "{n} TLS-forespørgsler"
 
 #. Used in the browser
 #, python-brace-format
@@ -19511,6 +21810,13 @@ msgstr[1] "{n} sammensatte services"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "for {n} dag siden"
+msgstr[1] "for {n} dage siden"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} degraded"
 msgid_plural "{n} degraded"
 msgstr[0] "{n} forringet"
@@ -19522,6 +21828,12 @@ msgid "{n} down"
 msgid_plural "{n} down"
 msgstr[0] "{n} nede"
 msgstr[1] "{n} nede"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} encrypted requests in the last {days} days, {share} post-quantum."
+msgstr ""
+"{n} krypterede anmodninger i de sidste {days} dage, {share} post-kvante."
 
 #. Used in the browser
 #, python-brace-format
@@ -19557,6 +21869,13 @@ msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "{n} inaktiv"
 msgstr[1] "{n} inaktive"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "{n} linje i adgangsloggen blev læst."
+msgstr[1] "{n} linjer i adgangsloggen blev læst."
 
 #. Used in the browser
 #, python-brace-format
@@ -19621,6 +21940,11 @@ msgstr[1] "{n} middlewares: {names}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} min"
+msgstr "{n} min."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "{n} mere"
@@ -19632,6 +21956,13 @@ msgid "{n} more object not drawn individually"
 msgid_plural "{n} more objects not drawn individually"
 msgstr[0] "{n} objekt mere, ikke tegnet enkeltvis"
 msgstr[1] "{n} objekter mere, ikke tegnet enkeltvis"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "{n} forespørgsel mere uden logget nøgleudveksling"
+msgstr[1] "{n} forespørgsler mere uden logget nøgleudveksling"
 
 #. Used in the browser
 #, python-brace-format
@@ -19790,6 +22121,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} forespørgsel i en TLS-profilkonflikt"
+msgstr[1] "{n} forespørgsler i en TLS-profilkonflikt"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -19800,6 +22138,15 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} forespørgsler returnerede {code} {lgStatusName}. Klik for at filtrere "
 "loglisten."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] ""
+"{n} forespørgsel med en nøgleudveksling, Traefik Manager ikke kender"
+msgstr[1] ""
+"{n} forespørgsler med en nøgleudveksling, Traefik Manager ikke kender"
 
 #. Used in the browser
 #, python-brace-format
@@ -19894,6 +22241,17 @@ msgstr[1] "{n} scenarier"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] ""
+"{n} sekund tilbage. Uden svar går Traefik Manager tilbage af sig selv."
+msgstr[1] ""
+"{n} sekunder tilbage. Uden svar går Traefik Manager tilbage af sig selv."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} server"
 msgid_plural "{n} servers"
 msgstr[0] "{n} server"
@@ -19959,6 +22317,34 @@ msgid "{n} service: {details}"
 msgid_plural "{n} services: {details}"
 msgstr[0] "{n} service: {details}"
 msgstr[1] "{n} services: {details}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site also accepts older devices."
+msgid_plural "{n} sites also accept older devices."
+msgstr[0] "{n} site accepterer også ældre enheder."
+msgstr[1] "{n} sites accepterer også ældre enheder."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager also accept older devices."
+msgid_plural "{n} sites and Traefik Manager also accept older devices."
+msgstr[0] "{n} site og Traefik Manager accepterer også ældre enheder."
+msgstr[1] "{n} sites og Traefik Manager accepterer også ældre enheder."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager are post-quantum only."
+msgid_plural "{n} sites and Traefik Manager are post-quantum only."
+msgstr[0] "{n} site og Traefik Manager er kun post-kvante."
+msgstr[1] "{n} sites og Traefik Manager er kun post-kvante."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site is post-quantum only."
+msgid_plural "{n} sites are post-quantum only."
+msgstr[0] "{n} site er kun post-kvante."
+msgstr[1] "{n} sites er kun post-kvante."
 
 #. Used in the browser
 #, python-brace-format
@@ -20333,6 +22719,11 @@ msgstr[1] "{setting}: {n} intervaller"
 #, python-brace-format
 msgid "{severity} and above"
 msgstr "{severity} og derover"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{share} of the encrypted requests were post-quantum."
+msgstr "{share} af de krypterede anmodninger var post-kvante."
 
 #. Used in the browser
 #, python-brace-format

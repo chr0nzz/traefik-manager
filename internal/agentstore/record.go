@@ -8,6 +8,19 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 )
 
+const (
+	Link       = "pq_link"
+	LinkStrong = "require"
+	LinkAny    = "allow"
+)
+
+func LinkOf(v any) string {
+	if s, _ := v.(string); s == LinkStrong || s == LinkAny {
+		return s
+	}
+	return ""
+}
+
 const commitTemplate = "traefik-manager: {action} at {timestamp}"
 
 type fieldKind int
@@ -136,6 +149,13 @@ func (s *Store) parse(rec yamlrt.Map) (Agent, error) {
 		return Agent{}, err
 	}
 	add("provider_tabs_seen", seen)
+	if v, there := rec.Get(Link); there {
+		link := LinkOf(v)
+		if link == "" {
+			link = LinkStrong
+		}
+		add(Link, link)
+	}
 	return a, nil
 }
 

@@ -27,6 +27,7 @@ type EditResult struct {
 	LedgerAfter   yamlrt.Map
 	SaveDisabled  bool
 	SaveLedger    bool
+	LedgerFirst   bool
 	Deleted       string
 	Saved         string
 	Edited        bool

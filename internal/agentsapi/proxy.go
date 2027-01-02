@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"reflect"
@@ -50,6 +51,9 @@ type proxied struct {
 	target agentproxy.Target
 	after  func()
 	warned []*i18n.Spec
+
+	unchecked string
+	version   func() string
 }
 
 func (r proxyRoute) SignedInBodyLimit() int { return maxProxyBody }
@@ -135,7 +139,11 @@ func (r proxyRoute) Decide(c *gate.Call) bool {
 			st.after()
 		}
 	})
+	st.version = r.a.versionOnce(c, st)
 	if st.target.ChangesConfig() && !st.target.Restart() {
+		if method == http.MethodPost && len(st.sentCurves()) > 0 {
+			st.version()
+		}
 		unlock, err := fileio.EditLockWithin(c.Request().Context(), r.a.Settings.Path, "config:agent:"+st.agent.ID, routesapi.EditWait)
 		if err != nil {
 			return c.RefuseWith(routesapi.Busy(c, err))
@@ -201,6 +209,22 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 			return *r
 		}
 	}
+	if method == http.MethodPost {
+		if r := a.guardCurves(ctx, c, st); r != nil {
+			a.Limits.GiveBack(slot)
+			return *r
+		}
+	}
+	way := a.keptWay(ctx, c, st, method)
+	var notes []string
+	whole := way != nil && method == http.MethodPost && st.target.ConfigFiles()
+	if whole {
+		var no *gate.Reply
+		if notes, no = a.guardWrite(ctx, c, st, way); no != nil {
+			a.Limits.GiveBack(slot)
+			return *no
+		}
+	}
 	req := st.agent.Request(method, "", st.raw)
 	req.URL, req.MaxBody = st.target.URL, maxProxyAnswer
 	if method != http.MethodGet {
@@ -209,7 +233,18 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if !st.json {
 		delete(req.Header, "Content-Type")
 	}
-	resp, err := a.Reach.Send(ctx, req)
+	send := a.Reach.Send
+	if method == http.MethodGet && st.target.AccessLog() {
+		send = func(ctx context.Context, req *reach.Request) (*reach.Response, error) {
+			resp, release, err := a.logs.send(ctx, a.Reach, st.agent.ID, req)
+			c.OnDone(release)
+			return resp, err
+		}
+	}
+	resp, err := send(ctx, req)
+	if errors.Is(err, reach.ErrBusy) {
+		return routesapi.Busy(c, err)
+	}
 	if err != nil {
 		a.Limits.GiveBack(slot)
 		return sendFailed(c, st.agent, err, tr(c, "Cannot reach agent - check URL and network"))
@@ -225,8 +260,21 @@ func (r proxyRoute) Serve(c *gate.Call) gate.Reply {
 	if r := a.guardRead(ctx, c, st, method, resp); r != nil {
 		return *r
 	}
+	if r := a.countForOldAgent(ctx, c, st, method, resp); r != nil {
+		return *r
+	}
 	if named != "" && method == http.MethodGet && otherRoute(resp, named) {
 		return typeUnsupported(c, st)
+	}
+	if whole && resp.Status < 400 {
+		a.addNotes(resp, notes)
+	} else if way != nil && !whole {
+		if r := a.guardWritten(ctx, c, st, way, resp); r != nil {
+			return *r
+		}
+	}
+	if way != nil && resp.Status < 400 && a.NoteKept != nil {
+		a.NoteKept(c, st.agent.ID, way.keep)
 	}
 	a.countRestart(c, method, scope, slot, certs, resp)
 	if a.AutoPush != nil && resp.Status < 400 && method != http.MethodGet && method != http.MethodPatch && pushes(st.path) {
@@ -324,8 +372,8 @@ func (a *API) passOn(c *gate.Call, st *proxied, resp *reach.Response) gate.Reply
 		return answer(status, map[string]any{"ok": false, "error": tr(c, "the agent answered HTTP %(status)s", p("status", int64(resp.Status)))})
 	}
 	body := localized(c, resp.Body)
-	if c.Request().Method == http.MethodPost && st.path == "/api/static" && resp.Status < 400 {
-		body = withWarnings(c, body, st.warned)
+	if c.Request().Method == http.MethodPost && resp.Status < 400 {
+		body = withWarnings(c, body, st)
 	}
 	reply := gate.Reply{Status: resp.Status, Ctype: "application/json", Body: body, Header: http.Header{}}
 	for _, name := range passedHeaders {
@@ -361,17 +409,20 @@ func (a *API) checkStatic(st *proxied) {
 	}
 }
 
-func withWarnings(c *gate.Call, body []byte, warned []*i18n.Spec) []byte {
-	if len(warned) == 0 {
+func withWarnings(c *gate.Call, body []byte, st *proxied) []byte {
+	if len(st.warned) == 0 && st.unchecked == "" {
 		return body
 	}
 	reply, ok := decoded(body)
 	if done, _ := reply.Get("ok"); !ok || done != true {
 		return body
 	}
-	list := make([]any, len(warned))
-	for i, w := range warned {
+	list := make([]any, len(st.warned))
+	for i, w := range st.warned {
 		list[i] = i18n.Render(w, c.T())
+	}
+	if st.unchecked != "" {
+		list = append(list, st.unchecked)
 	}
 	return []byte(notify.PyJSONDump(set(reply, "warnings", list)))
 }

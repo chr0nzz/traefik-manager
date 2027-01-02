@@ -1,0 +1,26 @@
+[
+ {
+  "at": 216,
+  "is": {
+   "caller": "session",
+   "path": "/api/agents/a1",
+   "request": "update-url-9",
+   "setting": "normal"
+  },
+  "list": "cases",
+  "v2": {
+   "resp_body": "{\"link_note\":\"The new address did not answer. Traefik Manager looks at it again by itself\",\"ok\":true,\"pq_link\":\"\"}\n",
+   "sent": [
+    {
+     "body": null,
+     "headers": {},
+     "method": "GET",
+     "timeout": 5,
+     "url": "https://h:1/p/health",
+     "verify": true
+    }
+   ]
+  },
+  "why": "a new HTTPS address is looked at without the key before it is saved, and the answer says what was found"
+ }
+]

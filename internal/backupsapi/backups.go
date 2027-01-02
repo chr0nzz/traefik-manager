@@ -14,6 +14,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/pypath"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/yamlrt"
 	"go.yaml.in/yaml/v3"
@@ -392,6 +393,8 @@ func (a *API) restore(c *gate.Call) (serve, bool) {
 		if _, err := a.backupIf(c, plan.place, plan.target, refused); err != nil {
 			return fail(err)
 		}
+		was := hostTexts(plan.place.list.Paths)
+		live, hosts := a.keptWay(c, "")
 		if err := fileio.WriteThroughIf(plan.target, data, refused, c.Info()); err != nil {
 			return fail(err)
 		}
@@ -402,6 +405,9 @@ func (a *API) restore(c *gate.Call) (serve, bool) {
 			c.Warn().Printf("The restored %s cannot be used by Traefik: %s", configpaths.Basename(plan.target), i18n.Render(problem, i18n.Null))
 			a.note("warning", problem)
 			body["warning"] = tr(c, problem)
+		}
+		for _, note := range routes.WayAfterRestore(c.Request().Context(), c.T(), was, hostTexts(plan.place.list.Paths), live, hosts) {
+			addWarning(body, note)
 		}
 		return answer(200, body)
 	}, true

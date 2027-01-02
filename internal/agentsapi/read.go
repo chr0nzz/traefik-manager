@@ -36,7 +36,7 @@ func (a *API) health(c *gate.Call) (gate.Reply, bool) {
 		return notFound(c), true
 	}
 	start := c.Now()
-	resp, err := a.Reach.Send(c.Request().Context(), &reach.Request{Method: "GET", URL: ag.URL + "/health", Timeout: healthTimeout, Open: true, MaxBody: maxHealthAnswer})
+	resp, err := a.Reach.Send(c.Request().Context(), healthRequest(ag.URL))
 	if err != nil {
 		return answer(200, map[string]any{"ok": false, "latency_ms": int64(-1), "error": tlsOr(c, err, func() string { return reach.FailureText(err, ag.URL, c.T()) })}), true
 	}
@@ -55,7 +55,19 @@ func (a *API) health(c *gate.Call) (gate.Reply, bool) {
 			version = plain(got)
 		}
 	}
-	return answer(200, map[string]any{"ok": resp.Status == 200, "latency_ms": ms, "version": version, "status": int64(resp.Status)}), true
+	out := map[string]any{"ok": resp.Status == 200, "latency_ms": ms, "version": version, "status": int64(resp.Status)}
+	if strings.HasPrefix(ag.URL, "https://") {
+		if set := a.linkSetting(id); set != "" {
+			out["pq_link"] = set
+		}
+		if resp.TLS != nil {
+			out["link"], out["curve"] = linkState(resp), resp.Curve()
+		}
+		if ag.Strong && !resp.Strong() {
+			out["ok"], out["reason"], out["error"] = false, agentcfg.LinkRefused, i18n.Render(agentcfg.LinkText, c.T())
+		}
+	}
+	return answer(200, out), true
 }
 
 func notJSON(c *gate.Call, body []byte) string {
@@ -74,6 +86,9 @@ func tlsOr(c *gate.Call, err error, other func() string) string {
 
 func unreachable(c *gate.Call, ag *agentcfg.Agent, err error, fallback string) string {
 	return tlsOr(c, err, func() string {
+		if reach.IsNotStrong(err) {
+			return i18n.Render(agentcfg.LinkText, c.T())
+		}
 		if reason := reach.FailureReason(err, ag.URL); reason != nil {
 			return tr(c, "Cannot reach agent (%(reason)s)", p("reason", reason))
 		}
@@ -85,7 +100,11 @@ func sendFailed(c *gate.Call, ag *agentcfg.Agent, err error, fallback string) ga
 	if reach.Kind(err) == "read_timeout" {
 		return answer(504, map[string]any{"error": tr(c, "Agent timed out")})
 	}
-	return answer(502, map[string]any{"error": unreachable(c, ag, err, fallback)})
+	out := map[string]any{"error": unreachable(c, ag, err, fallback)}
+	if reach.IsNotStrong(err) {
+		out["reason"] = agentcfg.LinkRefused
+	}
+	return answer(502, out)
 }
 
 func (a *API) certResolvers(c *gate.Call) (gate.Reply, bool) {

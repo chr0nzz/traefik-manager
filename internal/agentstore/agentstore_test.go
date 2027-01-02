@@ -329,3 +329,14 @@ func TestLoadedAgentsAreCopies(t *testing.T) {
 		got[0].Set("name", "changed")
 	}
 }
+
+func TestADamagedLinkSettingIsTheStrictOne(t *testing.T) {
+	for text, want := range map[string]string{"require": LinkStrong, "allow": LinkAny, "REQUIRE": LinkStrong, "true": LinkStrong, "\"\"": LinkStrong, "": LinkStrong, "[allow]": LinkStrong} {
+		b := newBox(t)
+		os.WriteFile(b.Path, []byte("agents:\n- {id: a1, name: n, url: 'https://a'}\n- {id: a2, name: m, url: 'https://b', pq_link: "+text+"}\n"), 0o600)
+		list, err := b.Load()
+		if err != nil || len(list) != 2 || list[0].Get(Link) != nil || list[1].Text(Link) != want {
+			t.Errorf("%q: %v %v", text, err, list)
+		}
+	}
+}

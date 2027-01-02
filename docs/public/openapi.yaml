@@ -187,6 +187,7 @@ components:
       properties:
         ok: { type: boolean, example: true }
         reauth_required: { type: boolean }
+        warnings: { type: array, items: { type: string }, description: "Things to check, for example curve names that could not be checked." }
 
     SuccessResponse:
       type: object
@@ -199,6 +200,20 @@ components:
         ok: { type: boolean, example: false }
         message: { type: string, example: "Something went wrong" }
         error: { type: string }
+
+    NameList:
+      type: object
+      properties:
+        list: { type: array, maxItems: 50, items: { type: string } }
+        all: { type: integer, description: How many there are. }
+
+    PqCounts:
+      type: object
+      properties:
+        pq: { type: integer, description: Requests with a post-quantum key exchange. }
+        classic: { type: integer }
+        other: { type: integer, description: Requests with a key exchange TM does not know. }
+        without: { type: integer, description: TLS requests without a key exchange in the log. }
 
     RouteOverride:
       type: object
@@ -359,6 +374,7 @@ components:
         url: { type: string, example: "https://agent.example.com:8090", description: "Base URL of the agent, no trailing slash." }
         api_key: { type: string, example: "***", description: "Always redacted. The raw key is returned once, on create and on rotate." }
         created_at: { type: string, format: date-time }
+        pq_link: { type: string, enum: [require, allow], description: "`require`: the key is only sent over post-quantum encryption, needs an https:// address. Not there while it is not decided." }
         install_method: { type: string, enum: [cli, manual], description: "How the agent was added: the tm CLI install, or the manual compose generator." }
         traefik_api_url: { type: string, example: "http://traefik:8080" }
         traefik_api_user: { type: string, description: "Username for a Traefik API behind basic auth." }
@@ -430,6 +446,7 @@ components:
         layoutMode: { type: string, enum: [fluid, fixed], default: fluid }
         logLines: { type: integer, description: "One of log_line_steps." }
         pqLines: { type: integer, description: "One of log_line_steps." }
+        pqWhole: { type: boolean, description: The Post-quantum card counts the whole log. }
         statBarScope: { type: string, enum: [all, dashboard], default: all }
         dashPodDensity: { type: string, enum: [list, icons], default: list }
         staticPlacement: { type: string, enum: ["off", settings, tab] }
@@ -509,6 +526,9 @@ components:
         parents: { type: array, items: { type: string }, description: "Composite services still using the service, on a 409." }
         externalUsers: { type: array, description: "Routers from other providers still using the object, on a 409." }
         opens: { type: array, items: { type: string }, description: "Routes that lose their sign-in or allow list when the middleware is deleted, on a 409." }
+        mayOpen: { type: array, items: { type: string }, description: "Routes that may lose their sign-in when the middleware is deleted, on a 409: a plugin, or a chain with a middleware that is not in the config files." }
+        definedIn: { type: array, items: { type: string }, description: "Other config files that define the same middleware, on a 409 with needsConfirm." }
+        keptBy: { type: array, items: { type: string }, description: "Routes, chains and entry points that use the other definition afterwards, on a 409 with needsConfirm." }
         warning: { type: string, description: "The same as a sentence." }
         latency_ms: { type: [integer, "null"], description: "Reachability checks only." }
 
@@ -1090,6 +1110,36 @@ paths:
         "502": { $ref: "#/components/responses/BadGateway" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/traefik/curves:
+    get:
+      tags: [Traefik]
+      summary: Accepted curve names
+      description: What the Traefik of a server accepts in curvePreferences, from its version.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: Accepted names
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  known: { type: boolean, description: False when the version of Traefik is not known. The lists are then empty. }
+                  version: { type: string, example: "3.8.3" }
+                  accepted: { type: array, items: { type: string }, description: Post-quantum names. The lower case spelling works too. }
+                  strict: { type: array, items: { type: string }, description: Names the preset for post-quantum only writes. }
+                  classic: { type: array, items: { type: string }, description: Other names, accepted by every version. }
+                  default: { type: boolean, description: Offers post-quantum without curvePreferences. }
+                  warns: { type: boolean, description: Logs a warning for profiles that are not post-quantum only. }
+                  logsCurve: { type: boolean, description: Writes TLSCurve to the JSON access log. }
+                  newer: { type: boolean, description: Newer than the last version TM knows. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+
   /api/traefik/version:
     get:
       tags: [Traefik]
@@ -1378,6 +1428,93 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "400": { $ref: "#/components/responses/BadRequest" }
 
+  /api/logs/pq:
+    get:
+      tags: [Traefik]
+      summary: Count of the key exchanges
+      description: Counts post-quantum and classic key exchanges in the access log. Holds no addresses, paths or headers. The first call reads up to 1 GiB or 3 seconds from the end of the file, later calls only new lines.
+      parameters:
+        - name: lines
+          in: query
+          description: Count only the last lines. Omit it for the whole log.
+          schema: { type: integer, minimum: 1, maximum: 50000 }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: The count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/PqCounts"
+                  - type: object
+                    properties:
+                      ok: { type: boolean }
+                      known: { type: boolean, description: False when no request with a key exchange was found. }
+                      reason: { type: string, enum: ["", no_path, unreadable, not_json, too_old, no_field, no_requests, no_tls] }
+                      version: { type: string, description: The version of Traefik, with too_old and no_field when it is known. }
+                      source: { type: string, enum: [log, lines], description: lines when an older agent sent its last lines. }
+                      whole: { type: boolean, description: The file was read from its start. }
+                      stopped: { type: string, enum: ["", size, time], description: The limit that kept older lines out. }
+                      rotated: { type: boolean, description: Older files of this log lie next to it. They are not read. }
+                      start: { type: string, nullable: true, description: Time of the first line read, of any kind. }
+                      behind: { type: boolean, description: More new lines than one call reads. }
+                      read: { type: integer, description: Bytes counted. }
+                      size: { type: integer, description: Bytes of the file. }
+                      from: { type: [string, "null"], format: date-time }
+                      to: { type: [string, "null"], format: date-time }
+                      lines: { type: integer }
+                      broken: { type: integer }
+                      notJson: { type: integer }
+                      plain: { type: integer, description: Requests without TLS. }
+                      unclear: { type: integer, description: JSON lines without the TLS fields. }
+                      older: { type: integer, description: Lines without a key exchange before the first one that has it. }
+                      later: { type: integer, description: Lines without a key exchange after the first one that has it. }
+                      stray: { $ref: "#/components/schemas/PqCounts" }
+                      left: { $ref: "#/components/schemas/PqCounts" }
+                      bots: { type: integer, description: "Requests from the internet that look like scanners. They are part of the other numbers." }
+                      strayHome: { type: integer, description: Requests to no route that did not come from the internet. }
+                      search: { type: integer, description: Requests of search engines without post-quantum encryption. }
+                      days:
+                        type: array
+                        description: The newest 90 days with requests that have a key exchange, in UTC, without requests to no route.
+                        items:
+                          type: object
+                          properties:
+                            day: { type: string }
+                            pq: { type: integer }
+                            classic: { type: integer }
+                            other: { type: integer }
+                            first: { type: string, nullable: true }
+                            last: { type: string, nullable: true }
+                      rest: { $ref: "#/components/schemas/PqCounts" }
+                      routers:
+                        type: array
+                        maxItems: 500
+                        items:
+                          allOf:
+                            - $ref: "#/components/schemas/PqCounts"
+                            - type: object
+                              properties:
+                                router: { type: string }
+                                entryPoint: { type: string }
+                                conflicted: { type: integer, description: Requests logged under the name Traefik gives a router whose host has two TLS profiles. }
+                                first: { type: [string, "null"], format: date-time }
+                                last: { type: [string, "null"], format: date-time }
+                                lastClassic: { type: [string, "null"], format: date-time }
+                      curves:
+                        type: array
+                        maxItems: 32
+                        items:
+                          type: object
+                          properties:
+                            name: { type: string }
+                            n: { type: integer }
+                            pq: { type: boolean }
+                            known: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
   # ─── Routes & Middlewares ─────────────────────────────────────────────────
 
   /api/configs:
@@ -1582,7 +1719,7 @@ paths:
           description: Success
           content:
             application/json:
-              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}} }
+              schema: { type: object, properties: {message: {type: string}, ok: {type: boolean}, warnings: {type: array, items: {type: string}}} }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Another route of the same protocol already uses that name; several routes have this ID and the type or the file is needed; on a move another route uses a service with that name, or a config file cannot be edited safely. `code` and `params` name the file, the line and the reason, content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}} }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -2536,10 +2673,305 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+                  warnings: { type: array, items: { type: string }, description: Things to check, for example curve names that could not be checked. }
         "403": { $ref: "#/components/responses/Forbidden" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/way/{token}:
+    get:
+      tags: [TLS Options]
+      summary: Answer the test of the way
+      description: Traefik Manager uses it to test its own address. The value can only be computed by the Traefik Manager that gave the token.
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }
+      responses:
+        "200":
+          description: The answer for this token
+          content:
+            application/json:
+              schema: { type: object, properties: { way: { type: string } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/post-quantum-only:
+    get:
+      tags: [TLS Options]
+      summary: State of post-quantum only
+      description: Says whether one server refuses devices without post-quantum encryption, and which sites accept older devices. Changes nothing.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+        - { name: hostname, in: query, schema: { type: string }, description: Name under which you open Traefik Manager. The host of the request is always used. }
+        - { name: port, in: query, schema: { type: string }, description: Port under which you open Traefik Manager. }
+        - { name: after, in: query, schema: { type: string, enum: ["1"] }, description: "`1` only asks Traefik about the last change" }
+        - { name: mark, in: query, schema: { type: string }, description: "`new` gives a mark, a mark is used up by asking with it" }
+        - { name: curve, in: query, schema: { type: string }, description: What the access log says about the request with this mark }
+        - { name: lang, in: query, schema: { type: string }, description: Language of the texts, for example `de` }
+      responses:
+        "200":
+          description: The state, or the answer to `after`, `mark` or `curve`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  state: { type: string, enum: ["off", "on", changed, by_hand] }
+                  left: { type: integer, description: Seconds until Traefik Manager goes back by itself. }
+                  more: { type: boolean, description: The longer time was used already. }
+                  late: { type: boolean, description: "The time is over, and Traefik Manager could not go back yet." }
+                  wait: { type: boolean, description: "The sites that accept older devices are ready, nothing is post-quantum only yet." }
+                  went: { type: string, enum: ["", auto, changed] }
+                  tmStays: { type: boolean, description: "The last change was taken back, but Traefik Manager accepts older devices since then." }
+                  undo: { type: boolean, description: "Not finished, Traefik Manager goes back by itself." }
+                  profile: { type: string, description: The TLS profile for older devices. }
+                  defined: { type: boolean, description: The profile exists already. }
+                  reopened: { type: boolean, description: "With `wait`: all sites accept older devices until the next step, or until Traefik Manager goes back by itself." }
+                  strict: { type: integer }
+                  open: { type: integer }
+                  rows:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        hosts: { type: array, items: { type: string } }
+                        state: { type: string, enum: [open, default, strict] }
+                        can: { type: boolean, description: Traefik Manager can change this site. }
+                        keep: { type: boolean, description: "What is in place or was chosen, a proposal only before the first choice." }
+                        listed: { type: boolean }
+                        signIn: { type: boolean }
+                        maySignIn: { type: boolean, description: Perhaps a sign-in page. }
+                        why: { type: string }
+                        label: { type: string }
+                        profile: { type: string }
+                        seen: { type: array, items: { type: object, properties: { device: { type: string }, home: { type: boolean }, ago: { type: integer, description: Days. } } } }
+                  tm:
+                    type: object
+                    properties:
+                      state: { type: string, enum: [none, open, keep, blocked] }
+                      hosts: { type: array, items: { type: string } }
+                      routes: { type: array, items: { type: string } }
+                      label: { type: string }
+                      why: { type: string }
+                      strict: { type: boolean }
+                      can: { type: boolean }
+                      no: { type: string, description: Why this cannot be changed. }
+                  here: { type: boolean, description: The address in use is served by this Traefik. }
+                  prove: { type: boolean, description: Confirming needs a mark from a browser with post-quantum encryption. }
+                  offer: { type: boolean }
+                  reasons: { type: array, items: { type: object, properties: { code: { type: string }, text: { type: string } } } }
+                  names: { type: array, items: { type: string } }
+                  link: { type: string, description: Host of the agent when it is reached through the Traefik that would change. }
+                  errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
+                  counted:
+                    type: object
+                    properties:
+                      known: { type: boolean }
+                      filling: { type: boolean }
+                      reason: { type: string }
+                      from: { type: string }
+                      days: { type: integer }
+                      requests: { type: integer }
+                      classic: { type: integer }
+                      bots: { type: integer }
+                      names: { type: boolean, description: The log holds the User-Agent header. }
+                  idle: { type: integer, description: Seconds until Traefik ends a silent connection. }
+                  profiles: { type: boolean, description: Sites have a TLS profile that can be cleaned up. }
+                  mark: { type: string }
+                  browser: { type: string, enum: [pq, classic, unknown] }
+                  after:
+                    type: object
+                    description: Only with `after=1`.
+                    properties:
+                      known: { type: boolean, description: Traefik answered. }
+                      errors: { type: array, items: { type: object, properties: { router: { type: string }, error: { type: string } } } }
+                      classic: { type: string, enum: [accepted, refused, unknown], description: A handshake without post-quantum encryption. Host only. }
+                      pq: { type: string, enum: [accepted, refused, unknown] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      tags: [TLS Options]
+      summary: One step of post-quantum only
+      description: "`look` shows the change, `prepare` gives the sites that accept older devices their TLS profile, `on` tests them and switches all others, `confirm` keeps it. Without `confirm` Traefik Manager goes back after 60 seconds. `409` with a `code` when it is not possible or not confirmed: nothing was changed then."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [do]
+              properties:
+                server: { type: string, description: Agent id. Empty for the Host. }
+                do: { type: string, enum: [look, prepare, "on", confirm, more, back, "off", unkeep] }
+                open: { type: array, items: { type: string }, description: "Sites that accept older devices, ids from `rows`" }
+                port: { type: string }
+                hostname: { type: string }
+                seen: { type: string, description: "From `look`, for `prepare` and `on`" }
+                mark: { type: string, description: "For `confirm` when `prove` is true" }
+                lockout: { type: boolean, description: "Older devices cannot reach Traefik Manager, and that is accepted." }
+                anyway: { type: boolean, description: Do not test the sites first. }
+                tmStrict: { type: boolean, description: "Traefik Manager refuses older devices too. `on` then needs `mark`." }
+                force: { type: boolean, description: Turn off although the profile was not written by Traefik Manager. }
+      responses:
+        "200":
+          description: "Done, or with `look` the change"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tmStays: { type: boolean, description: "With `back`: Traefik Manager accepts older devices since this change." }
+                  lost: { type: array, items: { type: string }, description: "With `off` and `unkeep`: sites that did not get their own TLS profile back, as `name (profile)`." }
+                  lostText: { type: string, description: The sentence about them. }
+                  ok: { type: boolean }
+                  did: { type: string }
+                  next: { type: boolean, description: Other sites still have to become post-quantum only. }
+                  changed: { type: boolean, description: "Somebody changed the files, so not everything could go back." }
+                  file: { type: string }
+                  folder: { type: string }
+                  made: { type: boolean, description: The profile default would be new. }
+                  strict: { type: integer }
+                  open: { type: array, items: { type: string } }
+                  "on": { type: boolean }
+                  tick: { type: boolean, description: "`lockout` is needed." }
+                  opens: { type: array, items: { type: string }, description: Names of the sites that will accept older devices. }
+                  closes: { type: array, items: { type: string }, description: Names of the sites that become post-quantum only. }
+                  merged: { type: array, items: { type: string }, description: "Routes that move from `tm-compatible` to `profile`." }
+                  profile: { type: string }
+                  instead: { type: string, description: "Why `profile` is not `compatible`." }
+                  reopens: { type: boolean, description: All sites accept older devices between `prepare` and `on`. }
+                  moved: { type: boolean, description: The TLS profile of Traefik Manager changed. }
+                  seen: { type: string }
+                  changes: { type: array, items: { type: object, properties: { file: { type: string }, lines: { type: array, items: { type: object, properties: { kind: { type: string, enum: ["+", "-", " ", gap] }, text: { type: string } } } } } } }
+                  idle: { type: integer }
+                  here: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/readiness:
+    get:
+      tags: [TLS Options]
+      summary: Check for post-quantum only
+      description: Says whether a server could accept only post-quantum encryption without locking anybody out. Changes nothing.
+      parameters:
+        - { name: server, in: query, schema: { type: string }, description: Agent id. Omit it for the Host. }
+        - { name: lang, in: query, schema: { type: string }, description: Language of the texts, for example `de` }
+      responses:
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "200":
+          description: The result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  result: { type: string, enum: [ready, unused_routes, not_ready, cannot_tell] }
+                  reasons:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        text: { type: string }
+                        stops: { type: boolean, description: Something is known to break. }
+                        routers: { $ref: "#/components/schemas/NameList" }
+                  notes:
+                    type: array
+                    description: What the result does not cover. They do not change it.
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, enum: [static, strict, bots, bots_before, no_route, search, curve_names, entrypoints, part, older] }
+                        text: { type: string }
+                        since: { type: string }
+                  stray:
+                    type: object
+                    description: Requests that matched no route. They do not decide.
+                    properties:
+                      requests: { type: integer }
+                      classic: { type: integer }
+                  version:
+                    type: object
+                    properties:
+                      version: { type: string }
+                      known: { type: boolean }
+                      default: { type: boolean }
+                      strict: { type: array, items: { type: string } }
+                      logsCurve: { type: boolean }
+                  period:
+                    type: object
+                    properties:
+                      from: { type: string, description: "Start of the whole period: a date when it begins with a saved day, else a time." }
+                      to: { type: string }
+                      days: { type: integer }
+                      requests: { type: integer }
+                      pq: { type: integer }
+                      classic: { type: integer }
+                      source: { type: string }
+                  profiles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        file: { type: string }
+                        state: { type: string, enum: [strict, preferred, classic, default, refused, unknown] }
+                        routes: { $ref: "#/components/schemas/NameList" }
+                        clientCerts: { type: boolean }
+                        own: { type: boolean, description: Defined in the config files. }
+                  conflicts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        host: { type: string }
+                        entryPoint: { type: string }
+                        routes: { type: array, items: { type: object, properties: { router: { type: string }, profile: { type: string } } } }
+                  classic:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        router: { type: string }
+                        entryPoint: { type: string }
+                        classic: { type: integer }
+                        requests: { type: integer }
+                        lastClassic: { type: string }
+                  quiet: { $ref: "#/components/schemas/NameList" }
+                  hidden:
+                    type: object
+                    properties:
+                      tcp: { $ref: "#/components/schemas/NameList" }
+                      unlogged: { $ref: "#/components/schemas/NameList" }
+                      passthrough: { $ref: "#/components/schemas/NameList" }
+                  backends:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, description: Empty for the default transport of the static config. }
+                        kind: { type: string, enum: [http, tcp] }
+                        file: { type: string }
+                        state: { type: string }
+                  clients:
+                    type: object
+                    properties:
+                      checked: { type: string, format: date }
+                      list: { type: array, items: { type: object, properties: { name: { type: string }, since: { type: string }, source: { type: string } } } }
+                  limits: { type: object, properties: { days: { type: integer }, requests: { type: integer }, perRoute: { type: integer } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/BadGateway" }
 
   /api/tls-options/{name}:
     delete:
@@ -3060,7 +3492,7 @@ paths:
         "413": { $ref: "#/components/responses/TooLarge" }
         "503": { $ref: "#/components/responses/Unavailable" }
         "200":
-          description: Saved. `warnings` is present when an HTTP/3 entrypoint and a `/udp` entrypoint share a UDP port, which Traefik will not start with.
+          description: Saved. `warnings` is present when an HTTP/3 entrypoint and a `/udp` entrypoint share a UDP port, which Traefik will not start with, or when new curve names could not be checked because the version of Traefik is not known.
           content:
             application/json:
               schema:
@@ -3406,7 +3838,7 @@ paths:
                     current_api_key:
                       type: string
                       writeOnly: true
-                      description: The agent's current API key. Required only when `url` changes, never stored.
+                      description: The agent's current API key. Required only when `url` changes, never stored. A new `url` that offers less than `pq_link` `require` is answered with 409 and `code` `weaker_link`, and nothing is changed. Send `pq_link` `allow` with it to accept that.
       responses:
         "409": { $ref: "#/components/responses/Conflict" }
         "413": { $ref: "#/components/responses/TooLarge" }
@@ -3420,6 +3852,8 @@ paths:
                 properties:
                   ok: { type: boolean }
                   agent: { $ref: "#/components/schemas/Agent" }
+                  pq_link: { type: string, description: "Only with a new `url`: what Traefik Manager decided for it, empty when the address did not answer." }
+                  link_note: { type: string, description: The sentence about it. }
         "400":
           description: Empty name, a URL with no http/https scheme or no host, or a branch already in use by the Host or another agent
           content:
@@ -3451,6 +3885,11 @@ paths:
         clone and that agent's disabled-route and managed-middleware entries in
         `manager.yml`. Idempotent: an unknown id also returns 200. The agent itself keeps
         running; stop it separately. Needs a confirmation, sent as a JSON body.
+
+        While a change to post-quantum only waits for its answer on this agent, the
+        answer is 409 with `code` `pq_waiting`, `seconds` and `may_force`. With
+        `may_force` true the agent is out of reach, and the same call with `force` true
+        removes it. The change then stays as it is there.
       parameters:
         - name: agent_id
           in: path
@@ -3499,7 +3938,11 @@ paths:
                   latency_ms: { type: integer, description: "Round trip in ms, or -1 when unreachable.", example: 34 }
                   version: { type: string, description: "Agent version, when it answered." }
                   status: { type: integer, description: "HTTP status from the agent." }
+                  pq_link: { type: string, enum: [require, allow], description: "Only with an https:// address: the setting of this agent. Not there while it is not decided." }
                   error: { type: string, description: "Present only on failure." }
+                  link: { type: string, enum: [pq, classic], description: "What this connection used. Only for https:// addresses." }
+                  curve: { type: string, example: X25519MLKEM768 }
+                  reason: { type: string, enum: [not_post_quantum], description: The agent is post-quantum only and its address is not. }
         "404":
           description: Agent not found
 
@@ -4136,6 +4579,7 @@ paths:
                   enabled: { type: boolean }
                   interval: { type: integer }
                   checked_at: { type: [integer, "null"] }
+                  link: { type: string, enum: [refused], description: "Only with `agent_id`, when the last check found that the address of this agent no longer offers the post-quantum encryption it must have." }
                   routes:
                     type: object
                     additionalProperties:
@@ -4968,7 +5412,7 @@ paths:
                           properties:
                             count: { type: integer }
                             routes: { type: array, items: { type: string } }
-        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}} }
+        "200": { description: Saved, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}, warnings: {type: array, items: {type: string}}}}}} }
         "403": { $ref: "#/components/responses/Forbidden" }
 
   /api/mw/templates:

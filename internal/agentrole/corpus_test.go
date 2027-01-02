@@ -19,13 +19,15 @@ const absent = "(nothing)"
 
 var secrets = []string{agentcorpus.MainKey, "made-up:pass", "made-up-token", "made-up-password", "made-up-bouncer-key", "wrong-made-up", "an-extra-key-for-the-corpus"}
 
+const newInV2 = "GET /api/logs/pq"
+
 func TestTheCorpusKnowsTheRoutes(t *testing.T) {
 	a := within(t, t.TempDir())
 	have := []string{"GET /health"}
 	for _, r := range a.routes {
 		have = append(have, r.method+" "+r.path)
 	}
-	want := []string{}
+	want := []string{newInV2}
 	for _, r := range agentcorpus.Routes {
 		want = append(want, r.Method+" "+r.Path)
 	}

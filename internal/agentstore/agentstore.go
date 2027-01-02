@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -336,7 +337,7 @@ func (s *Store) keyRefused(err error) error {
 }
 
 func (s *Store) stored(a Agent) (yamlrt.Map, error) {
-	out := append(yamlrt.Map(nil), a.fields...)
+	out := slices.DeleteFunc(append(yamlrt.Map(nil), a.fields...), func(it yamlrt.Item) bool { return it.Key == Link && it.Value == "" })
 	for i, it := range out {
 		if !IsSecret(it.Key) {
 			continue

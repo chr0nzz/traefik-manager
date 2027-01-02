@@ -121,7 +121,23 @@ function _lgHydrate(c) {
     renderLogs();
 }
 
+window._lgServerChanged = function() {
+    _allLogLines = [];
+    _logParsed = [];
+    _lgLoadError = '';
+    _lgStamp = 0;
+    _logCountryFilter = '';
+    Object.keys(_logFacet).forEach(k => { _logFacet[k] = ''; });
+    const search = document.getElementById('logSearch');
+    if (search) search.value = '';
+    ['logStats', 'logsContent'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+    });
+};
+
 async function refreshLogs(silent) {
+    const server = _serverNow();
     const container = document.getElementById('logsContent');
     const stats = document.getElementById('logStats');
     if (!silent && tabCacheHydrate('logs', _lgHydrate)) silent = true;
@@ -129,6 +145,7 @@ async function refreshLogs(silent) {
     if (!silent) container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)"><i class="ph-light ph-spinner-gap text-4xl block mb-3 animate-spin opacity-40"></i><p>${th('Loading logs…')}</p></div>`;
     try {
         const logRes = await agentFetch(`/api/traefik/logs?lines=${_currentLogLines}`);
+        if (server !== _serverNow()) return;
         if (!logRes.ok) {
             if (stats) stats.style.display = 'none';
             _lgLoadError = await _errText(logRes, t('Failed to load logs'));
@@ -141,6 +158,7 @@ async function refreshLogs(silent) {
             return;
         }
         const res = await logRes.json();
+        if (server !== _serverNow()) return;
         if (res.error) {
             if (stats) stats.style.display = 'none';
             container.innerHTML = _emptyMountState({
@@ -166,14 +184,17 @@ async function refreshLogs(silent) {
         if (_geoEnabled && _geoAvailable) {
             await geoLookup(_logParsed.map(o => o.e && o.e.ip).filter(Boolean));
         }
+        if (server !== _serverNow()) return;
         _lgBind();
         renderLogs();
+        _lgPqLoad();
         _lgAutoSync();
         if (keepScroll) {
             const sc = _lgScrollEl();
             if (sc) sc.scrollTop = keepScroll;
         }
     } catch (err) {
+        if (server !== _serverNow()) return;
         if (stats) stats.style.display = 'none';
         _lgLoadError = _netErrText(err, t('Log request failed'));
         container.innerHTML = `<div class="text-center py-16" style="color:var(--muted)">
@@ -472,6 +493,7 @@ function _lgGo(spec) {
         _lgRevealList();
         return;
     }
+    if (p.ready) { pqReadyOpen(); return; }
     if (p.cfg) { switchTab('static'); return; }
     if (p.lines) {
         const n = Number(p.lines);
@@ -637,7 +659,7 @@ function _lgRow(r) {
         + (r.kind ? '<span class="lg-kind">' + _esc(r.kind) + '</span>' : '') + '</span>'
         + (r.bad || '<span class="lg-bad"></span>')
         + '<span class="lg-n">' + _sdNum(r.n) + '</span>'
-        + '<span class="lg-pct">' + tmDigits(r.pct) + '%</span></div>';
+        + '<span class="lg-pct">' + _esc(tmDigits(r.pct)) + '%</span></div>';
 }
 
 function _lgStrip(groups, aria, extraCls) {
@@ -717,7 +739,7 @@ function _lgRankBody(list, opts) {
     const total = opts.total || 1;
     const shown = list.slice(0, LG_ROW_CAP);
     const rows = shown.map(o => {
-        const pct = Math.round((o.n / total) * 100);
+        const pct = pctShort(o.n, total);
         const bad = o.err ? _lgFlag({
             tag: 'span', extra: 'lg-bad',
             cls: o.e5 ? 'd-bad' : 'd-warn',
@@ -737,7 +759,7 @@ function _lgRankBody(list, opts) {
             bad: bad,
             n: o.n,
             pct: pct,
-            tip: (o.err ? tn('{name}: {count} of {n} request in this window ({pct}%), {failed} failed.', '{name}: {count} of {n} requests in this window ({pct}%), {failed} failed.', total, { name: opts.tipName ? opts.tipName(o) : o.key, count: o.n, pct, failed: o.err })
+            tip: (opts.tip ? opts.tip(o) : o.err ? tn('{name}: {count} of {n} request in this window ({pct}%), {failed} failed.', '{name}: {count} of {n} requests in this window ({pct}%), {failed} failed.', total, { name: opts.tipName ? opts.tipName(o) : o.key, count: o.n, pct, failed: o.err })
                     : tn('{name}: {count} of {n} request in this window ({pct}%).', '{name}: {count} of {n} requests in this window ({pct}%).', total, { name: opts.tipName ? opts.tipName(o) : o.key, count: o.n, pct }))
                 + ' ' + t('Click to filter the log list.')
         });
@@ -906,6 +928,8 @@ function _lgEmptyVerdict(meta) {
         if (_logCountryFilter) bits.push(t('country {code}', { code: _logCountryFilter }));
         if (meta.q) bits.push(t('search "{query}"', { query: meta.q }));
         prose = tn('0 of the last {fetched} line are {bits}', '0 of the last {fetched} lines are {bits}', meta.fetched, { fetched: _sdNum(meta.fetched), bits: tmList(bits) });
+        const beyond = _lgPqBeyond();
+        if (beyond) prose = beyond;
         actions = _lgFlag({ cls: 'd-blue', ic: 'ph-bold ph-x', n: '', label: t('clear filters'), go: 'clear=all', tip: t('Clear every filter and the search box') })
             ;
         const wider = LG_LINE_STEPS.find(n => n > _currentLogLines);
@@ -1235,21 +1259,57 @@ function _lgClientsCard(rows, total) {
     });
 }
 
+function _lgPqRank(d) {
+    const m = new Map();
+    d.routers.filter(r => r && r.classic > 0 && r.router).forEach(r => {
+        const all = r.conflicted > 0 && r.conflicted >= r.pq + r.classic + r.other + r.without;
+        const key = all ? r.entryPoint + '-conflicted-' + r.router : String(r.router);
+        const o = m.get(key) || { key, name: String(r.router), n: 0, err: 0, conflicted: 0 };
+        o.n += Number(r.classic) || 0;
+        o.conflicted += Number(r.conflicted) || 0;
+        o.kind = o.conflicted ? t('conflict') : _lgProvider(o.name);
+        m.set(key, o);
+    });
+    return [...m.values()].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
+}
+
+function _lgPqLoadedNote() {
+    return tn('The number covers the whole log, the list only the last {n} line.', 'The number covers the whole log, the list only the last {n} lines.', _allLogLines.length, { n: _sdNum(_allLogLines.length) });
+}
+
+function _lgPqBeyond() {
+    const d = _logFacet.pq && typeof pqLogged === 'function' ? pqLogged(0) : null;
+    return d && Number(_logFacet.pq === 'classic' ? d.classic : d.pq) > 0 ? _lgPqLoadedNote() + ' ' + t('None of them matches.') : '';
+}
+
+function _lgPqLoad() {
+    if (typeof pqLogLoad !== 'function') return;
+    const before = pqLogged(0);
+    pqLogLoad(0).then(d => {
+        if (!d || d === before || !_allLogLines.length) return;
+        const top = (_lgScrollEl() || {}).scrollTop || 0;
+        renderLogs();
+        const list = _lgScrollEl();
+        if (list) list.scrollTop = top;
+    });
+}
+
 function _lgPqCard(rows, isJson) {
-    const share = pqShare(rows);
+    const whole = typeof pqLogged === 'function' && !_lgSelected() ? pqLogged(0) : null;
+    const share = whole ? pqShareOf(whole) : pqShare(rows);
     if (!share.tls) {
         const sel = _lgSelected();
         const withTls = rows.some(e => e.tls);
-        const note = sel
+        const note = whole ? pqReason(whole) : sel
             ? th('The requests selected right now carry no TLS curve. Clear the filters to measure the whole window.')
             : !isJson
                 ? th('Only the JSON access log records the key exchange. Set {accesslog_format_json} in the static config.', { accesslog_format_json: tmHtml(`<code>accessLog.format: json</code>`) })
                 : withTls
-                    ? th('These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on.', { tlscurve: tmHtml(`<code>TLSCurve</code>`) })
+                    ? th('These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from 3.8.3 on.', { tlscurve: tmHtml(`<code>TLSCurve</code>`) })
                     : th('No TLS request in this window.');
         return _lgCard({
             key: 'pq', cls: 'lg-blind', accent: 'var(--purple)', ic: 'ph-fill ph-shield-check', title: t('Post-quantum'),
-            go: sel ? 'clear=all' : (!isJson ? 'cfg=accesslog' : ''), goLabel: sel ? tc('button', 'Clear') : t('Static Config'),
+            go: sel ? 'clear=all' : ((whole ? ['not_json', 'no_field'].includes(whole.reason) : !isJson) ? 'cfg=accesslog' : ''), goLabel: sel ? tc('button', 'Clear') : t('Static Config'),
             goTip: sel ? t('Clear every filter and the search box') : t('Open the Static Config tab'),
             total: '-', flags: _lgOk(sel ? t('none in selection') : t('not logged'), 'ph-bold ph-info'),
             sub: _lgSub(th('share of TLS requests with a post-quantum key exchange')),
@@ -1261,25 +1321,31 @@ function _lgPqCard(rows, isJson) {
         ? [_lgFlag({ cls: 'd-warn', ic: 'ph-bold ph-shield-warning', n: share.classic, label: tc('label', 'classic'),
             phrase: b => thn('{n} classic', '{n} classic', share.classic, { n: b }),
             go: _lgSpec({ pq: 'classic' }),
-            tip: tn('{n} TLS request used a classic key exchange. Click to filter to them.', '{n} TLS requests used a classic key exchange. Click to filter to them.', share.classic, { n: _sdNum(share.classic) }) })]
+            tip: tn('{n} TLS request used a classic key exchange. Click to filter to them.', '{n} TLS requests used a classic key exchange. Click to filter to them.', share.classic, { n: _sdNum(share.classic) })
+                + (whole ? ' ' + _lgPqLoadedNote() : '') })]
+        : share.other
+        ? [_lgFlag({ cls: 'd-warn', ic: 'ph-bold ph-question', n: share.other, label: tc('label', 'not recognized'), go: '', tip: pqOtherTip(whole) })]
         : [_lgOk(t('all post-quantum'))];
-    const curves = _lgRank(rows.filter(e => e.tlsCurve), e => e.tlsCurve);
+    const curves = whole ? whole.curves.map(c => ({ key: String(c.name), n: Number(c.n) || 0 })) : _lgRank(rows.filter(e => e.tlsCurve), e => e.tlsCurve);
     const top = curves.slice().sort((a, b) => b.n - a.n)[0];
     const sub = _lgSub(th('{pq} of {tls} TLS requests', { pq: tmHtml('<b>' + _sdNum(share.pq) + '</b>'), tls: _sdNum(share.tls) }),
-        top ? _esc(top.key) : '');
-    const list = _lgRank(classicRows, e => e.router, e => _lgProvider(e.router));
+        (top ? _esc(top.key) : '') + (whole ? (top ? SD_SEP : '') + '<span title="' + _esc(pqPeriodTip(whole)) + '">' + _esc(pqPeriod(whole)) + '</span>' : ''));
+    const list = whole ? _lgPqRank(whole) : _lgRank(classicRows, e => e.router, e => _lgProvider(e.router));
     const built = list.length ? _lgRankBody(list, {
         total: share.tls, noun: 'routers',
         facet: o => ({ router: o.key, pq: 'classic' }),
-        label: o => _sdShort(o.key)
+        label: o => _sdShort(o.name || o.key),
+        tip: whole ? o => tn('{name}: {count} of {n} TLS request used a classic key exchange.', '{name}: {count} of {n} TLS requests used a classic key exchange.', share.tls, { name: o.name, count: _sdNum(o.n), n: _sdNum(share.tls) })
+            + (o.conflicted ? ' ' + t('Another router on the same host uses another TLS profile, so Traefik uses the default profile for both.') : '') : null
     }) : { body: '', tail: '' };
     return _lgCard({
         key: 'pq', accent: 'var(--purple)', ic: 'ph-fill ph-shield-check', title: t('Post-quantum'),
         health: share.classic ? 'warn' : 'up',
         go: share.classic ? _lgSpec({ pq: 'classic' }) : _lgSpec({ pq: 'pq' }), goLabel: share.classic ? t('Classic') : t('Show'),
         goTip: share.classic ? t('Filter the log list to requests with a classic key exchange') : t('Filter the log list to post-quantum requests'),
-        total: share.pct + '%', flags: flags.join(''), sub: sub,
-        body: built.body, tail: built.tail
+        total: _esc(share.text), flags: flags.join(''), sub: sub,
+        body: built.body, tail: built.tail,
+        foot: whole && _tabVisible('tls') ? _lgProv({ ic: 'ph-bold ph-shield-check', label: t('Who would be locked out by post-quantum only?'), n: '', go: 'ready=1', tip: t('Open the check in the TLS Options tab') }) : ''
     });
 }
 
@@ -1471,7 +1537,7 @@ function renderLogs() {
     const geoPanel = (geoOn && Object.keys(countryData).length) ? _geoPanelHtml('logGeo', countryData, _logCountryFilter, 'clearLogCountryFilter()') : '';
 
     const emptyTxt = (q || _logCountryFilter || _lgActiveFacets().length)
-        ? t('Nothing matches the active filters. Use the clear button in the panel above.')
+        ? _lgPqBeyond() || t('Nothing matches the active filters. Use the clear button in the panel above.')
         : (fetched ? t('No line in this window could be read as a log entry.') : t('No log lines in the fetched window.'));
     const capNote = shown.length < feed.length
         ? '<p class="lg-note">' + _esc(t('Showing the newest {shown} of {count} lines. Refine the filter to see older ones.', { shown: _sdNum(shown.length), count: _sdNum(feed.length) })) + '</p>'

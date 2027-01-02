@@ -187,7 +187,7 @@ func (a *API) findStale(c *gate.Call, st *servicesState) bool {
 	}
 	c.OnDone(release)
 	s, ok1 := a.readableSettings()
-	list, ok2 := configpaths.Current(a.paths())
+	list, ok2 := configpaths.Current(a.pathsNow())
 	if !ok1 || !ok2 {
 		return false
 	}

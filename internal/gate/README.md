@@ -128,7 +128,7 @@ The limits hold for bodies sent in chunks too.
 
 | File | |
 |---|---|
-| `testdata/requests.jsonl.gz` from `testdata/gen.py` | Every route in `policy.txt` with 20 callers and 17 settings files (7 that cannot be used), answered by v1 with the views stubbed. Go must give the same status, location, body, content type, `Vary` and cookie |
+| `testdata/requests.jsonl.gz` from `testdata/gen.py` | Every route in `policy.txt` that v1 has, with 20 callers and 17 settings files (7 that cannot be used), answered by v1 with the views stubbed. Go must give the same status, location, body, content type, `Vary` and cookie |
 | `testdata/settings.json` from `testdata/settings_gen.py` | `manager.yml` edge cases read like `_load_settings` |
 | `testdata/clientip.json` from `testdata/clientip_gen.py` | Client address like v1 `_TrustedProxyFix` (Werkzeug `ProxyFix`, `parse_list_header`) for peers, `X-Forwarded-For` values, `TRUSTED_PROXIES` and `PROXY_FIX_HOPS` |
 | `unit_test.go` | Bodies reach the handler intact, sessions nobody made, `BASE_PATH`, cookies, logs |

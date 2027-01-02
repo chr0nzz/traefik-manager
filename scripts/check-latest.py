@@ -1,4 +1,5 @@
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 64 * 1024 * 1024
 SECONDS = 30
 TRIES = 3
+TABLE_DAYS = 60
 STABLE = re.compile(r'v?\d+(?:\.\d+)*')
 INDEX = 'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
 
@@ -305,6 +307,18 @@ def look_up(pin):
         return pin, '', f'{pin.kind} {pin.name}: an answer nobody expected ({type(e).__name__}: {e})'
 
 
+def old_table(root, today):
+    where = 'internal/readiness/clients.go'
+    path = Path(root) / where
+    if not path.is_file():
+        return []
+    found = re.search(r'ClientsChecked = "(\d{4}-\d{2}-\d{2})"', path.read_text())
+    checked = datetime.date.fromisoformat(found.group(1)) if found else None
+    if checked and checked <= today <= checked + datetime.timedelta(days=TABLE_DAYS):
+        return []
+    return [f'the list of clients without post-quantum encryption was checked on {checked}, look again and set ClientsChecked\n    in {where}']
+
+
 def main(root=ROOT):
     parser = argparse.ArgumentParser(description='Compare every pinned version with its latest stable release. '
                                                  'Ends with 1 when something is behind, with 2 when a registry does not answer.')
@@ -325,6 +339,7 @@ def main(root=ROOT):
             held_back += 1
         elif state == 'NO ANSWER':
             silent.append(error)
+    behind += old_table(root, datetime.date.today())
     behind += [f'{name} is not used any more, remove it from ALLOWED' for name in unused]
     print()
     for (kind, name), held in ALLOWED.items():

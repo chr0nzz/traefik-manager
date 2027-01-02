@@ -184,6 +184,7 @@ const MODAL_CLOSERS = {
     detailPanel:     'closeRouteDetail',
     settingsModal:   'closeSettingsModal',
     tlsOptionsModal: 'closeTlsOptionModal',
+    pqPanel:         'pqAside',
     ipDiagModal:     'closeIpDiagModal',
     csBanModal:      'closeCsBanModal',
     trustedIpsModal: 'closeTrustedIpsModal',
@@ -267,12 +268,24 @@ function _initDetailPanelSizers() {
     });
 }
 
-function setDetailDockOpen(on) {
+let _detailDockWanted = false;
+
+function syncDetailDock() {
     const active = _detailDockActive();
-    if (on && customizeOpen()) toggleCustomize(false);
-    document.documentElement.classList.toggle('tm-detail-open', on && active);
+    document.documentElement.classList.toggle('tm-detail-open', _detailDockWanted && active);
+    const panel = document.getElementById('pqPanel');
+    if (active) panel?.removeAttribute('aria-modal');
+    else panel?.setAttribute('aria-modal', 'true');
     return active;
 }
+
+function setDetailDockOpen(on) {
+    if (on && customizeOpen()) toggleCustomize(false);
+    _detailDockWanted = on;
+    return syncDetailDock();
+}
+
+window.matchMedia?.('(min-width: 1440px)').addEventListener?.('change', syncDetailDock);
 
 let _sideNavSyncTimer = null;
 function watchTabBarForSideNav() {
@@ -336,6 +349,92 @@ function placeStatCards() {
 
 function _serverNow() {
     return typeof _activeAgent !== 'undefined' && _activeAgent ? String(_activeAgent.id) : '';
+}
+
+const _agentLink = {}, _agentLinkAsked = {};
+
+function _agentLinkSeen(input, res) {
+    const path = typeof input === 'string' ? _tmAppPath(input) : '', health = path.match(/^\/api\/agents\/([^/?]+)\/health$/);
+    const proxied = path.match(/^\/api\/agents\/proxy\/([^/?]+)\//), checked = path.match(/^\/api\/routes\/health\?agent_id=([^&]+)/);
+    const named = health || proxied || checked, server = named ? decodeURIComponent(named[1]) : _serverNow();
+    if (!server) return;
+    if (proxied && res.ok) { if (_agentLink[server]) _agentLinkAsk(server); return; }
+    if (res.status !== 502 && !health && !(checked && res.ok)) return;
+    res.clone().json().then(d => {
+        if (!d) return;
+        if (health) _agentHealthSeen(server, d);
+        if (checked && res.ok) { if ((d.link === 'refused') !== !!_agentLink[server]) _agentLinkAsk(server); }
+        else if (d.reason === 'not_post_quantum') _agentLinkSet(server, true);
+        else if (health && d.ok) _agentLinkSet(server, false);
+    }).catch(() => {});
+}
+
+function _serverRefused() { return !!_agentLink[_serverNow()]; }
+
+function _agentLinkAsk(server) {
+    if (Date.now() - (_agentLinkAsked[server] || 0) < 10000) return;
+    _agentLinkAsked[server] = Date.now();
+    fetch('/api/agents/' + encodeURIComponent(server) + '/health').catch(() => {});
+}
+
+function _agentHealthSeen(server, d) {
+    if (typeof _agentHealthInfo === 'undefined') return;
+    _agentHealthInfo[server] = d;
+    _agentHealthCache[server] = d.ok ? 'var(--green)' : 'var(--red)';
+    const dot = document.getElementById('ss-dot-' + server);
+    if (dot) dot.style.background = _agentHealthCache[server];
+    _renderDrawerServerList();
+}
+
+if (typeof _agentSubLine === 'function') {
+    const line = _agentSubLine, warn = _warnIfAgentUnreachable, refused = a => _agentHealthInfo[a.id]?.reason === 'not_post_quantum';
+    window._agentSubLine = a => (refused(a) ? tc('label', 'Refused') : line(a));
+    window._warnIfAgentUnreachable = a => { if (!refused(a)) warn(a); };
+}
+
+function _agentLinkSet(server, refused) {
+    const was = !!_agentLink[server];
+    _agentLink[server] = refused;
+    if (server !== _serverNow()) return;
+    agentLinkBar(refused ? server : '');
+    if (was && !refused) _agentLinkBack();
+}
+
+function _agentLinkBack() {
+    if (!_staticPendingChanges) _staticLoadedFor = null;
+    refreshStaticTabAvailability();
+    if (!['services', 'middlewares'].includes(_activeTab)) refreshRoutes();
+    switchTab(_activeTab);
+    loadOverviewStats();
+}
+
+function agentLinkBar(server) {
+    const old = document.getElementById('agentLinkBar');
+    document.documentElement.classList.toggle('tm-agent-refused', !!server);
+    if (!server) { old?.remove(); return; }
+    if (old?.dataset.server === server) return;
+    old?.remove();
+    document.querySelector('main')?.insertAdjacentHTML('afterbegin', `<div class="pqw-note pqw-bad agent-link-bar" id="agentLinkBar" role="alert"><span>${th('The address of this agent no longer offers post-quantum encryption, so Traefik Manager does not send its key')}.</span> <button type="button" class="btn-secondary text-xs">${th('Also accept older encryption')}</button></div>`);
+    const bar = document.getElementById('agentLinkBar');
+    bar.dataset.server = server;
+    bar.querySelector('button').onclick = async () => { if (await setAgentLink(server, 'allow')) { _agentLinkSet(server, false); fetch('/api/agents/' + encodeURIComponent(server) + '/health').catch(() => {}); } };
+}
+
+async function setAgentLink(id, link) {
+    if (link === 'allow' && !await _confirmWith({ title: t('Also accept older encryption?'), message: t('The key of this agent is then sent over encryption that can be recorded now and broken later.'), okLabel: t('Also accept older encryption'), danger: true }).then(r => r.ok)) return false;
+    try {
+        const res = await fetch('/api/agents/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', ..._csrfHeaders() }, body: JSON.stringify({ pq_link: link }) });
+        if (!res.ok) { showToast(await _errText(res, t('The change could not be saved')), 'error'); return false; }
+        const known = typeof _agentRegistry !== 'undefined' && _agentRegistry[id];
+        if (known) known.pq_link = link;
+        showToast(link === 'require' ? t('Its key is only sent over post-quantum encryption now') : t('This agent also accepts older encryption now'), 'success');
+        return true;
+    } catch (e) { showToast(_netErrText(e, t('The change could not be saved')), 'error'); return false; }
+}
+
+function _serverOffline() {
+    const id = _serverNow(), health = id && typeof _agentHealthInfo !== 'undefined' ? _agentHealthInfo[id] : null;
+    return !!health && health.ok === false;
 }
 
 function _sameServer(server) {
@@ -453,6 +552,7 @@ function openRoute(ref, pool = routePool()) {
 }
 
 function switchTab(tab) {
+    if (tab !== 'tls') window.pqAside?.();
     document.documentElement.classList.toggle('tm-tab-dashboard', tab === 'dashboard');
     document.documentElement.classList.toggle('tm-stats-here', _statTabSet().has(tab));
     _activeTab = tab;
@@ -939,6 +1039,7 @@ function tabCacheClear() {
 }
 
 function tabCacheForgetAll() {
+    if (typeof agentLinkBar === 'function') agentLinkBar('');
     _tabCacheHydrated.clear();
 }
 
@@ -955,7 +1056,7 @@ function tabCachePut(name, data) {
 
 function tabCacheHydrate(name, paint) {
     const key = _tabCacheKey(name);
-    if (_tabCacheHydrated.has(key)) return false;
+    if (_serverOffline() || _tabCacheHydrated.has(key)) return false;
     const data = tabCacheGet(name);
     if (data === null) return false;
     _tabCacheHydrated.add(key);
@@ -1114,13 +1215,101 @@ function _tmHandleAuthLoss() {
     window.location.href = tmUrl('/login') + '?next=' + encodeURIComponent(here);
 }
 
+const _tmWay = { lost: false, timer: null, ask: null, talk: typeof BroadcastChannel === 'function' ? new BroadcastChannel('tm-way') : null, waiting: [], second: null };
+
+function _tmWayIdle() {
+    const kept = Number(localStorage.getItem('tmWayIdle'));
+    return kept >= 10 && kept <= 3600 ? kept : 180;
+}
+
+function _tmWayMinutes() {
+    const n = Math.max(1, Math.ceil(_tmWayIdle() / 60));
+    return tn('about {n} minute', 'about {n} minutes', n, { n: tmNumber(n) });
+}
+
+function _tmWayPaint(on) {
+    let box = document.getElementById('tmWayLost');
+    if (!on) {
+        box?.remove();
+        document.removeEventListener('keydown', _tmWayHold, true);
+        document.removeEventListener('focusin', _tmWayHold);
+        return;
+    }
+    if (box) return;
+    box = document.createElement('div');
+    box.id = 'tmWayLost';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'tmWayTitle');
+    box.setAttribute('aria-describedby', 'tmWayText');
+    box.innerHTML = `<div class="way-card" tabindex="-1"><h2 id="tmWayTitle"><i class="ph-bold ph-plugs" aria-hidden="true"></i> ${th('Waiting for a new connection')}</h2>`
+        + `<p id="tmWayText">${th('Your browser still uses an old connection. Close this browser completely and open it again, or leave this page alone for {time}. It comes back by itself.', { time: _tmWayMinutes() })}</p>`
+        + `<p>${th('Does it take longer? Then close the tabs of other sites behind this Traefik too. With a wildcard certificate they can share the old connection.')}</p>`
+        + `<p>${th('Until then a reload or a new tab shows only a white page with {text}.', { text: tmHtml('<b dir="ltr">Misdirected Request</b>') })}</p></div>`;
+    document.body.appendChild(box);
+    document.addEventListener('keydown', _tmWayHold, true);
+    document.addEventListener('focusin', _tmWayHold);
+    box.firstElementChild.focus();
+}
+
+function _tmWayHold(e) {
+    const card = document.getElementById('tmWayLost')?.firstElementChild;
+    if (!card || e.type === 'keydown' && e.key !== 'Tab' || e.type === 'focusin' && card.contains(e.target)) return;
+    if (e.type === 'keydown') e.preventDefault();
+    card.focus();
+}
+function _tmWayQuiet(tell) {
+    if (_tmWay.lost) return;
+    _tmWay.lost = true;
+    if (tell) _tmWay.talk?.postMessage('lost');
+    _tmWayPaint(true);
+    clearTimeout(_tmWay.timer);
+    _tmWay.timer = setTimeout(_tmWayTry, (_tmWayIdle() + 8) * 1000);
+}
+
+function _tmWayBack(tell) {
+    if (!_tmWay.lost) return;
+    _tmWay.lost = false;
+    clearTimeout(_tmWay.timer);
+    if (tell) _tmWay.talk?.postMessage('back');
+    _tmWayPaint(false);
+    _tmWay.waiting.splice(0).forEach(done => done());
+}
+
+async function _tmWayOpen() {
+    try { return (await _tmWay.ask(tmUrl('/api/way/' + '0'.repeat(32)), { cache: 'no-store' })).status !== 421; } catch (e) { return false; }
+}
+
+function _tmWaySecond() {
+    return _tmWay.second ||= new Promise(done => setTimeout(done, _tmWay.wait ?? 3000)).then(_tmWayOpen).then(open => {
+        _tmWay.second = null;
+        if (!open) _tmWayQuiet(true);
+        return open;
+    });
+}
+
+async function _tmWayTry() {
+    if (await _tmWayOpen()) { _tmWayBack(true); return; }
+    _tmWay.timer = setTimeout(_tmWayTry, (_tmWayIdle() + 8) * 1000);
+}
+
+function _tmWayAgain() {
+    return _tmWay.lost ? new Promise(done => _tmWay.waiting.push(done)) : Promise.resolve();
+}
+
+if (_tmWay.talk) _tmWay.talk.onmessage = e => { if (e.data === 'lost') _tmWayQuiet(false); else if (e.data === 'back') _tmWayBack(false); };
+
 (function () {
     const orig = window.fetch;
+    _tmWay.ask = (input, init) => orig.call(window, input, init);
     window.fetch = function (input, init) {
+        if (_tmWay.lost) return Promise.reject(new TypeError('waiting for a new connection'));
         if (typeof input === 'string') input = tmUrl(input);
         const send = () => _tmCounted(() => orig.call(window, input, init)).then(res => (res.status === 503 && typeof input === 'string'
             ? _afterUnavailable(res, send, String((init && init.method) || 'GET').toUpperCase()) : res));
-        return send().then(res => {
+        const twice = res => res.status !== 421 ? res : _tmWaySecond().then(open => open ? send().then(again => { if (again.status === 421) _tmWayQuiet(true); return again; }) : res);
+        return send().then(twice).then(res => {
+            if (typeof _agentLinkSeen === 'function') _agentLinkSeen(input, res);
             if (_tmLockedShown && res.ok && typeof input === 'string' && _tmAppPath(input).startsWith('/api/routes')) {
                 _tmLockedShown = false;
                 refreshStorageBanner();
@@ -1175,6 +1364,7 @@ function _isTyping() {
 function _closeTopModal() {
     const modals = [
         ['tlsOptionsModal', closeTlsOptionModal],
+        ['pqPanel', window.pqClose],
         ['csBanModal', window.closeCsBanModal],
         ['mwTplPanel', window.closeTemplatesPanel],
         ['pluginForm', window.closePluginForm],
@@ -1532,11 +1722,24 @@ function _tlsOptionNames() {
         entry.inflight = fetch('/api/tls-options' + (server ? '?server=' + encodeURIComponent(server) : ''))
             .then(r => r.json()).then(opts => {
                 entry.list = (Array.isArray(opts) ? opts : []).map(o => o.name).filter(Boolean);
+                const own = (Array.isArray(opts) ? opts : []).find(o => o.name === 'default');
+                entry.strict = !!own && pqClass(own.minVersion, own.curvePreferences) === 'strict';
                 return entry.list;
             });
         entry.inflight.catch(() => {}).then(() => { entry.inflight = null; });
     }
     return entry.inflight;
+}
+
+function pqDefaultStrict(ready) {
+    const server = (typeof _activeAgent !== 'undefined' && _activeAgent) ? _activeAgent.id : '';
+    if (_tlsOptionsCache.server === server && _tlsOptionsCache.list) return !!_tlsOptionsCache.strict;
+    if (!_tlsOptionsCache.tried || _tlsOptionsCache.server !== server) {
+        const wait = _tlsOptionNames();
+        _tlsOptionsCache.tried = true;
+        wait.then(ready).catch(() => {});
+    }
+    return false;
 }
 
 async function _populateTlsOptionsSelect() {
@@ -2343,16 +2546,39 @@ function _hasTransportTls(parts) {
     return minor > 8 || (minor === 8 && patch >= 2) || (minor === 7 && patch >= 22);
 }
 
-const _TP_PQ_CURVES = ['X25519MLKEM768', 'x25519mlkem768', 'SecP256r1MLKEM768', 'secp256r1mlkem768',
-    'SecP384r1MLKEM1024', 'secp384r1mlkem1024', 'MLKEM1024', 'mlkem1024'];
+let _pqSupport = null;
 
-const PQ_HYBRIDS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024'];
+function _pqServer() {
+    return (typeof _activeAgent !== 'undefined' && _activeAgent) ? String(_activeAgent.id) : '';
+}
 
-function pqSupported(parts) {
-    if (!parts) return false;
-    const [major, minor, patch] = parts;
-    if (major !== 3) return major > 3;
-    return minor > 8 || (minor === 8 && patch >= 1);
+function pqSupport() {
+    return _pqSupport && _pqSupport.server === _pqServer() ? _pqSupport : null;
+}
+
+async function pqLoad() {
+    const server = _pqServer();
+    const data = await fetch('/api/traefik/curves' + (server ? '?server=' + encodeURIComponent(server) : ''))
+        .then(r => (r.ok ? r.json() : null)).catch(() => null);
+    if (server !== _pqServer()) return;
+    const known = !!(data && data.known && Array.isArray(data.accepted) && Array.isArray(data.strict));
+    _pqSupport = { ...(known ? data : { version: '', accepted: [], strict: [], classic: [] }), known, server };
+    pqRefreshAll();
+}
+
+function _pqNames(curves) {
+    return (Array.isArray(curves) ? curves : String(curves || '').split(/[\s,]+/)).map(String).filter(Boolean);
+}
+
+function pqNotAccepted(curves) {
+    const s = pqSupport();
+    if (!s || !s.known || s.newer) return [];
+    const ok = new Set([...s.classic, ...s.accepted, ...s.accepted.map(c => c.toLowerCase())]);
+    return _pqNames(curves).filter(c => !ok.has(c));
+}
+
+function saveWarnings(json) {
+    (json && Array.isArray(json.warnings) ? json.warnings : []).forEach(w => showToast(String(w), 'warning'));
 }
 
 function tlsCurveIsPq(curve) {
@@ -2360,33 +2586,211 @@ function tlsCurveIsPq(curve) {
 }
 
 function pqShare(rows) {
-    let tls = 0, pq = 0;
+    let pq = 0, classic = 0;
     (rows || []).forEach(e => {
         const c = e && e.tlsCurve;
         if (!c) return;
-        tls++;
         if (tlsCurveIsPq(c)) pq++;
+        else classic++;
     });
-    return { tls, pq, classic: tls - pq, pct: tls ? Math.round((pq / tls) * 100) : null };
+    return pqShareOf({ pq, classic });
+}
+
+function pqShareOf(counts) {
+    const n = key => Math.max(0, Number(counts && counts[key]) || 0);
+    const pq = n('pq'), classic = n('classic'), other = n('other'), without = n('without');
+    const tls = pq + classic + other;
+    return { tls, pq, classic, other, without, pct: pctOf(pq, tls), text: tls ? pctText(pq, tls) : '' };
+}
+
+function pctOf(n, total) {
+    if (!total) return null;
+    return n === total ? 100 : Math.min(99, Math.round((n / total) * 100));
+}
+
+function pctLessThanOne(n, total) {
+    return n > 0 && n / total < 0.01;
+}
+
+function pctText(n, total) {
+    return pctLessThanOne(n, total) ? t('less than 1%') : tmDigits(pctOf(n, total)) + '%';
+}
+
+function pctShort(n, total) {
+    return pctLessThanOne(n, total) ? '<1' : String(pctOf(n, total) || 0);
+}
+
+const PQ_LOG_TTL = 60000;
+const _pqLog = new Map();
+
+function pqLogged(lines) {
+    const kept = _pqLog.get(_pqServer() + '|' + (lines || 0));
+    return kept ? kept.data : null;
+}
+
+function pqLogGone(lines) {
+    const kept = _pqLog.get(_pqServer() + '|' + (lines || 0));
+    return !!(kept && kept.gone);
+}
+
+async function pqLogLoad(lines, again) {
+    const key = _pqServer() + '|' + (lines || 0);
+    const kept = _pqLog.get(key) || { at: 0, data: null, wait: null };
+    if (kept.wait) return kept.wait;
+    if (!again && Date.now() - kept.at < PQ_LOG_TTL) return kept.data;
+    _pqLog.set(key, kept);
+    kept.wait = agentFetch('/api/logs/pq' + (lines ? '?lines=' + lines : ''))
+        .then(async r => {
+            const d = await r.json();
+            kept.gone = !r.ok && d.code === 'agent_unreachable';
+            if (kept.gone) kept.data = null;
+            if (r.ok && d.ok && Array.isArray(d.routers) && Array.isArray(d.curves)) kept.data = d;
+        })
+        .catch(() => {})
+        .then(() => { kept.at = Date.now(); kept.wait = null; return kept.data; });
+    return kept.wait;
+}
+
+function pqPeriod(d) {
+    const seen = (Number(d.lines) || 0) + (Number(d.broken) || 0);
+    if (d.source === 'lines' || !d.from) return tn('last {n} log line', 'last {n} log lines', seen, { n: tmNumber(seen) });
+    return t('since {date}', { date: tmDate(d.from, { dateStyle: 'medium', timeStyle: 'short' }) });
+}
+
+function pqPeriodTip(d) {
+    const seen = (Number(d.lines) || 0) + (Number(d.broken) || 0);
+    const read = tn('{n} line of the access log was read.', '{n} lines of the access log were read.', seen, { n: tmNumber(seen) });
+    if (d.source === 'lines') return read + ' ' + t('This agent is older and cannot count its whole log.');
+    return d.whole ? read + ' ' + t('Rotated files are not counted.') : read + ' ' + t('Older lines were not read.');
+}
+
+function pqReasonShort(d) {
+    switch (d && d.reason) {
+        case 'no_path': return t('no access log was found');
+        case 'unreadable': return t('the access log cannot be read');
+        case 'not_json': return t('the access log is not JSON');
+        case 'too_old': return t('Traefik {version} does not log it', { version: String(d.version || '') });
+        case 'no_field': return t('the log lines do not carry it');
+    }
+    return t('no TLS request in this period');
+}
+
+const PQ_FEW = 20;
+
+const PQ_SUMS = ['pq', 'classic', 'other', 'without', 'conflicted'];
+
+function pqSum(rows) {
+    const sum = Object.fromEntries(PQ_SUMS.map(k => [k, 0]));
+    rows.forEach(r => PQ_SUMS.forEach(k => { sum[k] += Number(r[k]) || 0; }));
+    return sum;
+}
+
+function pqRowName(row, pool) {
+    const name = String(row.router || ''), entryPoint = String(row.entryPoint || '');
+    if (!entryPoint || !name.startsWith(entryPoint + '-') || findItems({ name, protocol: 'http' }, pool).length) return name;
+    return name.slice(entryPoint.length + 1);
+}
+
+function pqOfRoute(d, app, pool = routePool()) {
+    const own = String(app.liveName || app.name || '');
+    const ref = { name: own.includes('@') ? own : own + '@' + (app.provider || 'file') };
+    const named = d.routers.map(row => ({ name: pqRowName(row, pool), row }));
+    const rows = findItems(ref, named).map(x => x.row);
+    return { counts: pqSum(rows), twins: findItems({ ...ref, protocol: 'http', enabled: true }, pool).length > 1 };
+}
+
+function pqOfEntryPoint(d, name) {
+    return { counts: pqSum(d.routers.filter(r => r.entryPoint === name)), twins: false };
+}
+
+function pqSeen(d, found) {
+    const s = pqShareOf(found.counts), rest = pqShareOf(d.rest || {});
+    const unknown = (why, long) => ({ state: 'unknown', label: t('Seen in traffic: unknown'), why, long: long || '', notes: [] });
+    if (found.twins) return unknown(t('several routes have this name'), t('Several routes have this name and provider. The log cannot tell them apart.'));
+    if (!s.tls) {
+        if (s.without) return unknown(d.reason === 'too_old' ? pqReasonShort(d) : t('the log lines do not carry it'));
+        if (d.known && rest.tls + rest.without) return unknown(t('the log names too many routers'), t('The log names more routers than are counted one by one.'));
+        return unknown(d.known ? t('no TLS request in this period') : pqReasonShort(d));
+    }
+    const notes = [];
+    if (s.without) notes.push(tn('{n} more request without a logged key exchange', '{n} more requests without a logged key exchange', s.without, { n: tmNumber(s.without) }));
+    if (s.other) notes.push(tn('{n} request with a key exchange Traefik Manager does not know', '{n} requests with a key exchange Traefik Manager does not know', s.other, { n: tmNumber(s.other) }));
+    if (s.other === s.tls) return { ...unknown(t('key exchange not recognized')), share: s, notes };
+    const [state, label] = s.pq === s.tls ? ['pq', t('Seen in traffic: post-quantum')]
+        : s.classic === s.tls ? ['classic', t('Seen in traffic: no post-quantum')]
+        : ['mixed', t('Seen in traffic: {share} post-quantum', { share: s.text })];
+    return { state, label, why: '', long: '', share: s, notes, conflicted: found.counts.conflicted };
+}
+
+function pqSeenBadge(seen) {
+    const meter = seen.state === 'unknown' ? '<i class="ph-bold ph-question" aria-hidden="true"></i>'
+        : `<span class="pq-meter" aria-hidden="true"><i style="width:${Number(seen.share.pct) || 0}%"></i></span>`;
+    return `<span class="pq-seen pq-seen-${_esc(seen.state)}">${meter}${_esc(seen.label)}</span>`;
+}
+
+function pqSeenCount(d, seen) {
+    const n = seen.share ? seen.share.tls : 0;
+    return [tn('{n} TLS request', '{n} TLS requests', n, { n: tmNumber(n) }), pqPeriod(d), n < PQ_FEW ? t('few requests so far') : ''].filter(Boolean).join(' \u00b7 ');
+}
+
+function pqOtherTip(d) {
+    const names = d.curves.filter(c => c && !c.known).map(c => String(c.name));
+    return t('Traefik Manager does not know these key exchanges, so they count as neither: {names}', { names: tmList(names) });
+}
+
+function pqReason(d) {
+    const curve = tmHtml('<code>TLSCurve</code>');
+    switch (d && d.reason) {
+        case 'no_path': return th('The access log cannot be found. Check its path in the settings.');
+        case 'unreadable': return th('The access log cannot be read. Check its permissions.');
+        case 'not_json': return th('Only the JSON access log records the key exchange. Set {accesslog_format_json} in the static config.', { accesslog_format_json: tmHtml('<code>accessLog.format: json</code>') });
+        case 'too_old': return th('Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and newer do.', { version: String(d.version || '') });
+        case 'no_field': return th('These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or Traefik was too old when it wrote them.', { tlscurve: curve, accesslog_fields: tmHtml('<code>accessLog.fields</code>') });
+        case 'no_requests': return th('No request in the access log yet.');
+    }
+    return th('No TLS request in this window.');
 }
 
 function pqClass(minVersion, curves) {
-    const list = (Array.isArray(curves) ? curves : String(curves || '').split(/[\s,]+/)).map(String).filter(Boolean);
+    const list = _pqNames(curves);
     if (!list.length) return 'default';
-    const pq = list.filter(c => _TP_PQ_CURVES.includes(c)).length;
+    if (pqNotAccepted(list).length) return 'refused';
+    const pq = list.filter(tlsCurveIsPq).length;
     if (pq === list.length) return 'strict';
     return pq ? 'preferred' : 'classic';
 }
 
-function pqBadge(cls, extra) {
+function _pqDefaultText(s, version) {
+    if (!s || !s.known) return t('Traefik picks the key exchanges. Its version is not known, so it is not known whether it offers post-quantum ones.');
+    return s.default
+        ? t('Traefik {version} picks the key exchanges and offers post-quantum ones by default.', { version })
+        : t('Traefik {version} picks the key exchanges and offers no post-quantum ones by default.', { version });
+}
+
+function pqBadge(cls, extra, curves) {
+    const s = pqSupport();
+    const version = s && s.known ? String(s.version).replace(/^v/, '') : '';
     const def = {
         strict:    ['ph-shield-check', t('Post-quantum only'), t('Only TLS 1.3 with a post-quantum key exchange. Clients or backends without it are refused.')],
         preferred: ['ph-shield-plus', t('Post-quantum preferred'), t('Post-quantum key exchange first, classic curves still accepted.')],
-        classic:   ['ph-shield-warning', t('Classic only'), t('No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it.')],
-        default:   ['ph-shield', t('Traefik default'), t('Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by default.')],
+        classic:   ['ph-shield-warning', t('Classic only'), s && s.known && s.warns
+            ? t('No post-quantum key exchange. Traefik {version} logs a warning for it.', { version }) : t('No post-quantum key exchange.')],
+        default:   ['ph-shield', t('Traefik default'), _pqDefaultText(s, version)],
+        refused:   ['ph-warning', t('Not accepted'), t('Traefik {version} does not accept {names} as a curve preference. Everything that uses it stops answering.',
+            { version, names: tmList(pqNotAccepted(curves)) })],
     }[cls] || null;
     if (!def) return '';
     return `<span class="${extra ? extra + ' pq-tone pq-tone-' + cls : 'tm-pq tm-pq-' + cls}" title="${_esc(def[2])}"><i class="ph-bold ${def[0]}"></i>${_esc(def[1])}</span>`;
+}
+
+function _pqNote(s) {
+    if (!s) return '';
+    if (!s.known) return t('The Traefik version of this server is not known, so "Post-quantum only" is not offered. A name Traefik does not accept stops everything that uses it.');
+    const version = String(s.version).replace(/^v/, '');
+    if (s.strict.length) return t('Post-quantum names Traefik {version} accepts: {names}', { version, names: tmList(s.accepted) });
+    return s.default
+        ? t('Traefik {version} accepts no post-quantum names here, so "Post-quantum only" is not offered. It already offers post-quantum key exchanges by default.', { version })
+        : t('Traefik {version} has no post-quantum key exchanges, so the presets are not offered. A newer Traefik has them.', { version });
 }
 
 function _pqField(bar, key) {
@@ -2400,14 +2804,20 @@ function pqRefresh(bar) {
         bar.dataset.pqReady = '1';
         bar.innerHTML = `<span class="pq-bar-badge"></span>`
             + `<span class="pq-bar-btns"><button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'compatible')" title="${th('Remove curvePreferences so Traefik uses its defaults, which include post-quantum key exchanges. Every client still connects.')}"><i class="ph-bold ph-shield-plus"></i> ${th('Post-quantum (compatible)')}</button>`
-            + `<button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'strict')" title="${th('TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but refuses anything without them.')}"><i class="ph-bold ph-shield-check"></i> ${th('Post-quantum only')}</button></span>`;
+            + `<button type="button" class="btn-secondary text-xs" onclick="pqPreset(this,'strict')" title="${th('TLS 1.3 and post-quantum key exchanges only. Refuses anything without them.')}"><i class="ph-bold ph-shield-check"></i> ${th('Post-quantum only')}</button></span>`
+            + '<p class="pq-bar-note"></p>';
     }
     const min = _pqField(bar, 'pqMin');
     const curves = _pqField(bar, 'pqCurves');
     const badge = bar.querySelector('.pq-bar-badge');
-    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''), 'btn-secondary text-xs');
+    if (badge) badge.innerHTML = pqBadge(pqClass(min ? min.value : '', curves ? curves.value : ''), 'btn-secondary text-xs', curves ? curves.value : '');
     const off = !curves || curves.disabled;
-    bar.querySelectorAll('button').forEach(b => { b.disabled = off; });
+    const s = pqSupport();
+    bar.querySelectorAll('button').forEach((b, i) => {
+        b.disabled = off || (i === 0 ? !!(s && s.known && !s.default) : !(s && s.known && s.strict.length));
+    });
+    const note = bar.querySelector('.pq-bar-note');
+    if (note) note.textContent = _pqNote(s);
 }
 
 function pqRefreshAll(root) {
@@ -2433,6 +2843,8 @@ async function pqPreset(btn, kind) {
     const curves = _pqField(bar, 'pqCurves');
     if (!curves || curves.disabled) return;
     if (kind === 'strict') {
+        const s = pqSupport();
+        if (!s || !s.known || !s.strict.length) return;
         const msg = bar.dataset.pqWho === 'clients'
             ? t('Clients without TLS 1.3 or a post-quantum key exchange can no longer connect to routes using this profile. Older browsers and devices may be locked out.')
             : t('Backends without TLS 1.3 or a post-quantum key exchange are refused, so their routes stop working.');
@@ -2440,7 +2852,7 @@ async function pqPreset(btn, kind) {
         _pqSetSelect(_pqField(bar, 'pqMin'), 'VersionTLS13');
         const max = _pqField(bar, 'pqMax');
         if (max && max.value && max.value !== 'VersionTLS13') _pqSetSelect(max, '');
-        curves.value = PQ_HYBRIDS.join('\n');
+        curves.value = s.strict.join('\n');
     } else {
         curves.value = '';
     }
@@ -2462,8 +2874,8 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 
 function _tpTlsStrict(minVersion, curves) {
-    const list = String(curves || '').split(/[\s,]+/).filter(Boolean);
-    return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(c => _TP_PQ_CURVES.includes(c)));
+    const list = _pqNames(curves);
+    return minVersion === 'VersionTLS13' || (list.length > 0 && list.every(tlsCurveIsPq));
 }
 
 function _gate38(el, open) {

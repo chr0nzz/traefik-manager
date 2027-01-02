@@ -13,6 +13,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"github.com/chr0nzz/traefik-manager/internal/secreturl"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
 	"github.com/chr0nzz/traefik-manager/internal/traefikctl"
@@ -39,6 +40,11 @@ type API struct {
 	Paths       configpaths.Env
 	RemoveClone func(ctx context.Context, agentID string) error
 	AutoPush    func(agentID, action string)
+	Way         func(c *gate.Call, agentID string) (live routes.WayLive, hosts []string)
+	NoteKept    func(c *gate.Call, agentID string, now *routes.Followed)
+
+	old  oldCounts
+	logs logGate
 
 	StaticWarnings func(content string) (warnings []*i18n.Spec, readable bool)
 }

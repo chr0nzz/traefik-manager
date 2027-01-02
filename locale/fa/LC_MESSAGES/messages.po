@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:39-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:43+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/traefik-manager/"
@@ -83,8 +83,20 @@ msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s از قبل متعلق به %(claimed2)s است. نام دیگری انتخاب کنید"
 
 #, python-format
+msgid "%(device)s on %(system)s"
+msgstr "%(device)s در %(system)s"
+
+#, python-format
 msgid "%(field)s must be a list of names"
 msgstr "%(field)s باید فهرستی از نام‌ها باشد"
+
+#, python-format
+msgid ""
+"%(file)s cannot be changed safely here, for example because of a YAML anchor "
+"or a template. Copy the lines below into it yourself"
+msgstr ""
+"%(file)s را نمی‌توان اینجا با اطمینان تغییر داد، برای مثال به دلیل لنگر YAML "
+"یا قالب. خطوط زیر را خودتان در آن کپی کنید"
 
 #, python-format
 msgid ""
@@ -139,6 +151,13 @@ msgid ""
 msgstr ""
 "%(file)s را نمی‌توان در اینجا ویرایش کرد: قالبی که از خط %(line)s شروع می‌شود "
 "بیش از یک خط است."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so Traefik Manager cannot tell which routes are in "
+"it"
+msgstr ""
+"%(file)s خوانده نمی‌شود، پس Traefik Manager نمی‌داند چه مسیرهایی در آن است"
 
 #, python-format
 msgid ""
@@ -376,11 +395,35 @@ msgstr "%(name)s نمی‌تواند از خودش به‌عنوان بک‌ان
 
 #, python-format
 msgid ""
+"%(name)s does not come from a config file, so Traefik Manager cannot give it "
+"a TLS profile of its own"
+msgstr ""
+"%(name)s از فایل پیکربندی نیست، بنابراین Traefik Manager نمی‌تواند به آن "
+"پروفایل TLS جداگانه بدهد"
+
+#, python-format
+msgid ""
 "%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
 "one"
 msgstr ""
 "%(name)s هم به‌عنوان میان‌افزار HTTP و هم به‌عنوان میان‌افزار TCP وجود دارد. "
 "برای انتخاب یکی، mwProtocol را ارسال کنید"
+
+#, python-format
+msgid ""
+"%(name)s has no fixed host name and can also answer for %(host)s. With a "
+"profile for only one of them, Traefik would refuse requests"
+msgstr ""
+"%(name)s نام میزبان ثابتی ندارد و می‌تواند برای %(host)s هم پاسخ دهد. اگر فقط "
+"یکی از آن‌ها پروفایل داشته باشد، Traefik درخواست‌ها را رد می‌کند"
+
+#, python-format
+msgid ""
+"%(name)s has the TLS profile %(profile)s, which Traefik Manager does not "
+"change"
+msgstr ""
+"%(name)s پروفایل TLS به نام %(profile)s دارد که Traefik Manager آن را تغییر "
+"نمی‌دهد"
 
 #, python-format
 msgid ""
@@ -404,6 +447,24 @@ msgid ""
 msgstr ""
 "%(name)s در manager.yml نگاشتی از ورودی‌ها نیست. آن را در manager.yml اصلاح "
 "کنید"
+
+#, python-format
+msgid ""
+"%(name)s is a TCP route, which cannot get a TLS profile for older devices "
+"here"
+msgstr ""
+"%(name)s یک مسیر TCP است و اینجا نمی‌تواند پروفایل TLS برای دستگاه‌های قدیمی "
+"بگیرد"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s در %(files)s هم تعریف شده است. این موارد نام را نگه می‌دارند و از آن "
+"پس از تنظیمات آنجا استفاده می‌کنند: %(users)s. اگر این یکی برای ورود باشد و "
+"دیگری نباشد، مسیرهای آن‌ها برای همه باز است"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -479,6 +540,10 @@ msgstr ""
 "بنویسید، یا خود فایل را ویرایش کنید."
 
 #, python-format
+msgid "%(name)s uses the TLS profile default"
+msgstr "%(name)s از پروفایل TLS با نام default استفاده می‌کند"
+
+#, python-format
 msgid ""
 "%(name)s was not found, and %(file)s could not be read to look for it. Fix "
 "that file first."
@@ -514,6 +579,14 @@ msgstr[1] "%(names)s و %(num)d مورد دیگر"
 
 #, python-format
 msgid ""
+"%(names)s got the TLS profile %(open)s. Without it the way to Traefik "
+"Manager would close"
+msgstr ""
+"%(names)s پروفایل TLS %(open)s را گرفت. بدون آن راه رسیدن به Traefik Manager "
+"بسته می‌شد"
+
+#, python-format
+msgid ""
 "%(new_in_v1)s Static Config Editor lets you manage your Traefik static "
 "config from the UI. %(set_it_up)s"
 msgstr ""
@@ -545,16 +618,140 @@ msgstr[0] "%(num)d ساعت"
 msgstr[1] "%(num)d ساعت"
 
 #, python-format
+msgid "%(num)d line of the access log cannot be read"
+msgid_plural "%(num)d lines of the access log cannot be read"
+msgstr[0] "%(num)d خط از لاگ دسترسی خوانده نمی‌شود"
+msgstr[1] "%(num)d خط از لاگ دسترسی خوانده نمی‌شوند"
+
+#, python-format
+msgid ""
+"%(num)d line of the access log does not say whether the request was encrypted"
+msgid_plural ""
+"%(num)d lines of the access log do not say whether the request was encrypted"
+msgstr[0] "%(num)d خط از لاگ دسترسی نمی‌گوید که درخواست رمزنگاری شده بود یا نه"
+msgstr[1] "%(num)d خط از لاگ دسترسی نمی‌گویند که درخواست رمزنگاری شده بود یا نه"
+
+#, python-format
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d دقیقه"
 msgstr[1] "%(num)d دقیقه"
 
 #, python-format
+msgid ""
+"%(num)d older line has no key exchange, from before Traefik wrote it. Only "
+"the time after it is judged"
+msgid_plural ""
+"%(num)d older lines have no key exchange, from before Traefik wrote it. Only "
+"the time after them is judged"
+msgstr[0] ""
+"%(num)d خط قدیمی‌تر تبادل کلید ندارد و مربوط به پیش از نوشتن آن توسط Traefik "
+"است. فقط زمان پس از آن سنجیده می‌شود"
+msgstr[1] ""
+"%(num)d خط قدیمی‌تر تبادل کلید ندارند و مربوط به پیش از نوشتن آن توسط Traefik "
+"هستند. فقط زمان پس از آن‌ها سنجیده می‌شود"
+
+#, python-format
+msgid ""
+"%(num)d request came without post-quantum encryption. That client would be "
+"refused"
+msgid_plural ""
+"%(num)d requests came without post-quantum encryption. Those clients would "
+"be refused"
+msgstr[0] "%(num)d درخواست بدون رمزنگاری پساکوانتومی آمد. آن کلاینت رد می‌شد"
+msgstr[1] ""
+"%(num)d درخواست بدون رمزنگاری پساکوانتومی آمدند. آن کلاینت‌ها رد می‌شدند"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بود، بنابراین در نتیجه اثری ندارد. آن "
+"را در لاگ دسترسی پیدا می‌کنید"
+msgstr[1] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بودند، بنابراین در نتیجه اثری ندارند. "
+"آن‌ها را در لاگ دسترسی پیدا می‌کنید"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بود، بنابراین در نتیجه اثری ندارد. آن "
+"را در لاگ دسترسی پیدا می‌کنید، در این مسیر: %(names)s"
+msgstr[1] ""
+"%(num)d درخواست از اینترنت شبیه اسکنر بودند، بنابراین در نتیجه اثری ندارند. "
+"آن‌ها را در لاگ دسترسی پیدا می‌کنید، در این مسیرها: %(names)s"
+
+#, python-format
+msgid "%(num)d request has no key exchange in the log"
+msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] "%(num)d درخواست در لاگ تبادل کلید ندارد"
+msgstr[1] "%(num)d درخواست در لاگ تبادل کلید ندارند"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] ""
+"%(num)d درخواست با هیچ مسیری مطابق نبود، بنابراین در نتیجه اثری ندارد"
+msgstr[1] ""
+"%(num)d درخواست با هیچ مسیری مطابق نبودند، بنابراین در نتیجه اثری ندارند"
+
+#, python-format
+msgid ""
+"%(num)d request used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgid_plural ""
+"%(num)d requests used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgstr[0] ""
+"%(num)d درخواست از %(names)s استفاده کرد که این Traefik وقتی فقط رمزنگاری "
+"پساکوانتومی را بپذیرد آن را رد می‌کند"
+msgstr[1] ""
+"%(num)d درخواست از %(names)s استفاده کردند که این Traefik وقتی فقط رمزنگاری "
+"پساکوانتومی را بپذیرد آن را رد می‌کند"
+
+#, python-format
+msgid "%(num)d request used a key exchange Traefik Manager does not know"
+msgid_plural ""
+"%(num)d requests used a key exchange Traefik Manager does not know"
+msgstr[0] ""
+"%(num)d درخواست از تبادل کلیدی استفاده کرد که Traefik Manager نمی‌شناسد"
+msgstr[1] ""
+"%(num)d درخواست از تبادل کلیدی استفاده کردند که Traefik Manager نمی‌شناسد"
+
+#, python-format
+msgid ""
+"%(num)d route already takes only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgid_plural ""
+"%(num)d routes already take only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgstr[0] ""
+"%(num)d مسیر همین حالا هم فقط رمزنگاری پساکوانتومی را می‌پذیرد. کلاینت‌های "
+"ردشده در آنجا در لاگ نیستند"
+msgstr[1] ""
+"%(num)d مسیر همین حالا هم فقط رمزنگاری پساکوانتومی را می‌پذیرند. کلاینت‌های "
+"ردشده در آنجا در لاگ نیستند"
+
+#, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "%(num)d بک‌اند مسیر کاهش‌یافته است: %(names)s"
 msgstr[1] "%(num)d بک‌اند مسیر کاهش‌یافته است: %(names)s"
+
+#, python-format
+msgid "%(num)d route is never in the access log, but would change too"
+msgid_plural "%(num)d routes are never in the access log, but would change too"
+msgstr[0] "%(num)d مسیر هرگز در لاگ دسترسی نیست، اما آن هم تغییر می‌کرد"
+msgstr[1] "%(num)d مسیر هرگز در لاگ دسترسی نیستند، اما آن‌ها هم تغییر می‌کردند"
 
 #, python-format
 msgid "%(num)d route is reachable again: %(names)s"
@@ -599,6 +796,10 @@ msgid "%(num)d source"
 msgid_plural "%(num)d sources"
 msgstr[0] "%(num)d منبع"
 msgstr[1] "%(num)d منبع"
+
+#, python-format
+msgid "%(one)s; %(more)s"
+msgstr "%(one)s؛ %(more)s"
 
 #, python-format
 msgid ""
@@ -680,6 +881,26 @@ msgstr "%(section)s نگاشت نیست، بنابراین نمایش داده �
 #, python-format
 msgid "%(server)s: %(message)s"
 msgstr "%(server)s: %(message)s"
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than before, "
+"so it uses the profile default now"
+msgstr ""
+"%(site)s: پروفایل TLS آن %(profile)s دیگر وجود ندارد یا بیشتر از قبل "
+"می‌پذیرد، بنابراین اکنون پروفایل default به کار می‌رود"
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back "
+"when you enable it"
+msgstr ""
+"%(site)s: مسیر غیرفعال است و وقتی آن را فعال کنید پروفایل TLS خود "
+"%(profile)s را پس می‌گیرد"
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
+msgstr "%(site)s: مسیر با پروفایل TLS %(profile)s پیدا نشد"
 
 #, python-format
 msgid ""
@@ -944,8 +1165,14 @@ msgstr "1.2.3.4 یا 1.2.3.0/24"
 msgid "15 minutes"
 msgstr "۱۵ دقیقه"
 
+msgid "22.24, 24.22, 26.10 and newer"
+msgstr "22.24، 24.22، 26.10 و جدیدتر"
+
 msgid "24 hours"
 msgstr "۲۴ ساعت"
+
+msgid "25.0.5, 27 and newer"
+msgstr "25.0.5، 27 و جدیدتر"
 
 #. Used in the browser
 msgid "2FA disabled"
@@ -1032,6 +1259,25 @@ msgstr ""
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "ریزالور گواهی با نام %(name)s از قبل وجود دارد"
 
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"تغییری در «فقط پساکوانتومی» روی این ایجنت هنوز منتظر پاسخ است، حداکثر "
+"%(seconds)s ثانیه. در گزینه‌های TLS به آن پاسخ دهید، یا ایجنت را پس از آن حذف "
+"کنید"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"تغییری در «فقط پساکوانتومی» روی این ایجنت هنوز منتظر پاسخ است و ایجنت پاسخ "
+"نمی‌دهد. اگر اکنون آن را حذف کنید، Traefik Manager نمی‌تواند تغییر را برگرداند "
+"و دستگاه‌های قدیمی ممکن است آنجا همچنان رد شوند"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -1050,6 +1296,10 @@ msgstr ""
 "از تنظیمات، نسخه‌های پشتیبان، گواهی‌ها بازیابی کرد."
 
 #. Used in the browser
+msgid "A device that was not used in these days is not in this list."
+msgstr "دستگاهی که در این روزها استفاده نشده باشد در این فهرست نیست."
+
+#. Used in the browser
 msgid "A forwardAuth middleware is in use, so this is high priority."
 msgstr ""
 "یک میان‌افزار forwardAuth در حال استفاده است، بنابراین اولویت این مورد بالاست."
@@ -1064,6 +1314,14 @@ msgstr ""
 
 msgid "A label for the device this key belongs to."
 msgstr "برچسبی برای دستگاهی که این کلید متعلق به آن است."
+
+#, python-format
+msgid ""
+"A label or an entry point uses the TLS profile %(name)s, which Traefik "
+"Manager cannot change there"
+msgstr ""
+"یک برچسب یا نقطه ورود از پروفایل TLS به نام %(name)s استفاده می‌کند که "
+"Traefik Manager نمی‌تواند آن را آنجا تغییر دهد"
 
 #, python-format
 msgid "A middleware named %(name)s already exists"
@@ -1269,8 +1527,29 @@ msgid "Accept PROXY protocol from everyone"
 msgstr "پذیرش پروتکل PROXY از همه"
 
 #. Used in the browser
+msgid "Accept older devices on another site"
+msgstr "پذیرش دستگاه‌های قدیمی در سایتی دیگر"
+
+#. Used in the browser
+msgid "Accept older devices on another site…"
+msgstr "پذیرش دستگاه‌های قدیمی در سایتی دیگر…"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Accept older devices: {names}"
+msgstr "دستگاه‌های قدیمی را می‌پذیرند: {names}"
+
+#. Used in the browser
 msgid "Accepted"
 msgstr "پذیرفته‌شده"
+
+#. Used in the browser
+msgid "Accepts older devices"
+msgstr "دستگاه‌های قدیمی را می‌پذیرد"
+
+#. Used in the browser
+msgid "Accepts older devices, so you can always get back in"
+msgstr "دستگاه‌های قدیمی را می‌پذیرد تا همیشه بتوانید دوباره وارد شوید"
 
 msgid "Access Control"
 msgstr "کنترل دسترسی"
@@ -1321,6 +1600,11 @@ msgstr "مسیر فایل لاگ دسترسی رد شد: %(refused)s"
 #, python-format
 msgid "Access log path: %(problem)s"
 msgstr "مسیر فایل لاگ دسترسی: %(problem)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "لاگ دسترسی، {period}"
 
 msgid "Access logs not loaded"
 msgstr "لاگ‌های دسترسی بارگذاری نشده‌اند"
@@ -1510,6 +1794,10 @@ msgid "Add service"
 msgstr "افزودن سرویس"
 
 #. Used in the browser
+msgid "Add this label to the container:"
+msgstr "این برچسب را به کانتینر اضافه کنید:"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Add this volume to the {traefik_manager} service in your "
@@ -1551,6 +1839,10 @@ msgid ""
 msgstr ""
 "به‌صورت دستی اضافه شده، از این رابط یا از CLI. CrowdSec بسته به نسخه، این‌ها "
 "را cscli یا manual برچسب می‌زند"
+
+#. Used in the browser
+msgid "Added by you"
+msgstr "توسط شما اضافه شد"
 
 #. Used in the browser
 #, python-brace-format
@@ -1648,6 +1940,21 @@ msgstr ""
 msgid "After it finishes"
 msgstr "پس از پایان آن"
 
+msgid ""
+"After the restore older devices may no longer reach Traefik Manager. Look at "
+"Post-quantum only in TLS Options"
+msgstr ""
+"پس از بازیابی، دستگاه‌های قدیمی ممکن است دیگر به Traefik Manager نرسند. «فقط "
+"پساکوانتومی» را در گزینه‌های TLS ببینید"
+
+#. Used in the browser
+msgid ""
+"Afterwards older devices cannot open Traefik Manager. You have to confirm it "
+"with a browser that can do post-quantum encryption."
+msgstr ""
+"پس از آن دستگاه‌های قدیمی نمی‌توانند Traefik Manager را باز کنند. باید آن را "
+"با مرورگری تأیید کنید که از رمزنگاری پساکوانتومی پشتیبانی می‌کند."
+
 #. Used in the browser
 msgctxt "label"
 msgid "Agent"
@@ -1660,6 +1967,14 @@ msgstr "ایجنت"
 #, python-format
 msgid "Agent %(name)s is back online"
 msgstr "ایجنت %(name)s دوباره آنلاین است"
+
+#, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"ایجنت %(name)s اکنون فقط پساکوانتومی است. کلید آن دیگر با رمزنگاری قدیمی‌تر "
+"فرستاده نمی‌شود"
 
 #, python-format
 msgid "Agent %(name)s is unreachable"
@@ -1856,6 +2171,16 @@ msgstr "همه از اشتراک آمده‌اند، هیچ‌کدام ناشی 
 msgid "All plugins current"
 msgstr "همه افزونه‌ها به‌روز هستند"
 
+#. Used in the browser
+msgid "All sites accept older devices again. Your open pages keep working."
+msgstr ""
+"همه سایت‌ها دوباره دستگاه‌های قدیمی را می‌پذیرند. صفحه‌های باز شما به کار ادامه "
+"می‌دهند."
+
+#. Used in the browser
+msgid "All sites also accept older devices."
+msgstr "همه سایت‌ها دستگاه‌های قدیمی را هم می‌پذیرند."
+
 msgid "Allow any authenticated account"
 msgstr "اجازه به هر حساب احراز هویت‌شده"
 
@@ -1916,12 +2241,23 @@ msgstr ""
 "%(average)s req/s به‌طور پایدار مجاز است، با %(burst)s از درخواست‌های اضافه در "
 "طول %(period)s."
 
+msgid "Alpine 3.22 works, Debian and Ubuntu do not"
+msgstr "Alpine 3.22 کار می‌کند، Debian و Ubuntu نه"
+
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
 msgstr ""
 "از قبل توسط یک ارائه‌دهنده خارجی مانند Authelia، Authentik یا یک میان‌افزار "
 "forward-auth محافظت می‌شود؟"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "پذیرش رمزنگاری قدیمی‌تر نیز"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "رمزنگاری قدیمی‌تر هم پذیرفته شود؟"
 
 msgid "Also pass selected certificate fields"
 msgstr "فیلدهای انتخاب‌شده گواهی نیز ارسال شود"
@@ -1964,9 +2300,43 @@ msgstr ""
 "ایجنت در کنار Traefik روی یک میزبان راه دور اجرا می‌شود تا این نمونه بتواند "
 "آن را مدیریت کند. روش نصب آن را انتخاب کنید."
 
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Go back or press Change later, and let that site accept older devices."
+msgstr ""
+"برنامه‌ای خطای گواهی یا اتصال نشان می‌دهد؟ دستگاه آن احتمالاً خیلی قدیمی است. "
+"به حالت قبل برگردید یا بعداً «تغییر» را بزنید و بگذارید آن سایت دستگاه‌های "
+"قدیمی را بپذیرد."
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Press Change and let that site accept older devices."
+msgstr ""
+"برنامه‌ای خطای گواهی یا اتصال نشان می‌دهد؟ دستگاه آن احتمالاً خیلی قدیمی است. "
+"«تغییر» را بزنید و بگذارید آن سایت دستگاه‌های قدیمی را بپذیرد."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"نسخه‌ای قدیمی‌تر تا %(num)d درخواست دیگر را در روزهایی که لاگشان دیگر نیست "
+"کنار گذاشت. مسیر را یادداشت نکرد"
+msgstr[1] ""
+"نسخه‌ای قدیمی‌تر تا %(num)d درخواست دیگر را در روزهایی که لاگشان دیگر نیست "
+"کنار گذاشت. مسیرها را یادداشت نکرد"
+
 #, python-format
 msgid "An entry point named %(name)s already exists"
 msgstr "نقطه ورودی با نام %(name)s از قبل وجود دارد"
+
+msgid "An older device is refused"
+msgstr "دستگاه قدیمی رد می‌شود"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -1978,6 +2348,18 @@ msgstr ""
 msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 "تغییر دیگری در حال ذخیره است، بنابراین چیزی تغییر نکرد. دوباره تلاش کنید"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr ""
+"یک روتر دیگر روی همین میزبان از پروفایل TLS دیگری استفاده می‌کند، بنابراین "
+"Traefik برای هر دو از پروفایل پیش‌فرض استفاده می‌کند."
+
+#. Used in the browser
+msgid "Answer"
+msgstr "پاسخ"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -2031,10 +2413,17 @@ msgstr "اعمال"
 msgid "Apply & Save"
 msgstr "اعمال و ذخیره"
 
+msgid "Apps on Android, also the Traefik Manager app"
+msgstr "برنامه‌های Android، از جمله برنامه Traefik Manager"
+
 #. Used in the browser
 msgctxt "label"
 msgid "As logged"
 msgstr "مطابق لاگ"
+
+#. Used in the browser
+msgid "Asks for client certificates."
+msgstr "گواهی کلاینت می‌خواهد."
 
 msgid ""
 "Assign a route to a group with the pencil on its card. A group disappears "
@@ -2191,6 +2580,7 @@ msgid ""
 "selection."
 msgstr "میانگین نرخ درخواست در کل بازه دریافت‌شده، نه در انتخاب فعلی."
 
+#. Used in the browser
 msgctxt "button"
 msgid "Back"
 msgstr "بازگشت"
@@ -2524,6 +2914,10 @@ msgstr ""
 "یکپارچه‌سازی درخواست‌ها در BasicAuth دوباره یک نشت زمانی برای شناسایی نام‌های "
 "کاربری ایجاد می‌کند"
 
+#. Used in the browser
+msgid "Becomes post-quantum only:"
+msgstr "فقط پساکوانتومی می‌شود:"
+
 msgctxt "heading"
 msgid "Behaviour"
 msgstr "رفتار"
@@ -2533,6 +2927,10 @@ msgstr "پشت پراکسی - مستثنا کردن IPهای پراکسی"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "پشت پراکسی - عمق hop مورد اعتماد"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "در حال بررسی…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -2599,6 +2997,9 @@ msgstr "بافرینگ باید یک عدد صحیح از خطوط باشد، م
 
 msgid "Build backends"
 msgstr "ساخت بک‌اندها"
+
+msgid "Built with Go 1.24 and newer"
+msgstr "ساخته‌شده با Go 1.24 و جدیدتر"
 
 msgid "Built-in authentication"
 msgstr "احراز هویت داخلی"
@@ -2668,6 +3069,10 @@ msgctxt "tooltip"
 msgid "Cancel"
 msgstr "لغو"
 
+#. Used in the browser
+msgid "Cannot accept older devices here."
+msgstr "اینجا نمی‌تواند دستگاه‌های قدیمی را بپذیرد."
+
 msgid "Cannot reach agent"
 msgstr "دسترسی به ایجنت ممکن نیست"
 
@@ -2703,6 +3108,10 @@ msgstr "خواندن پوشه پیکربندی ممکن نیست"
 
 msgid "Cannot read the config file"
 msgstr "خواندن فایل پیکربندی ممکن نیست"
+
+#. Used in the browser
+msgid "Cannot tell"
+msgstr "نمی‌توان گفت"
 
 #, python-format
 msgid "Cannot write to '%(config_file)s'"
@@ -2864,8 +3273,17 @@ msgstr "گواهی‌ها"
 msgid "Challenge type"
 msgstr "نوع چالش"
 
+#. Used in the browser
+msgid "Change"
+msgstr "تغییر"
+
 msgid "Change Password - Traefik Manager"
 msgstr "تغییر گذرواژه - Traefik Manager"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Change in {file}"
+msgstr "تغییر در {file}"
 
 msgid "Change password"
 msgstr "تغییر گذرواژه"
@@ -2920,9 +3338,18 @@ msgstr ""
 msgid "Check the LAPI URL and the bouncer key in Settings"
 msgstr "URL مربوط به LAPI و کلید باونسر را در تنظیمات بررسی کنید"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Checked on {date}. This list is not complete."
+msgstr "بررسی‌شده در {date}. این فهرست کامل نیست."
+
 msgctxt "label"
 msgid "Checking"
 msgstr "در حال بررسی"
+
+#. Used in the browser
+msgid "Checking…"
+msgstr "در حال بررسی…"
 
 #. Used in the browser
 msgctxt "label"
@@ -2947,6 +3374,9 @@ msgstr "Load Balancer، Weighted، Mirroring یا Failover را انتخاب ک�
 msgid "Choose your views"
 msgstr "نماهای خود را انتخاب کنید"
 
+msgid "Chrome and Edge on computers and Android"
+msgstr "Chrome و Edge در رایانه و Android"
+
 #. Used in the browser
 msgid "Cipher Suites"
 msgstr "Cipher Suites"
@@ -2968,6 +3398,10 @@ msgstr "کلاسیک"
 #. Used in the browser
 msgid "Classic only"
 msgstr "فقط کلاسیک"
+
+#. Used in the browser
+msgid "Clean up"
+msgstr "پاک‌سازی"
 
 #. Used in the browser
 msgctxt "button"
@@ -3141,6 +3575,7 @@ msgstr "تکثیر"
 msgid "Clone Route"
 msgstr "تکثیر مسیر"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Close"
 msgstr "بستن"
@@ -3374,6 +3809,10 @@ msgid "Connection failed: {error}"
 msgstr "اتصال ناموفق بود: {error}"
 
 #. Used in the browser
+msgid "Connection not known"
+msgstr "وضعیت اتصال نامشخص است"
+
+#. Used in the browser
 msgid "Connection settings saved"
 msgstr "تنظیمات اتصال ذخیره شد"
 
@@ -3389,6 +3828,10 @@ msgid ""
 "Connection timed out - the API URL may be unreachable from the container"
 msgstr ""
 "پایان مهلت اتصال - ممکن است URL مربوط به API از داخل کانتینر در دسترس نباشد"
+
+#. Used in the browser
+msgid "Connections to your backends"
+msgstr "اتصال به بک‌اندهای شما"
 
 #. Used in the browser
 msgctxt "label"
@@ -3548,6 +3991,10 @@ msgid "Could not load templates"
 msgstr "الگوها بارگذاری نشد"
 
 #. Used in the browser
+msgid "Could not load this part"
+msgstr "این بخش بارگذاری نشد"
+
+#. Used in the browser
 msgid "Could not reach repository"
 msgstr "دسترسی به مخزن ممکن نشد"
 
@@ -3617,6 +4064,17 @@ msgstr "پیکربندی ایستا به‌روزرسانی نشد"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "نوشتن acme.json ممکن نشد: %(error)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
+msgstr ""
+"شمرده‌شده: {n} درخواست رمزنگاری‌شده از {date}، که {share} آن‌ها پساکوانتومی بود."
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "در حال شمارش لاگ دسترسی…"
 
 #. Used in the browser
 msgid ""
@@ -4285,6 +4743,10 @@ msgid "Destination"
 msgstr "مقصد"
 
 #. Used in the browser
+msgid "Details"
+msgstr "جزئیات"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Details"
 msgstr "جزئیات"
@@ -4314,6 +4776,14 @@ msgstr "endpoint دستگاه"
 
 msgid "Device name"
 msgstr "نام دستگاه"
+
+#. Used in the browser
+msgid ""
+"Devices on the sites that change can see an error until their old connection "
+"ends."
+msgstr ""
+"دستگاه‌ها در سایت‌هایی که تغییر می‌کنند ممکن است تا پایان اتصال قدیمی خود خطا "
+"ببینند."
 
 msgid "Dial timeout"
 msgstr "مهلت اتصال"
@@ -4534,6 +5004,14 @@ msgstr "مستندات"
 msgctxt "tooltip"
 msgid "Documentation"
 msgstr "مستندات"
+
+#. Used in the browser
+msgid ""
+"Does it take longer? Then close the tabs of other sites behind this Traefik "
+"too. With a wildcard certificate they can share the old connection."
+msgstr ""
+"بیشتر طول می‌کشد؟ پس زبانه‌های سایت‌های دیگر پشت این Traefik را هم ببندید. با "
+"گواهی wildcard می‌توانند از همان اتصال قدیمی استفاده کنند."
 
 #. Used in the browser
 msgid "Domain"
@@ -5075,6 +5553,13 @@ msgstr ""
 msgid "Every ban still in force was subscribed rather than earned."
 msgstr "همه مسدودیت‌های هنوز فعال، اشتراکی بودند نه کسب‌شده."
 
+msgid ""
+"Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. "
+"Safari on Mac"
+msgstr ""
+"همه مرورگرها و برنامه‌ها در iPhone و iPad، از جمله Chrome، Edge و Firefox. "
+"Safari در Mac"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -5140,6 +5625,21 @@ msgid ""
 msgstr ""
 "هر کانال فعال نسخه خودش از هر رویداد را دریافت می‌کند، که با دسته‌ها، شدت، "
 "خلاصه و ساعات سکوت تنظیم‌شده روی آن فیلتر می‌شود."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Every encrypted request to a route used post-quantum encryption, on {n} day "
+"with traffic."
+msgid_plural ""
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"different days."
+msgstr[0] ""
+"همه درخواست‌های رمزنگاری‌شده به مسیرها از رمزنگاری پساکوانتومی استفاده کردند، "
+"در {n} روز دارای ترافیک."
+msgstr[1] ""
+"همه درخواست‌های رمزنگاری‌شده به مسیرها از رمزنگاری پساکوانتومی استفاده کردند، "
+"در {n} روز مختلف."
 
 #. Used in the browser
 msgid "Every file provider route is managed here"
@@ -5482,6 +5982,13 @@ msgid "Fetching live data…"
 msgstr "در حال دریافت داده‌های زنده…"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Fewer than {n} request in the log"
+msgid_plural "Fewer than {n} requests in the log"
+msgstr[0] "کمتر از {n} درخواست در لاگ"
+msgstr[1] "کمتر از {n} درخواست در لاگ"
+
+#. Used in the browser
 msgctxt "label"
 msgid "File"
 msgstr "فایل"
@@ -5620,6 +6127,18 @@ msgstr "پایان"
 msgctxt "button"
 msgid "Finish setup"
 msgstr "پایان راه‌اندازی"
+
+msgid "Firefox on computers and Android"
+msgstr "Firefox در رایانه و Android"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"First create a TLS profile named {name} with minimum version TLS 1.2 in TLS "
+"Options. Then add this label to the container:"
+msgstr ""
+"ابتدا در گزینه‌های TLS یک پروفایل TLS به نام {name} با کمترین نسخه TLS 1.2 "
+"بسازید. سپس این برچسب را به کانتینر اضافه کنید:"
 
 msgid "Fit to screen"
 msgstr "متناسب با صفحه"
@@ -5947,13 +6466,30 @@ msgstr ""
 "از آن بگذرید."
 
 #. Used in the browser
+msgctxt "button"
+msgid "Go back"
+msgstr "بازگشت به قبل"
+
+#. Used in the browser
 msgid "Go back to the attack evidence, the primary view"
 msgstr "بازگشت به شواهد حمله، نمای اصلی"
+
+#. Used in the browser
+msgid "Go on"
+msgstr "ادامه"
+
+#. Used in the browser
+msgid "Go on anyway"
+msgstr "با این حال ادامه بده"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Go to {sec}"
 msgstr "رفتن به {sec}"
+
+#. Used in the browser
+msgid "Going back…"
+msgstr "در حال بازگشت…"
 
 #. Used in the browser
 msgid "Gone"
@@ -6219,6 +6755,10 @@ msgid "Hostname"
 msgstr "نام میزبان"
 
 #. Used in the browser
+msgid "Hosts with two TLS profiles"
+msgstr "میزبان‌هایی با دو پروفایل TLS"
+
+#. Used in the browser
 msgid "Hourly"
 msgstr "ساعتی"
 
@@ -6251,6 +6791,10 @@ msgstr ""
 "نحوه دسترسی Traefik به این کانتینر از داخل شبکه. معمولاً نام سرویس compose و "
 "پورت."
 
+#. Used in the browser
+msgid "How do I undo this without Traefik Manager?"
+msgstr "چگونه این را بدون Traefik Manager برگردانم؟"
+
 #, python-format
 msgid ""
 "How many of the most recent alerts to read, 0 to 100000. Blank uses "
@@ -6268,6 +6812,10 @@ msgstr "HttpOnly"
 #. Used in the browser
 msgid "I am a teapot"
 msgstr "من یک قوری هستم"
+
+#. Used in the browser
+msgid "I need more time (5 minutes)"
+msgstr "زمان بیشتری لازم دارم (۵ دقیقه)"
 
 #. Used in the browser
 msgid "I understand"
@@ -6326,6 +6874,14 @@ msgstr ""
 "اگر یک پراکسی معکوس (Cloudflare، Traefik دیگر، nginx) جلوی آن قرار دارد، "
 "فهرست باید IP واقعی کلاینت را از %(x_forwarded_for)s بخواند نه از IP اتصال "
 "پراکسی - وگرنه همه درخواست‌ها از سمت پراکسی به نظر می‌رسند."
+
+#. Used in the browser
+msgid ""
+"If you go on, older devices may not reach them. Traefik Manager still goes "
+"back by itself when you do not answer."
+msgstr ""
+"اگر ادامه دهید، ممکن است دستگاه‌های قدیمی به آن‌ها نرسند. اگر پاسخ ندهید، "
+"Traefik Manager همچنان خودش به حالت قبل برمی‌گردد."
 
 msgid ""
 "If you run CrowdSec, Traefik Manager can read its local API and show who is "
@@ -6592,6 +7148,10 @@ msgstr "traefik_api_url نامعتبر - باید با http:// یا https:// ش�
 msgid "Invalid type"
 msgstr "نوع نامعتبر"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "مقدار نامعتبر برای %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr "صادرشده توسط ریزالوری که دیگر در پیکربندی ایستا نیست"
 
@@ -6600,6 +7160,45 @@ msgstr "نام عمومی صادرکننده"
 
 msgid "It adopts an existing install"
 msgstr "یک نصب موجود را به دست می‌گیرد"
+
+#. Used in the browser
+msgid "It already offers it to every client by default."
+msgstr "به‌طور پیش‌فرض آن را به هر کلاینتی پیشنهاد می‌دهد."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "رمزنگاری قدیمی‌تر را هم می‌پذیرد."
+
+#. Used in the browser
+msgid "It cannot be switched on here."
+msgstr "اینجا نمی‌توان آن را روشن کرد."
+
+msgid "It cannot be tested, because Traefik asks for a client certificate"
+msgstr "نمی‌توان آن را آزمایش کرد، چون Traefik گواهی کلاینت می‌خواهد"
+
+msgid ""
+"It could not be tested, Traefik Manager got no connection to this address"
+msgstr "آزمایش ممکن نشد، Traefik Manager نتوانست به این نشانی وصل شود"
+
+#, python-format
+msgid "It could not be tested, the answer was HTTP %(status)s"
+msgstr "آزمایش ممکن نشد، پاسخ HTTP %(status)s بود"
+
+#. Used in the browser
+msgid ""
+"It could not go back completely, because somebody changed the config files "
+"meanwhile. Look at the sites and press Change, or turn it off."
+msgstr ""
+"بازگشت کامل ممکن نشد، چون در این میان کسی فایل‌های پیکربندی را تغییر داده "
+"است. سایت‌ها را ببینید و «تغییر» را بزنید، یا آن را خاموش کنید."
+
+#. Used in the browser
+msgid "It does not offer it to clients."
+msgstr "آن را به کلاینت‌ها پیشنهاد نمی‌دهد."
+
+#. Used in the browser
+msgid "It does not write the key exchange to the access log."
+msgstr "تبادل کلید را در لاگ دسترسی نمی‌نویسد."
 
 #. Used in the browser
 #, python-brace-format
@@ -6612,8 +7211,64 @@ msgid ""
 "It is also removed from {names}, which is deleted if nothing is left in it."
 msgstr "از {names} نیز برداشته می‌شود که اگر چیزی در آن باقی نماند، حذف می‌شود."
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads %(file)s, which holds the TLS profile "
+"default. Move the profile to a file with one of your routes"
+msgstr ""
+"مطمئن نیست که Traefik فایل %(file)s را که پروفایل TLS به نام default در آن "
+"است می‌خواند. پروفایل را به فایلی ببرید که یکی از مسیرهای شما در آن است"
+
+#, python-format
+msgid ""
+"It is not certain that Traefik reads the file with the TLS profile %(name)s"
+msgstr ""
+"مطمئن نیست که Traefik فایل دارای پروفایل TLS به نام %(name)s را می‌خواند"
+
+msgid ""
+"It is not certain that you can still reach Traefik Manager afterwards. "
+"Confirm that you know the way back"
+msgstr ""
+"مطمئن نیست که پس از آن هنوز به Traefik Manager برسید. تأیید کنید که راه "
+"بازگشت را می‌دانید"
+
+#. Used in the browser
+msgid ""
+"It is not known which sites an older device uses. Add those you use with one."
+msgstr ""
+"مشخص نیست دستگاه قدیمی از کدام سایت‌ها استفاده می‌کند. سایت‌هایی را که با چنین "
+"دستگاهی استفاده می‌کنید اضافه کنید."
+
+#. Used in the browser
+msgid "It is on. Does everything work?"
+msgstr "روشن است. همه چیز کار می‌کند؟"
+
 msgid "It will not be shown again."
 msgstr "دوباره نمایش داده نخواهد شد."
+
+#. Used in the browser
+msgid "It writes the key exchange to the access log."
+msgstr "تبادل کلید را در لاگ دسترسی می‌نویسد."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "نشانی آن رمزنگاری پساکوانتومی ارائه نمی‌دهد."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"نشانی آن دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین Traefik Manager "
+"کلید آن را نمی‌فرستد."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "کلید آن اکنون فقط با رمزنگاری پساکوانتومی فرستاده می‌شود"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "کلید آن فقط با رمزنگاری پساکوانتومی فرستاده می‌شود."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -6631,6 +7286,10 @@ msgstr "نگه داشتن (پیش‌فرض)"
 #. Used in the browser
 msgid "Keep - allow aliased headers"
 msgstr "نگه داشتن - اجازه به هدرهای مستعار"
+
+#. Used in the browser
+msgid "Keep it"
+msgstr "نگه داشتن"
 
 msgid "Keep last N backups per file"
 msgstr "نگه داشتن N نسخه پشتیبان آخر برای هر فایل"
@@ -6761,6 +7420,11 @@ msgstr "آخرین مشاهده"
 
 #. Used in the browser
 #, python-brace-format
+msgid "Last seen {date}."
+msgstr "آخرین بار {date} دیده شد."
+
+#. Used in the browser
+#, python-brace-format
 msgid "Last used {date}"
 msgstr "آخرین استفاده {date}"
 
@@ -6817,6 +7481,10 @@ msgid "Leave empty if not required"
 msgstr "اگر لازم نیست خالی بگذارید"
 
 #. Used in the browser
+msgid "Leave it off"
+msgstr "خاموش بماند"
+
+#. Used in the browser
 msgid "Leave the URL blank to skip"
 msgstr "برای رد شدن، URL را خالی بگذارید"
 
@@ -6827,6 +7495,13 @@ msgstr "برای رد شدن، فیلدها را خالی بگذارید"
 #. Used in the browser
 msgid "Leave the hostname blank to skip"
 msgstr "برای رد شدن، نام میزبان را خالی بگذارید"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Left out: {n} request from bots and scanners."
+msgid_plural "Left out: {n} requests from bots and scanners."
+msgstr[0] "شمرده نشده: {n} درخواست از ربات‌ها و اسکنرها."
+msgstr[1] "شمرده نشده: {n} درخواست از ربات‌ها و اسکنرها."
 
 #. Used in the browser
 msgid "Length Required"
@@ -7066,6 +7741,13 @@ msgid "Logs"
 msgstr "لاگ‌ها"
 
 #. Used in the browser
+msgid "Look again"
+msgstr "دیدن دوباره"
+
+msgid "Look at the change first, then confirm it"
+msgstr "ابتدا تغییر را ببینید و سپس تأیید کنید"
+
+#. Used in the browser
 msgctxt "ip"
 msgid "Loopback"
 msgstr "حلقه بازگشتی"
@@ -7193,6 +7875,10 @@ msgstr "حداکثر: پیش‌فرض"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "به حداکثر ۱۰ کلید API رسیده‌اید"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "شاید صفحه ورود شما باشد"
 
 #. Used in the browser
 msgctxt "group"
@@ -7383,6 +8069,9 @@ msgstr "ماژول"
 msgctxt "group"
 msgid "Monitoring"
 msgstr "پایش"
+
+msgid "Monitoring services"
+msgstr "سرویس‌های پایش"
 
 #. Used in the browser
 msgctxt "tooltip"
@@ -7627,6 +8316,11 @@ msgstr "نقاط ورود جدید نیاز دارند پورت روی سیست�
 msgid "New entrypoints require additional steps after saving"
 msgstr "نقاط ورود جدید پس از ذخیره به مراحل اضافی نیاز دارند"
 
+#. Used in the browser
+#, python-brace-format
+msgid "New errors: {names}"
+msgstr "خطاهای جدید: {names}"
+
 msgid "New group name…"
 msgstr "نام گروه جدید…"
 
@@ -7653,6 +8347,10 @@ msgstr "گذرواژه جدید باید حداقل ۸ نویسه و حداکث�
 #. Used in the browser
 msgid "New password must be at least 8 characters."
 msgstr "گذرواژه جدید باید حداقل ۸ نویسه باشد."
+
+#. Used in the browser
+msgid "Next"
+msgstr "بعدی"
 
 msgid "Next server"
 msgstr "سرور بعدی"
@@ -7739,8 +8437,16 @@ msgid "No TLS"
 msgstr "بدون TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "این مسیر TLS ندارد."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "هیچ پروفایل TLS تعریف نشده است."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "در این بازه هیچ درخواست TLS برای این مسیر نبوده است."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -7772,6 +8478,9 @@ msgstr "هیچ مسیر ZooKeeper پیدا نشد"
 msgid "No access log format matched this line"
 msgstr "هیچ قالب لاگ دسترسی با این خط مطابقت نداشت"
 
+msgid "No access log was found, so nobody knows which clients connect"
+msgstr "لاگ دسترسی پیدا نشد، بنابراین کسی نمی‌داند کدام کلاینت‌ها وصل می‌شوند"
+
 #. Used in the browser
 msgid ""
 "No active decision for this source right now. The ban has probably expired"
@@ -7786,6 +8495,10 @@ msgstr "کلید فعالی وجود ندارد"
 #. Used in the browser
 msgid "No agents configured"
 msgstr "هیچ ایجنتی پیکربندی نشده است"
+
+#. Used in the browser
+msgid "No answer. Look again to see whether it was saved"
+msgstr "پاسخی نیامد. دوباره ببینید که ذخیره شده است یا نه"
 
 msgid "No authentication is active"
 msgstr "هیچ احراز هویتی فعال نیست"
@@ -7972,6 +8685,10 @@ msgstr ""
 "فهرست اشیا برای {objects} وجود ندارد. نوارها و شمارش ارائه‌دهنده‌ها ناقص هستند."
 
 #. Used in the browser
+msgid "No older device seen"
+msgstr "دستگاه قدیمی دیده نشد"
+
+#. Used in the browser
 msgid "No one has tripped a scenario"
 msgstr "هیچ‌کس سناریویی را فعال نکرده است"
 
@@ -8002,9 +8719,14 @@ msgid "No plugins match your search"
 msgstr "هیچ افزونه‌ای با جستجوی شما مطابقت ندارد"
 
 #. Used in the browser
-msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgid "No post-quantum key exchange."
+msgstr "بدون تبادل کلید پساکوانتومی."
+
+#. Used in the browser
+#, python-brace-format
+msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
 msgstr ""
-"بدون تبادل کلید پساکوانتومی. Traefik 3.8.1+ برای آن یک اخطار در لاگ می‌نویسد."
+"بدون تبادل کلید پساکوانتومی. Traefik {version} برای آن یک اخطار ثبت می‌کند."
 
 msgid "No provider URL"
 msgstr "بدون URL ارائه‌دهنده"
@@ -8020,6 +8742,10 @@ msgstr "هیچ مخزنی پیکربندی نشده است"
 
 msgid "No repository configured on the Host"
 msgstr "هیچ مخزنی روی میزبان پیکربندی نشده است"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "هنوز درخواستی در لاگ دسترسی نیست."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8067,6 +8793,10 @@ msgid "No route currently reports status {apiStatusFilter}."
 msgstr "هیچ مسیری در حال حاضر وضعیت {apiStatusFilter} را گزارش نمی‌دهد."
 
 #. Used in the browser
+msgid "No route has a new error"
+msgstr "هیچ مسیری خطای جدید ندارد"
+
+#. Used in the browser
 msgid ""
 "No routes are managed here and the Traefik API reported none. Add one from "
 "the Routes tab, or point traefik-manager at a config file that already has "
@@ -8111,6 +8841,14 @@ msgstr "هیچ سرویسی با فیلتر مطابقت ندارد"
 msgid "No settings match your search"
 msgstr "هیچ تنظیمی با جستجوی شما مطابقت ندارد"
 
+#. Used in the browser
+msgid "No site accepts older devices."
+msgstr "هیچ سایتی دستگاه‌های قدیمی را نمی‌پذیرد."
+
+#. Used in the browser
+msgid "No site is post-quantum only."
+msgstr "هیچ سایتی فقط پساکوانتومی نیست."
+
 msgid "No static config entries match your search"
 msgstr "هیچ مورد پیکربندی ایستا با جستجوی شما مطابقت ندارد"
 
@@ -8132,6 +8870,64 @@ msgctxt "option"
 msgid "NoClientCert"
 msgstr "NoClientCert"
 
+#. Used in the browser
+msgid "Nobody can say yet who would be locked out:"
+msgstr "هنوز کسی نمی‌تواند بگوید چه کسانی دسترسی خود را از دست می‌دهند:"
+
+msgid ""
+"Nobody confirmed post-quantum only, but Traefik Manager could not go back "
+"yet. It tries again"
+msgstr ""
+"کسی «فقط پساکوانتومی» را تأیید نکرد، اما Traefik Manager هنوز نتوانسته به "
+"حالت قبل برگردد. دوباره تلاش می‌کند"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The same devices can connect as before"
+msgstr ""
+"کسی «فقط پساکوانتومی» را تأیید نکرد، بنابراین Traefik Manager خودش به حالت "
+"قبل برگشت. همان دستگاه‌های قبلی می‌توانند وصل شوند"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"کسی «فقط پساکوانتومی» را تأیید نکرد، بنابراین Traefik Manager خودش به حالت "
+"قبل برگشت. سایت‌ها مانند قبل هستند، اما Traefik Manager اکنون دستگاه‌های قدیمی "
+"را می‌پذیرد"
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
+"every few seconds."
+msgstr ""
+"کسی تأیید نکرد، اما Traefik Manager هنوز نتوانسته به حالت قبل برگردد. هر چند "
+"ثانیه دوباره تلاش می‌کند."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so Traefik Manager went back by itself. The same devices "
+"can connect as before."
+msgstr ""
+"کسی تأیید نکرد، بنابراین Traefik Manager خودش به حالت قبل برگشت. همان "
+"دستگاه‌های قبلی می‌توانند وصل شوند."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"کسی تأیید نکرد، بنابراین سایت‌ها مانند قبل هستند. Traefik Manager اکنون "
+"دستگاه‌های قدیمی را می‌پذیرد."
+
+#, python-format
+msgid "Nobody used these routes on a further entry point yet: %(names)s"
+msgstr ""
+"هنوز کسی از این مسیرها در یک نقطه ورود دیگر استفاده نکرده است: %(names)s"
+
+msgid "Nobody, or hardly anybody, used these routes yet"
+msgstr "هنوز هیچ‌کس، یا تقریباً هیچ‌کس، از این مسیرها استفاده نکرده است"
+
 msgctxt "button"
 msgid "None"
 msgstr "هیچ‌کدام"
@@ -8147,6 +8943,10 @@ msgstr "هیچ‌کدام (پیش‌فرض)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "هیچ‌کدام (گواهی خارجی / سفارشی)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "هیچ‌کدام مطابقت ندارد."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -8169,6 +8969,14 @@ msgid "Not Modified"
 msgstr "تغییر نکرده"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "بدون TLS"
+
+#. Used in the browser
+msgid "Not accepted"
+msgstr "پذیرفته نمی‌شود"
+
+#. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "مجاز نیست. ممکن است نشست شما منقضی شده باشد."
 
@@ -8185,12 +8993,43 @@ msgstr "احراز هویت نشده"
 msgid "Not downloaded"
 msgstr "دانلود نشده"
 
+#. Used in the browser
+msgid ""
+"Not finished. All sites accept older devices until you go on. Without an "
+"answer, Traefik Manager goes back by itself."
+msgstr ""
+"تمام نشده است. تا زمانی که ادامه دهید همه سایت‌ها دستگاه‌های قدیمی را "
+"می‌پذیرند. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
+
+#. Used in the browser
+msgid ""
+"Not finished. The sites that accept older devices are ready, and nothing is "
+"post-quantum only yet."
+msgstr ""
+"تمام نشده است. سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند آماده‌اند و هنوز چیزی "
+"فقط پساکوانتومی نیست."
+
+#. Used in the browser
+msgid "Not finished. Without an answer, Traefik Manager goes back by itself."
+msgstr "تمام نشده است. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
+
 msgid "Not found"
 msgstr "یافت نشد"
+
+#. Used in the browser
+msgid "Not in the config files"
+msgstr "در فایل‌های پیکربندی نیست"
 
 #, python-format
 msgid "Not installed with %(tm)s? %(it_adopts_an)s."
 msgstr "با %(tm)s نصب نشده است؟ %(it_adopts_an)s."
+
+#. Used in the browser
+msgid "Not known yet either:"
+msgstr "این هم هنوز مشخص نیست:"
+
+msgid "Not known. Expect them to be refused"
+msgstr "نامشخص. فرض کنید رد می‌شوند"
 
 #. Used in the browser
 msgid "Not permitted to read alerts"
@@ -8203,6 +9042,10 @@ msgstr "push نشد: %(reasons)s"
 #. Used in the browser
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr "هنوز در دسترس نیست - URL، پورت و هر فایروالی را بررسی کنید."
+
+#. Used in the browser
+msgid "Not ready"
+msgstr "آماده نیست"
 
 #. Used in the browser
 msgid "Not referenced by any route"
@@ -8223,6 +9066,13 @@ msgid "Not served, the route is disabled"
 msgstr "ارائه نمی‌شود، مسیر غیرفعال است"
 
 #. Used in the browser
+msgid "Not written to the access log"
+msgstr "در لاگ دسترسی نوشته نمی‌شود"
+
+msgid "Not yet. Planned for January 2027 on Android 12 and newer"
+msgstr "هنوز نه. برای ژانویه 2027 در Android 12 و جدیدتر برنامه‌ریزی شده است"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Nothing came back from {v1_decisions}, so this list is unknown rather than "
@@ -8234,13 +9084,25 @@ msgstr ""
 "{value}"
 
 #. Used in the browser
+msgid "Nothing changes. It is like this already."
+msgstr "چیزی تغییر نمی‌کند. همین حالا هم این‌گونه است."
+
+#. Used in the browser
 msgid "Nothing configured"
 msgstr "چیزی پیکربندی نشده"
+
+#. Used in the browser
+msgid "Nothing could be counted."
+msgstr "چیزی قابل شمارش نبود."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Nothing from {sdScope}"
 msgstr "چیزی از {sdScope} نیست"
+
+#. Used in the browser
+msgid "Nothing has to be written."
+msgstr "لازم نیست چیزی نوشته شود."
 
 #. Used in the browser
 #, python-brace-format
@@ -8254,6 +9116,14 @@ msgstr "چیزی مسدود نشده"
 #. Used in the browser
 msgid "Nothing is hidden. Use the pencil on a card to hide it."
 msgstr "چیزی پنهان نیست. برای پنهان کردن یک کارت از مداد روی آن استفاده کنید."
+
+#. Used in the browser
+msgid ""
+"Nothing is post-quantum only yet. These addresses did not pass the test with "
+"an older device:"
+msgstr ""
+"هنوز چیزی فقط پساکوانتومی نیست. این نشانی‌ها آزمایش با دستگاه قدیمی را "
+"نگذراندند:"
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -8283,6 +9153,10 @@ msgstr ""
 #. Used in the browser
 msgid "Nothing on this row was ever stopped"
 msgstr "هیچ چیز در این ردیف تاکنون متوقف نشده"
+
+#. Used in the browser
+msgid "Nothing speaks against it, except:"
+msgstr "مانعی وجود ندارد، به‌جز:"
 
 #. Used in the browser
 msgid "Nothing to flag"
@@ -8433,6 +9307,11 @@ msgctxt "button"
 msgid "Off"
 msgstr "خاموش"
 
+#. Used in the browser
+msgctxt "state"
+msgid "Off"
+msgstr "خاموش"
+
 msgid ""
 "Off by default. Only needed when the provider URL uses https, but the "
 "provider itself names http addresses. The client secret is then sent "
@@ -8466,6 +9345,18 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"Older devices can then not open Traefik Manager any more. The way back "
+"without it is the file on the server."
+msgstr ""
+"در این صورت دستگاه‌های قدیمی دیگر نمی‌توانند Traefik Manager را باز کنند. راه "
+"بازگشت بدون آن، فایل روی سرور است."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "خطوط قدیمی‌تر خوانده نشدند."
+
+#. Used in the browser
+msgid ""
 "Oldest line to newest line in the fetched window. Filters do not change it, "
 "and earlier requests are not in the fetched tail."
 msgstr ""
@@ -8490,6 +9381,20 @@ msgctxt "colour"
 msgid "Olive"
 msgstr "زیتونی"
 
+#. Used in the browser
+msgctxt "state"
+msgid "On"
+msgstr "روشن"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"On the server, open {file} {folder}. Remove {one} and {two} from the profile "
+"{name} and save. Traefik takes that without a restart."
+msgstr ""
+"روی سرور {file} را {folder} باز کنید. {one} و {two} را از پروفایل {name} حذف "
+"و ذخیره کنید. Traefik آن را بدون راه‌اندازی مجدد اعمال می‌کند."
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8498,6 +9403,10 @@ msgstr ""
 "یک فرمان روی میزبان راه دور. می‌پرسد Docker، Docker همراه Traefik یا یک "
 "باینری systemd می‌خواهید، سپس ایجنت را نصب و اجرا می‌کند. Traefik Manager کلید "
 "را برای شما می‌سازد."
+
+#. Used in the browser
+msgid "One moment…"
+msgstr "یک لحظه…"
 
 #. Used in the browser
 msgid ""
@@ -8560,6 +9469,13 @@ msgid ""
 msgstr ""
 "فقط TLS 1.3 با تبادل کلید پساکوانتومی. کلاینت‌ها یا بک‌اندهای بدون آن رد "
 "می‌شوند."
+
+#. Used in the browser
+msgid "Only Traefik Manager also accepts older devices."
+msgstr "فقط Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرد."
+
+msgid "Only after it is switched on by hand"
+msgstr "فقط پس از روشن کردن دستی"
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -8657,6 +9573,14 @@ msgstr ""
 "فقط وقتی آن را روشن کنید که هر حساب نزد ارائه‌دهنده شما باید دسترسی کامل مدیر "
 "داشته باشد."
 
+#. Used in the browser
+msgid ""
+"Only visitors are checked here. The connections from Traefik to your apps "
+"have settings of their own and stay as they are."
+msgstr ""
+"در اینجا فقط بازدیدکنندگان بررسی می‌شوند. اتصال‌های Traefik به برنامه‌های شما "
+"تنظیمات خود را دارند و همان‌طور که هستند می‌مانند."
+
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
 "managed here"
@@ -8680,6 +9604,10 @@ msgstr "باز کردن مسیرها"
 #. Used in the browser
 msgid "Open Settings, System Monitoring, CrowdSec"
 msgstr "باز کردن تنظیمات، پایش سیستم، CrowdSec"
+
+#. Used in the browser
+msgid "Open a few of your sites, also on your phone or TV."
+msgstr "چند سایت خود را باز کنید، در تلفن یا تلویزیون هم امتحان کنید."
 
 #. Used in the browser
 msgid "Open middleware"
@@ -8717,6 +9645,10 @@ msgid "Open the Static Config tab to change the accessLog block"
 msgstr "برای تغییر بلوک accessLog زبانه پیکربندی ایستا را باز کنید"
 
 #. Used in the browser
+msgid "Open the check in the TLS Options tab"
+msgstr "باز کردن بررسی در زبانه گزینه‌های TLS"
+
+#. Used in the browser
 msgid ""
 "Open the decision form with this address filled in. Type, duration and "
 "reason stay yours to pick"
@@ -8726,6 +9658,10 @@ msgstr ""
 #. Used in the browser
 msgid "Open the decisions view, the secondary table behind the alert stream"
 msgstr "باز کردن نمای اقدام‌ها، جدول ثانویه پشت جریان هشدار"
+
+#. Used in the browser
+msgid "Open them once with every device you use there."
+msgstr "یک بار با هر دستگاهی که آنجا استفاده می‌کنید بازشان کنید."
 
 #. Used in the browser
 msgid "Open this route"
@@ -9266,8 +10202,56 @@ msgid "Post-quantum key exchange first, classic curves still accepted."
 msgstr "ابتدا تبادل کلید پساکوانتومی، منحنی‌های کلاسیک همچنان پذیرفته می‌شوند."
 
 #. Used in the browser
+#, python-brace-format
+msgid "Post-quantum names Traefik {version} accepts: {names}"
+msgstr "نام‌های پساکوانتومی که Traefik {version} می‌پذیرد: {names}"
+
+#. Used in the browser
 msgid "Post-quantum only"
 msgstr "فقط پساکوانتومی"
+
+msgid ""
+"Post-quantum only could not go back completely, because somebody changed the "
+"config files meanwhile. Look at it in TLS Options"
+msgstr ""
+"«فقط پساکوانتومی» نتوانست کامل به حالت قبل برگردد، چون در این میان کسی "
+"فایل‌های پیکربندی را تغییر داده است. آن را در گزینه‌های TLS ببینید"
+
+#, python-format
+msgid ""
+"Post-quantum only is off. Some sites did not get their own TLS profile back. "
+"%(sites)s"
+msgstr ""
+"«فقط پساکوانتومی» خاموش است. برخی سایت‌ها پروفایل TLS خود را پس نگرفتند. "
+"%(sites)s"
+
+#. Used in the browser
+msgid "Post-quantum only is on and waits for your answer"
+msgstr "«فقط پساکوانتومی» روشن است و منتظر پاسخ شماست"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"«فقط پساکوانتومی» به نشانی HTTPS نیاز دارد. Traefik Manager نمی‌تواند شبکه "
+"زیر یک نشانی HTTP را ارزیابی کند"
+
+msgid "Post-quantum only was confirmed"
+msgstr "«فقط پساکوانتومی» تأیید شد"
+
+msgid "Post-quantum only was turned off"
+msgstr "«فقط پساکوانتومی» خاموش شد"
+
+msgid "Post-quantum only went back. The same devices can connect as before"
+msgstr ""
+"«فقط پساکوانتومی» به حالت قبل برگشت. همان دستگاه‌های قبلی می‌توانند وصل شوند"
+
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"«فقط پساکوانتومی» به حالت قبل برگشت. سایت‌ها مانند قبل هستند، اما Traefik "
+"Manager اکنون دستگاه‌های قدیمی را می‌پذیرد"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
@@ -9297,6 +10281,10 @@ msgstr "پیشوندها %(one_per_line)s"
 msgctxt "label"
 msgid "Preload"
 msgstr "پیش‌بارگذاری"
+
+#. Used in the browser
+msgid "Prepare the sites that accept older devices"
+msgstr "آماده کردن سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند"
 
 #. Used in the browser
 msgid ""
@@ -9366,6 +10354,9 @@ msgstr "نام پروفایل الزامی است"
 
 msgid "Profile not found"
 msgstr "پروفایل یافت نشد"
+
+msgid "Programs written in Go"
+msgstr "برنامه‌های نوشته‌شده با Go"
 
 #. Used in the browser
 #, python-brace-format
@@ -9706,6 +10697,10 @@ msgstr "آماده"
 msgid "Ready - {date}"
 msgstr "آماده - {date}"
 
+#. Used in the browser
+msgid "Ready to switch on?"
+msgstr "آماده روشن کردن هستید؟"
+
 #, python-format
 msgid "Realm %(optional)s"
 msgstr "قلمرو %(optional)s"
@@ -9784,6 +10779,11 @@ msgstr "تازه‌سازی"
 msgctxt "tooltip"
 msgid "Refresh"
 msgstr "تازه‌سازی"
+
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "رد شد"
 
 msgctxt "setting"
 msgid "Regex"
@@ -9918,6 +10918,11 @@ msgid "Remove and delete"
 msgstr "برداشتن و حذف"
 
 #. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "با این حال حذف شود"
+
+#. Used in the browser
 msgid "Remove backend"
 msgstr "برداشتن بک‌اند"
 
@@ -9966,6 +10971,10 @@ msgstr "برداشتن از acme.json"
 #, python-brace-format
 msgid "Remove plugin \"{name}\"?"
 msgstr "افزونه «{name}» برداشته شود؟"
+
+#. Used in the browser
+msgid "Remove the profiles"
+msgstr "حذف پروفایل‌ها"
 
 #. Used in the browser
 msgid "Remove the saved CrowdSec LAPI URL and API key?"
@@ -10471,6 +11480,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "تعویض شد"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "فایل‌های چرخانده‌شده شمرده نمی‌شوند."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "مقدار چرخش %(yaml_key)s باید عدد صحیح باشد، مقدار دریافتی: %(value)s"
@@ -10769,6 +11782,15 @@ msgstr ""
 msgid "Routes grouped by category with app icons and per-card editing"
 msgstr "مسیرها به تفکیک دسته با آیکون برنامه و ویرایش جداگانه هر کارت"
 
+#, python-format
+msgid ""
+"Routes on one host use different TLS profiles, so Traefik uses the profile "
+"default for all of them: %(hosts)s. Give them the same profile first"
+msgstr ""
+"مسیرهای یک میزبان از پروفایل‌های TLS متفاوتی استفاده می‌کنند، بنابراین Traefik "
+"برای همه آن‌ها از پروفایل default استفاده می‌کند: %(hosts)s. ابتدا به آن‌ها یک "
+"پروفایل یکسان بدهید"
+
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
 msgstr "مسیرهای دریافتی از یک نقطه پایانی HTTP اینجا نمایش داده می‌شوند"
@@ -10788,6 +11810,22 @@ msgstr "مسیرهای ذخیره‌شده در ZooKeeper اینجا نمایش 
 #. Used in the browser
 msgid "Routes stored in etcd will appear here"
 msgstr "مسیرهای ذخیره‌شده در etcd اینجا نمایش داده می‌شوند"
+
+#. Used in the browser
+msgid "Routes the check cannot see"
+msgstr "مسیرهایی که این بررسی نمی‌بیند"
+
+#, python-format
+msgid ""
+"Routes use the TLS profile %(name)s, but Traefik Manager does not see the "
+"file it is in"
+msgstr ""
+"مسیرهایی از پروفایل TLS به نام %(name)s استفاده می‌کنند، اما Traefik Manager "
+"فایلی را که در آن است نمی‌بیند"
+
+#. Used in the browser
+msgid "Routes with clients that would be locked out"
+msgstr "مسیرهایی با کلاینت‌هایی که دسترسی خود را از دست می‌دهند"
 
 msgid "Routes, middlewares, services"
 msgstr "مسیرها، میان‌افزارها، سرویس‌ها"
@@ -10989,6 +12027,10 @@ msgstr "ذخیره نشد: {error}"
 msgid "Save route"
 msgstr "ذخیره مسیر"
 
+#. Used in the browser
+msgid "Save the change?"
+msgstr "تغییر ذخیره شود؟"
+
 msgid "Save this API key - it will not be shown again."
 msgstr "این کلید API را ذخیره کنید - دوباره نمایش داده نمی‌شود."
 
@@ -11021,6 +12063,18 @@ msgstr ""
 "از سیستم زبانی را که مرورگرتان درخواست می‌کند به کار می‌برد، و اگر Traefik "
 "Manager آن را نداشته باشد انگلیسی را. دکمه زبان در نوار ناوبری نیز آن را "
 "تنظیم می‌کند."
+
+#. Used in the browser
+msgid "Saved."
+msgstr "ذخیره شد."
+
+#. Used in the browser
+msgid ""
+"Saved. If a device has trouble later, press Change and let its site accept "
+"older devices."
+msgstr ""
+"ذخیره شد. اگر بعداً دستگاهی مشکل داشت، «تغییر» را بزنید و بگذارید سایت آن "
+"دستگاه‌های قدیمی را بپذیرد."
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -11084,6 +12138,9 @@ msgstr "محدود کردن همه کارت‌ها به {p}"
 msgid "Scopes %(one_per_line)s"
 msgstr "اسکوپ‌ها %(one_per_line)s"
 
+msgid "Script or program"
+msgstr "اسکریپت یا برنامه"
+
 #. Used in the browser
 msgid "Scroll left"
 msgstr "پیمایش به چپ"
@@ -11132,6 +12189,10 @@ msgstr "جستجوی گواهی‌ها…"
 
 msgid "Search docker routes…"
 msgstr "جستجوی مسیرهای docker…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "موتورهای جستجو دیگر به این‌ها نمی‌رسند: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "جستجوی نقاط ورود، ریزالورها، افزونه‌ها…"
@@ -11193,6 +12254,23 @@ msgid ""
 "space"
 msgstr ""
 "فقط یک بار دیده شده. بیشتر اسکنرهای فرصت‌طلب که کل فضای آدرس را پیمایش می‌کنند"
+
+#. Used in the browser
+msgid "Seen in traffic: no post-quantum"
+msgstr "دیده‌شده در ترافیک: بدون پساکوانتومی"
+
+#. Used in the browser
+msgid "Seen in traffic: post-quantum"
+msgstr "دیده‌شده در ترافیک: پساکوانتومی"
+
+#. Used in the browser
+msgid "Seen in traffic: unknown"
+msgstr "دیده‌شده در ترافیک: نامشخص"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen in traffic: {share} post-quantum"
+msgstr "دیده‌شده در ترافیک: {share} پساکوانتومی"
 
 #. Used in the browser
 msgid "Select a config file for this middleware"
@@ -11508,6 +12586,10 @@ msgstr "در ویرایش تنظیم کنید"
 msgid "Set password"
 msgstr "تنظیم گذرواژه"
 
+#. Used in the browser
+msgid "Set up"
+msgstr "راه‌اندازی"
+
 msgid "Set your password"
 msgstr "گذرواژه خود را تنظیم کنید"
 
@@ -11604,6 +12686,20 @@ msgstr "چند میان‌افزار با نام {name} وجود دارد. یک�
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "چند مسیر با نام {name} وجود دارد. یکی را از فهرست انتخاب کنید."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr ""
+"چند مسیر این نام و ارائه‌دهنده را دارند. لاگ نمی‌تواند آن‌ها را از هم تشخیص دهد."
+
+#, python-format
+msgid ""
+"Several routes on %(host)s use different TLS profiles, so Traefik uses the "
+"profile default for all of them. A profile of its own would not work"
+msgstr ""
+"چند مسیر در %(host)s از پروفایل‌های TLS متفاوتی استفاده می‌کنند، بنابراین "
+"Traefik برای همه از پروفایل default استفاده می‌کند. پروفایل جداگانه کار نمی‌کند"
 
 #. Used in the browser
 msgctxt "column"
@@ -11940,6 +13036,14 @@ msgid "Socket peer"
 msgstr "همتای سوکت"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr "برخی سایت‌ها فقط پساکوانتومی هستند. دستگاه‌های ردشده در لاگ نیستند."
+
+#. Used in the browser
+msgid "Something has to change first:"
+msgstr "ابتدا باید چیزی تغییر کند:"
+
+#. Used in the browser
 msgid "Source"
 msgstr "منبع"
 
@@ -12238,8 +13342,20 @@ msgid "Surface held"
 msgstr "سطح حمله پابرجا ماند"
 
 #. Used in the browser
+msgid "Switch on"
+msgstr "روشن کردن"
+
+#. Used in the browser
 msgid "Switch server"
 msgstr "تغییر سرور"
+
+#. Used in the browser
+msgid "Switch the other sites"
+msgstr "تغییر سایت‌های دیگر"
+
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "خاموش است، بنابراین Traefik آن را ارائه نمی‌کند."
 
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
@@ -12282,6 +13398,10 @@ msgstr "پایش سیستم"
 msgid "TCP / UDP Routers"
 msgstr "روترهای TCP / UDP"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP در لاگ دسترسی نیست"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "میان‌افزارهای TCP فقط از ipAllowList و inFlightConn پشتیبانی می‌کنند"
 
@@ -12292,6 +13412,14 @@ msgid ""
 msgstr ""
 "روترهای TCP که TLS را خاتمه می‌دهند مهلت دست‌دهی ندارند، بنابراین کلاینت‌های "
 "احراز هویت‌نشده می‌توانند اتصال‌ها را باز نگه دارند"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "مسیرهای TCP در لاگ دسترسی نیستند."
+
+#. Used in the browser
+msgid "TCP routes, never in the access log"
+msgstr "مسیرهای TCP، هرگز در لاگ دسترسی نیستند"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -12308,11 +13436,10 @@ msgstr "TLS"
 
 #. Used in the browser
 msgid ""
-"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
-"refuses anything without them."
+"TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
 msgstr ""
-"فقط TLS 1.3 و تبادل‌های کلید پساکوانتومی. اخطار Traefik را برطرف می‌کند، اما "
-"هر چیزی را که از آن‌ها پشتیبانی نکند رد می‌کند."
+"فقط TLS 1.3 و تبادل‌های کلید پساکوانتومی. هر چیزی را که از آن‌ها پشتیبانی نکند "
+"رد می‌کند."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12377,6 +13504,10 @@ msgid "TLS profile saved"
 msgstr "پروفایل TLS ذخیره شد"
 
 #. Used in the browser
+msgid "TLS profiles and their routes"
+msgstr "پروفایل‌های TLS و مسیرهای آن‌ها"
+
+#. Used in the browser
 #, python-brace-format
 msgid "TLS resolver {certResolver}"
 msgstr "ریزالور TLS {certResolver}"
@@ -12424,6 +13555,9 @@ msgstr "TLS، بدون certResolver"
 #. Used in the browser
 msgid "TLSVersion is present on these lines."
 msgstr "TLSVersion در این خطوط وجود دارد."
+
+msgid "TVs, media players and streaming sticks"
+msgstr "تلویزیون‌ها، پخش‌کننده‌های رسانه و استیک‌های استریم"
 
 msgctxt "button"
 msgid "Tab"
@@ -12561,6 +13695,10 @@ msgid "Test repository"
 msgstr "آزمایش مخزن"
 
 #. Used in the browser
+msgid "Test them like an older device"
+msgstr "آزمایش آن‌ها مانند دستگاه قدیمی"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Testing…"
 msgstr "در حال آزمایش…"
@@ -12571,6 +13709,10 @@ msgstr "متن (پیش‌فرض)"
 
 msgid "That block defines several middlewares - paste one at a time"
 msgstr "این بلوک چند میان‌افزار تعریف می‌کند - هر بار یکی را جای‌گذاری کنید"
+
+#. Used in the browser
+msgid "That did not work"
+msgstr "انجام نشد"
 
 #, python-format
 msgid ""
@@ -12677,6 +13819,59 @@ msgstr ""
 "گزینه‌های TLS %(name)s هیچ‌جا تعریف نشده‌اند. ابتدا آن‌ها را ایجاد کنید، یا نام "
 "را اصلاح کنید."
 
+#, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"پروفایل TLS به نام %(name)s نسخه‌های TLS قدیمی‌تری نسبت به پروفایل default "
+"پیشین شما می‌پذیرد"
+
+#, python-format
+msgid "The TLS profile %(name)s asks for a client certificate"
+msgstr "پروفایل TLS به نام %(name)s گواهی کلاینت می‌خواهد"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s has other settings than your profile default had"
+msgstr ""
+"پروفایل TLS به نام %(name)s تنظیمات دیگری نسبت به پروفایل default پیشین شما "
+"دارد"
+
+#, python-format
+msgid "The TLS profile %(name)s is in more than one file"
+msgstr "پروفایل TLS به نام %(name)s در بیش از یک فایل است"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot "
+"be changed that way, renamed or removed while it does. If you no longer need "
+"it, first use %(off)s, then %(unkeep)s"
+msgstr ""
+"دستگاه‌های قدیمی با پروفایل TLS به نام %(name)s به Traefik Manager می‌رسند. تا "
+"وقتی چنین است، نمی‌توان آن را این‌گونه تغییر داد، نامش را عوض کرد یا حذف کرد. "
+"اگر دیگر به آن نیاز ندارید، ابتدا %(off)s و سپس %(unkeep)s را به کار ببرید"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach sites you chose, for "
+"example %(route)s. It cannot refuse them, be renamed or be removed while it "
+"is needed. First press Change in TLS Options and make those sites post-"
+"quantum only"
+msgstr ""
+"دستگاه‌های قدیمی با پروفایل TLS به نام %(name)s به سایت‌هایی که انتخاب کرده‌اید "
+"می‌رسند، مثلاً %(route)s. تا وقتی لازم است، نمی‌تواند آن‌ها را رد کند و نمی‌توان "
+"نامش را عوض یا آن را حذف کرد. ابتدا در گزینه‌های TLS «تغییر» را بزنید و آن "
+"سایت‌ها را فقط پساکوانتومی کنید"
+
+#, python-format
+msgid "The TLS profile %(name)s refuses older devices"
+msgstr "پروفایل TLS به نام %(name)s دستگاه‌های قدیمی را رد می‌کند"
+
+#, python-format
+msgid "The TLS profile %(profile)s takes only post-quantum encryption"
+msgstr "پروفایل TLS %(profile)s فقط رمزنگاری پساکوانتومی را می‌پذیرد"
+
 msgid "The TLS profile could not be deleted. See the server log for details."
 msgstr "پروفایل TLS حذف نشد. برای جزئیات، لاگ سرور را ببینید."
 
@@ -12685,11 +13880,118 @@ msgstr "پروفایل TLS ذخیره نشد. برای جزئیات، لاگ س�
 
 #, python-format
 msgid ""
+"The TLS profile default is in more than one file, and Traefik uses only one "
+"of them: %(files)s. Remove one of them first"
+msgstr ""
+"پروفایل TLS به نام default در بیش از یک فایل است و Traefik فقط از یکی "
+"استفاده می‌کند: %(files)s. ابتدا یکی را حذف کنید"
+
+msgid ""
+"The TLS profile default is not what Traefik Manager wrote. Look at it before "
+"you go back"
+msgstr ""
+"پروفایل TLS به نام default آن چیزی نیست که Traefik Manager نوشته است. پیش از "
+"بازگشت آن را ببینید"
+
+msgid "The TLS profile for older devices was removed from your routes"
+msgstr "پروفایل TLS برای دستگاه‌های قدیمی از مسیرهای شما حذف شد"
+
+#, python-format
+msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
 "config - commonly %(websecure)s or %(https)s."
 msgstr ""
 "نقطه ورود Traefik برای اتصال روتر، با همان نامی که در پیکربندی ایستای شما "
 "آمده است - معمولاً %(websecure)s یا %(https)s."
+
+#. Used in the browser
+msgid ""
+"The Traefik version of this server is not known, so \"Post-quantum only\" is "
+"not offered. A name Traefik does not accept stops everything that uses it."
+msgstr ""
+"نسخه Traefik این سرور مشخص نیست، بنابراین «فقط پساکوانتومی» پیشنهاد نمی‌شود. "
+"نامی که Traefik نپذیرد، هر چیزی را که از آن استفاده می‌کند از کار می‌اندازد."
+
+#, python-format
+msgid ""
+"The Traefik version of this server is not known, so it was not checked "
+"whether it accepts %(names)s as a curve preference. If it does not, "
+"everything that uses it stops answering"
+msgstr ""
+"نسخه Traefik این سرور مشخص نیست، بنابراین بررسی نشد که آیا %(names)s را در "
+"Curve Preferences می‌پذیرد یا نه. اگر نپذیرد، هر چیزی که از آن استفاده می‌کند "
+"دیگر پاسخ نمی‌دهد"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr "لاگ دسترسی پیدا نشد. مسیر آن را در تنظیمات بررسی کنید."
+
+msgid "The access log cannot be read, so nobody knows which clients connect"
+msgstr ""
+"لاگ دسترسی خوانده نمی‌شود، بنابراین کسی نمی‌داند کدام کلاینت‌ها وصل می‌شوند"
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "لاگ دسترسی خوانده نمی‌شود. مجوزهای آن را بررسی کنید."
+
+msgid "The access log could not be counted"
+msgstr "لاگ دسترسی شمرده نشد"
+
+msgid "The access log does not contain the key exchange"
+msgstr "لاگ دسترسی تبادل کلید را ندارد"
+
+msgid "The access log does not contain the names of the routes"
+msgstr "لاگ دسترسی نام مسیرها را ندارد"
+
+msgid ""
+"The access log does not show which encryption a browser uses. So nobody "
+"could confirm it safely"
+msgstr ""
+"لاگ دسترسی نشان نمی‌دهد مرورگر از چه رمزنگاری‌ای استفاده می‌کند. بنابراین کسی "
+"نمی‌تواند آن را با اطمینان تأیید کند"
+
+msgid ""
+"The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr "لاگ دسترسی JSON نیست. فقط در آن صورت Traefik تبادل کلید را می‌نویسد"
+
+msgid "The access log is still being read. Check again in a moment"
+msgstr "لاگ دسترسی هنوز در حال خوانده شدن است. کمی بعد دوباره بررسی کنید"
+
+#. Used in the browser
+msgid "The access log is still being read. Look again in a minute."
+msgstr "لاگ دسترسی هنوز در حال خوانده شدن است. یک دقیقه دیگر دوباره ببینید."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr ""
+"لاگ دسترسی هنوز در حال خوانده شدن است. سایت‌ها خودشان اینجا ظاهر می‌شوند."
+
+msgid ""
+"The access log is too large, only its newest part was read. Requests in the "
+"older part may have come without post-quantum encryption"
+msgstr ""
+"لاگ دسترسی بیش از حد بزرگ است و فقط جدیدترین بخش آن خوانده شد. در بخش "
+"قدیمی‌تر ممکن است درخواست‌هایی بدون رمزنگاری پساکوانتومی باشد"
+
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"نشانی ایجنت %(name)s دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین کلید "
+"آن فرستاده نمی‌شود"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"نشانی این ایجنت دیگر رمزنگاری پساکوانتومی ارائه نمی‌دهد، بنابراین Traefik "
+"Manager کلید آن را نمی‌فرستد"
+
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "نشانی تغییر نکرد"
 
 msgid "The agent API key is incorrect."
 msgstr "کلید API ایجنت نادرست است."
@@ -12792,6 +14094,18 @@ msgstr ""
 msgid "The branch to commit to, and the account the token belongs to."
 msgstr "شاخه‌ای که commit در آن انجام می‌شود، و حسابی که توکن متعلق به آن است."
 
+#. Used in the browser
+msgid "The change could not be loaded"
+msgstr "تغییر بارگذاری نشد"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "تغییر ذخیره نشد"
+
+#. Used in the browser
+msgid "The check failed"
+msgstr "بررسی ناموفق بود"
+
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
 "no runtime fetch."
@@ -12849,6 +14163,23 @@ msgid ""
 msgstr ""
 "لاگ common میلی‌ثانیه‌های کامل را می‌نویسد، پس زمان‌بندی زیر میلی‌ثانیه قابل "
 "دانستن نیست."
+
+msgid "The config changed since you looked. Look at the change again"
+msgstr "پیکربندی از زمانی که دیدید تغییر کرده است. دوباره تغییر را ببینید"
+
+msgid ""
+"The config files cannot be changed safely here, for example because of a "
+"YAML anchor or a template"
+msgstr ""
+"فایل‌های پیکربندی را نمی‌توان اینجا با اطمینان تغییر داد، مثلاً به دلیل لنگر "
+"YAML یا یک قالب"
+
+msgid "The config files cannot be read"
+msgstr "فایل‌های پیکربندی خوانده نمی‌شوند"
+
+#. Used in the browser
+msgid "The count could not be loaded."
+msgstr "شمارش بارگیری نشد."
 
 #. Used in the browser
 msgid ""
@@ -12937,6 +14268,13 @@ msgstr ""
 "ارائه‌دهنده فایل وقتی فایل CA قابل خواندن نباشد، احراز هویت با گواهی کلاینت "
 "را خاموش می‌کند"
 
+msgid ""
+"The files of this agent could not be read, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"فایل‌های این ایجنت خوانده نشدند، بنابراین مطمئن نیست که دستگاه‌های قدیمی هنوز "
+"به Traefik Manager می‌رسند. «فقط پساکوانتومی» را در گزینه‌های TLS ببینید"
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -12988,13 +14326,39 @@ msgid ""
 "The key is passed through the environment, so it stays out of %(ps)s output."
 msgstr "کلید از طریق محیط ارسال می‌شود، بنابراین در خروجی %(ps)s دیده نمی‌شود."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"در این صورت کلید این ایجنت با رمزنگاری‌ای فرستاده می‌شود که می‌توان آن را اکنون "
+"ضبط کرد و بعدها شکست."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "کلید همچنان کار می‌کند، حذف آن ممکن نبود: %(detail)s"
 
+msgid "The last change still waits for an answer"
+msgstr "آخرین تغییر هنوز منتظر پاسخ است"
+
+msgid "The last encrypted request in the access log is more than two days old"
+msgstr "آخرین درخواست رمزنگاری‌شده در لاگ دسترسی بیش از دو روز قدمت دارد"
+
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr "فهرست بک‌اندها در این درخواست قابل خواندن نیست، بنابراین چیزی ذخیره نشد"
+
+#. Used in the browser
+msgid ""
+"The log does not say which device it was. To see it, keep only this header "
+"in the static config of Traefik:"
+msgstr ""
+"لاگ نمی‌گوید کدام دستگاه بوده است. برای دیدن آن، فقط این سربرگ را در پیکربندی "
+"ایستای Traefik نگه دارید:"
+
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "لاگ روترهای بیشتری از آنچه تک‌به‌تک شمرده می‌شود نام می‌برد."
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -13074,6 +14438,55 @@ msgstr ""
 "بک‌اند گواهی خود را برای نامی غیر از آدرس مقصد ارائه می‌دهد از آن استفاده "
 "کنید. serverName را از طریق یک serversTransport نام‌دار اضافه می‌کند."
 
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"نشانی جدید پاسخ نداد. کلید این ایجنت همچنان فقط با رمزنگاری پساکوانتومی "
+"فرستاده می‌شود"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr "نشانی جدید پاسخ نداد. Traefik Manager خودش دوباره آن را بررسی می‌کند"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption"
+msgstr ""
+"نشانی جدید رمزنگاری پساکوانتومی ارائه نمی‌دهد یا ایجنت قدیمی‌تر از نسخه ۲ است. "
+"بنابراین این ایجنت رمزنگاری قدیمی‌تر را هم می‌پذیرد"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"نشانی جدید رمزنگاری پساکوانتومی ارائه نمی‌دهد یا ایجنت قدیمی‌تر از نسخه ۲ است. "
+"در این صورت کلید این ایجنت با رمزنگاری‌ای فرستاده می‌شود که می‌توان آن را اکنون "
+"ضبط کرد و بعدها شکست"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"نشانی جدید رمزنگاری پساکوانتومی ارائه می‌دهد، بنابراین کلید این ایجنت فقط با "
+"آن فرستاده می‌شود"
+
+msgid ""
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
+msgstr ""
+"نشانی جدید از HTTP استفاده می‌کند، بنابراین Traefik Manager نمی‌تواند تشخیص "
+"دهد که کلید این ایجنت در مسیر محافظت می‌شود یا نه"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] "این عدد کل لاگ را پوشش می‌دهد، فهرست فقط آخرین {n} خط را."
+msgstr[1] "این عدد کل لاگ را پوشش می‌دهد، فهرست فقط آخرین {n} خط را."
+
 msgid "The password or two-factor code is incorrect."
 msgstr "گذرواژه یا کد دومرحله‌ای نادرست است."
 
@@ -13100,6 +14513,19 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "نمای اصلی"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"The profile {name} is not as Traefik Manager wrote it. Turning it off "
+"removes {one} and {two} from it, everything else stays."
+msgstr ""
+"پروفایل {name} آن‌گونه نیست که Traefik Manager نوشته بود. خاموش کردن {one} و "
+"{two} را از آن حذف می‌کند و بقیه می‌ماند."
+
+#. Used in the browser
+msgid "The profiles were removed."
+msgstr "پروفایل‌ها حذف شدند."
 
 #, python-format
 msgid ""
@@ -13260,6 +14686,13 @@ msgstr ""
 "درخواست‌هایی که اکنون انتخاب شده‌اند {requesthost} ندارند. برای رتبه‌بندی کل "
 "بازه، فیلترها را پاک کنید."
 
+msgid ""
+"The restored files switch this server to post-quantum only. Older devices "
+"are refused now"
+msgstr ""
+"فایل‌های بازیابی‌شده این سرور را به فقط پساکوانتومی تغییر می‌دهند. دستگاه‌های "
+"قدیمی‌تر اکنون رد می‌شوند"
+
 #. Used in the browser
 msgid ""
 "The resulting bans. Secondary view: decisions are what CrowdSec did, alerts "
@@ -13287,6 +14720,22 @@ msgstr[1] ""
 "می‌شوند، بنابراین این کارت چیزی برای رتبه‌بندی ندارد. این نتیجه فیلتر است، نه "
 "میزبان."
 
+#, python-format
+msgid ""
+"The route %(name)s gets its TLS settings from its entry point. Add tls with "
+"the certificate resolver to the route first"
+msgstr ""
+"مسیر %(name)s تنظیمات TLS خود را از نقطه ورود می‌گیرد. ابتدا tls را با "
+"حل‌کننده گواهی به مسیر اضافه کنید"
+
+#, python-format
+msgid ""
+"The route %(name)s is not in the config files Traefik Manager edits, or is "
+"there twice"
+msgstr ""
+"مسیر %(name)s در فایل‌های پیکربندی که Traefik Manager ویرایش می‌کند نیست، یا "
+"دو بار آنجاست"
+
 msgid ""
 "The route list could not be read. Names, icons and launch links all come "
 "from that call, so nothing can be drawn. Check that traefik-manager can "
@@ -13306,11 +14755,29 @@ msgstr ""
 
 #, python-format
 msgid ""
+"The rule of %(name)s has no fixed host name, so Traefik cannot give it a TLS "
+"profile of its own"
+msgstr ""
+"قاعده %(name)s نام میزبان ثابتی ندارد، بنابراین Traefik نمی‌تواند به آن "
+"پروفایل TLS جداگانه بدهد"
+
+#, python-format
+msgid ""
 "The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
 "so nothing was saved. Delete that route, or correct it in manager.yml"
 msgstr ""
 "نسخه ذخیره‌شده مسیر غیرفعال %(name)s در manager.yml قابل استفاده نیست، "
 "بنابراین چیزی ذخیره نشد. آن مسیر را حذف کنید، یا در manager.yml اصلاحش کنید"
+
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "روزهای ذخیره‌شده هنوز در حال شمارش هستند. کمی بعد دوباره بررسی کنید"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"روزهای ذخیره‌شده نمی‌گویند کدام تبادل کلید پساکوانتومی استفاده شده است. تبادلی "
+"که این Traefik رد می‌کند فقط در لاگ فعلی دیده می‌شود"
 
 #. Used in the browser
 #, python-brace-format
@@ -13369,6 +14836,10 @@ msgid "The selected routes are already enabled."
 msgstr "مسیرهای انتخاب‌شده از قبل فعال هستند."
 
 #. Used in the browser
+msgid "The server answered with an error"
+msgstr "سرور با خطا پاسخ داد"
+
+#. Used in the browser
 msgid "The server changed, reload the list and select again"
 msgstr "سرور تغییر کرد، فهرست را دوباره بارگذاری و دوباره انتخاب کنید"
 
@@ -13408,6 +14879,16 @@ msgstr ""
 msgid "The settings cannot be read"
 msgstr "تنظیمات قابل خواندن نیست"
 
+msgid "The sites that accept older devices have their TLS profile"
+msgstr "سایت‌هایی که دستگاه‌های قدیمی را می‌پذیرند پروفایل TLS خود را دارند"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The sites you chose still have the TLS profile {name}. It does no harm."
+msgstr ""
+"سایت‌هایی که انتخاب کرده‌اید هنوز پروفایل TLS به نام {name} را دارند. ضرری "
+"ندارد."
+
 #, python-format
 msgid ""
 "The static config cannot be read, so it is not known whether an entry point "
@@ -13417,6 +14898,11 @@ msgstr ""
 "استفاده می‌کند یا نه. مسیرهای چنین نقطه ورودی بدون این میان‌افزار از کار "
 "می‌افتند"
 
+msgid "The static config filters the access log, so some requests are missing"
+msgstr ""
+"پیکربندی استاتیک لاگ دسترسی را فیلتر می‌کند، بنابراین برخی درخواست‌ها در آن "
+"نیستند"
+
 msgid ""
 "The static config of the agent changed or could not be read again, so "
 "nothing was saved"
@@ -13424,9 +14910,23 @@ msgstr ""
 "پیکربندی ایستای ایجنت تغییر کرد یا دوباره قابل خواندن نبود، بنابراین چیزی "
 "ذخیره نشد"
 
+#. Used in the browser
+msgid "The test did not work everywhere"
+msgstr "آزمایش همه جا موفق نبود"
+
+msgid "The test did not work for every site"
+msgstr "آزمایش برای همه سایت‌ها موفق نبود"
+
+msgid "The time is over. Traefik Manager goes back"
+msgstr "زمان تمام شد. Traefik Manager به حالت قبل برمی‌گردد"
+
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "مقدار %(field)s معتبر نیست"
+
+#. Used in the browser
+msgid "The version of Traefik is not known"
+msgstr "نسخه Traefik مشخص نیست"
 
 #. Used in the browser
 #, python-brace-format
@@ -13466,6 +14966,24 @@ msgstr ""
 "کلید متای {user_agent} توسط سناریوهای HTTP نوشته می‌شود. باکت‌های SSH مانند "
 "{crowdsecurity_ssh_bf} هیچ‌کدام از کلیدهای HTTP را ندارند، بنابراین این کارت "
 "به‌جای نمایش یک فهرست خالی کنار می‌ماند."
+
+#, python-format
+msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
+msgstr ""
+"کمتر از %(requests)s درخواست رمزنگاری‌شده وجود دارد که برای قضاوت کم است"
+
+#, python-format
+msgid ""
+"There is a TLS profile named %(name)s already. Rename or delete it first"
+msgstr ""
+"پروفایل TLS با نام %(name)s از قبل وجود دارد. ابتدا نام آن را تغییر دهید یا "
+"حذفش کنید"
+
+msgid "There is no encrypted request in the access log yet"
+msgstr "هنوز درخواست رمزنگاری‌شده‌ای در لاگ دسترسی نیست"
+
+msgid "There is no request in the access log yet"
+msgstr "هنوز درخواستی در لاگ دسترسی نیست"
 
 #. Used in the browser
 msgid ""
@@ -13544,9 +15062,21 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
 msgstr ""
-"این خطوط {tlscurve} ندارند. Traefik آن را از نسخه 3.8.3 به بعد می‌نویسد."
+"این خطوط {tlscurve} ندارند. یا {accesslog_fields} آن را حذف می‌کند، یا "
+"Traefik هنگام نوشتن آن‌ها بیش از حد قدیمی بوده است."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
+"3.8.3 on."
+msgstr ""
+"این خطوط {tlscurve} ندارند. Traefik آن را از نسخه 3.7.23 و از نسخه 3.8.3 به "
+"بعد می‌نویسد."
 
 #. Used in the browser
 #, python-brace-format
@@ -13675,6 +15205,11 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "These routes move from the TLS profile {old} to {name}: {names}"
+msgstr "این مسیرها از پروفایل TLS به نام {old} به {name} می‌روند: {names}"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
 "removes them for you, and writes the middleware that uses them."
@@ -13689,6 +15224,14 @@ msgid ""
 msgstr ""
 "این تنظیمات نحوه نمایش این برنامه در داشبورد را تغییر می‌دهند. به خود مسیر "
 "دست نمی‌زنند."
+
+#. Used in the browser
+msgid ""
+"These sites were used by a device without post-quantum encryption, or accept "
+"older devices already. Switch a site off to make it post-quantum only."
+msgstr ""
+"این سایت‌ها را دستگاهی بدون رمزنگاری پساکوانتومی استفاده کرده، یا از قبل "
+"دستگاه‌های قدیمی را می‌پذیرند. سایتی را خاموش کنید تا فقط پساکوانتومی شود."
 
 #. Used in the browser
 msgid ""
@@ -13718,6 +15261,20 @@ msgstr ""
 "مشترکی دارد از نام کانتینر استفاده کنید، یا به‌جای آن برچسب %(label)s را روی "
 "کانتینر تنظیم کنید."
 
+msgid ""
+"This Traefik does not write the key exchange to the access log. Traefik "
+"3.7.23, 3.8.3 and newer do"
+msgstr ""
+"این Traefik تبادل کلید را در لاگ دسترسی نمی‌نویسد. Traefik 3.7.23، 3.8.3 و "
+"جدیدتر می‌نویسند"
+
+msgid ""
+"This Traefik has no file provider, so it does not read the config files "
+"Traefik Manager writes"
+msgstr ""
+"این Traefik ارائه‌دهنده file ندارد، بنابراین فایل‌های پیکربندی را که Traefik "
+"Manager می‌نویسد نمی‌خواند"
+
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
 msgstr "این نسخه Traefik به حداکثر نسخه TLS هم نیاز دارد"
@@ -13729,6 +15286,10 @@ msgstr ""
 "در این سرور نمی‌توان این عمل را با کلید API تأیید کرد. از رابط وب استفاده "
 "کنید."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "این ایجنت اکنون رمزنگاری قدیمی‌تر را هم می‌پذیرد"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -13736,6 +15297,13 @@ msgid ""
 msgstr ""
 "این ایجنت می‌تواند با متغیرهای محیطی %(git_backup)s خودش نیز به‌طور مستقل push "
 "کند."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"این ایجنت نمی‌تواند روزها را بشمارد. ایجنت را به‌روزرسانی کنید تا Traefik "
+"Manager خودش آن‌ها را بشمارد"
 
 #, python-format
 msgid ""
@@ -13753,6 +15321,13 @@ msgstr ""
 "این ایجنت یک فایل پیکربندی دارد، %(file)s، و اعلام نمی‌کند که می‌تواند فایل‌های "
 "دیگری نگه دارد یا نه، بنابراین چیزی ذخیره نشد. %(file)s را انتخاب کنید، یا "
 "ایجنت را به‌روزرسانی کنید"
+
+#. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "این عامل قدیمی‌تر است و نمی‌تواند کل لاگ خود را بشمارد."
+
+msgid "This agent is older and only sends the last lines of its log"
+msgstr "این عامل قدیمی‌تر است و فقط آخرین خطوط لاگ خود را می‌فرستد"
 
 #. Used in the browser
 msgid ""
@@ -13779,6 +15354,32 @@ msgid "This backup is not valid JSON, nothing was restored"
 msgstr "این نسخه پشتیبان JSON معتبر نیست، چیزی بازیابی نشد"
 
 #. Used in the browser
+msgid "This browser can do post-quantum encryption"
+msgstr "این مرورگر از رمزنگاری پساکوانتومی پشتیبانی می‌کند"
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. It reaches only sites that "
+"accept older devices"
+msgstr ""
+"این مرورگر از رمزنگاری پساکوانتومی پشتیبانی نمی‌کند. فقط به سایت‌هایی می‌رسد که "
+"دستگاه‌های قدیمی را می‌پذیرند"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption, so it "
+"could not open Traefik Manager any more. Nothing is post-quantum only yet"
+msgstr ""
+"این مرورگر نشان نداد که از رمزنگاری پساکوانتومی پشتیبانی می‌کند، پس دیگر "
+"نمی‌توانست Traefik Manager را باز کند. هنوز چیزی فقط پساکوانتومی نیست"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption. Confirm "
+"from another browser or device, or go back"
+msgstr ""
+"این مرورگر نشان نداد که از رمزنگاری پساکوانتومی پشتیبانی می‌کند. با مرورگر یا "
+"دستگاه دیگری تأیید کنید، یا به حالت قبل برگردید"
+
+#. Used in the browser
 msgid "This browser does not support desktop notifications."
 msgstr "این مرورگر از اعلان‌های دسکتاپ پشتیبانی نمی‌کند."
 
@@ -13798,6 +15399,14 @@ msgid ""
 msgstr ""
 "این کارت به‌جای صفری که در غیر این صورت می‌ساخت، خطای خواندن را گزارش می‌دهد. "
 "{decErr}"
+
+#, python-format
+msgid ""
+"This chain uses a middleware that is not in the config files. If that one "
+"does the sign-in, these routes lose it: %(routes)s"
+msgstr ""
+"این زنجیره از میان‌افزاری استفاده می‌کند که در فایل‌های پیکربندی نیست. اگر آن "
+"میان‌افزار کار ورود را انجام می‌دهد، این مسیرها آن را از دست می‌دهند: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -13843,6 +15452,11 @@ msgstr ""
 "دهید، احراز دومرحله‌ای اضافه کنید یا به یک ارائه‌دهنده هویت تغییر دهید."
 
 #. Used in the browser
+#, python-brace-format
+msgid "This is what changes on {name}."
+msgstr "این‌ها در {name} تغییر می‌کند."
+
+#. Used in the browser
 msgid ""
 "This looks like a rename, but the definition it came from lives in another "
 "file and saving here does not rename it there. To rename it everywhere, "
@@ -13859,6 +15473,17 @@ msgid ""
 msgstr ""
 "این کار نسخه‌ای با نام %(to)s می‌سازد و %(from)s را در %(file)s باقی می‌گذارد. "
 "برای ذخیره، تأیید کنید."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"This page may pause for {time} while your browser reconnects. Leave it open, "
+"it comes back by itself. If other sites use the same wildcard certificate, "
+"close their tabs first."
+msgstr ""
+"این صفحه ممکن است تا اتصال دوباره مرورگر {time} مکث کند. آن را باز بگذارید، "
+"خودش برمی‌گردد. اگر سایت‌های دیگر از همان گواهی wildcard استفاده می‌کنند، ابتدا "
+"زبانه‌های آن‌ها را ببندید."
 
 msgid "This page will reconnect automatically."
 msgstr "این صفحه به‌طور خودکار دوباره متصل می‌شود."
@@ -13955,6 +15580,19 @@ msgstr ""
 "Traefik Manager تنظیم شده‌اند. آن‌ها حفظ می‌شوند."
 
 #. Used in the browser
+msgid "This was answered already. The card shows how it is now"
+msgstr "به این پرسش قبلاً پاسخ داده شده است. کارت وضعیت کنونی را نشان می‌دهد"
+
+msgid ""
+"This was saved, but it closes the way to Traefik Manager on this server, and "
+"Traefik Manager could not put it right. Look at Post-quantum only in TLS "
+"Options"
+msgstr ""
+"این ذخیره شد، اما راه رسیدن به Traefik Manager را در این سرور می‌بندد و "
+"Traefik Manager نتوانست آن را درست کند. در گزینه‌های TLS بخش فقط پساکوانتومی "
+"را ببینید"
+
+#. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
 "the next push.\n"
@@ -13965,6 +15603,27 @@ msgstr ""
 "راه‌اندازی می‌کند.\n"
 "\n"
 "این کار هیچ تأثیری روی مخزن راه دور یا هیچ commitی ندارد."
+
+#, python-format
+msgid "This would close the way to Traefik Manager. %(why)s"
+msgstr "این کار راه رسیدن به Traefik Manager را می‌بندد. %(why)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. Choose no profile or %(open)s"
+msgstr ""
+"این کار راه رسیدن به Traefik Manager را می‌بندد. هیچ پروفایلی یا %(open)s را "
+"انتخاب کنید"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"این کار راه رسیدن به Traefik Manager را می‌بندد. در %(host)s، %(name)s از "
+"پروفایل TLS دیگری استفاده می‌کند. نخست پروفایل %(open)s را به آن بدهید یا آن "
+"میزبان را کنار بگذارید"
 
 #. Used in the browser
 msgid "Time left"
@@ -13980,6 +15639,18 @@ msgstr "مهلت زمانی"
 
 msgid "Timeouts"
 msgstr "مهلت‌ها"
+
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+"برای تغییر این برای Traefik Manager، ابتدا «فقط پساکوانتومی» را خاموش کنید"
+
+#. Used in the browser
+msgid ""
+"To get there, all sites accept older devices until this page is back in "
+"contact."
+msgstr ""
+"در این مسیر، تا زمانی که این صفحه دوباره در تماس باشد همه سایت‌ها دستگاه‌های "
+"قدیمی را می‌پذیرند."
 
 #. Used in the browser
 #, python-brace-format
@@ -14058,6 +15729,70 @@ msgstr "ردیابی {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s cannot require post-quantum encryption. Update to "
+"3.7.23, 3.8.3 or newer"
+msgstr ""
+"Traefik %(version)s نمی‌تواند رمزنگاری پساکوانتومی را الزامی کند. به 3.7.23، "
+"3.8.3 یا جدیدتر به‌روزرسانی کنید"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. Of the post-"
+"quantum names it accepts: %(accepted)s"
+msgstr ""
+"Traefik %(version)s مقدار %(names)s را در Curve Preferences نمی‌پذیرد، "
+"بنابراین چیزی ذخیره نشد. هر چیزی که از آن استفاده می‌کند دیگر پاسخ نمی‌داد. از "
+"نام‌های پساکوانتومی این‌ها را می‌پذیرد: %(accepted)s"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. This "
+"version accepts no post-quantum names"
+msgstr ""
+"Traefik %(version)s مقدار %(names)s را در Curve Preferences نمی‌پذیرد، "
+"بنابراین چیزی ذخیره نشد. هر چیزی که از آن استفاده می‌کند دیگر پاسخ نمی‌داد. "
+"این نسخه هیچ نام پساکوانتومی را نمی‌پذیرد"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference. "
+"Everything in the restored files that uses it stops answering"
+msgstr ""
+"Traefik %(version)s نام %(names)s را به‌عنوان منحنی نمی‌پذیرد. هر چه در "
+"فایل‌های بازیابی‌شده از آن استفاده می‌کند دیگر پاسخ نمی‌دهد"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport "
+"and does not read a file that has them, so nothing was saved. Traefik "
+"3.7.22, 3.8.2 and newer know them"
+msgstr ""
+"Traefik %(version)s منحنی‌ها را در servers transport نمی‌شناسد و فایلی را که "
+"آن‌ها را دارد نمی‌خواند، بنابراین چیزی ذخیره نشد. Traefik 3.7.22، 3.8.2 و "
+"جدیدتر آن‌ها را می‌شناسند"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport. "
+"It does not read a restored file that has them"
+msgstr ""
+"Traefik %(version)s منحنی‌ها را در servers transport نمی‌شناسد. فایل "
+"بازیابی‌شده‌ای را که آن‌ها را دارد نمی‌خواند"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr ""
+"Traefik %(version)s از نسخه‌هایی که Traefik Manager می‌شناسد جدیدتر است، "
+"بنابراین بررسی نشد که آیا %(names)s را در Curve Preferences می‌پذیرد یا نه. "
+"اگر نپذیرد، هر چیزی که از آن استفاده می‌کند دیگر پاسخ نمی‌دهد"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14214,6 +15949,18 @@ msgid "Traefik Manager Version badge, highlights when an update is available."
 msgstr "نشان نسخه Traefik Manager، وقتی به‌روزرسانی موجود باشد برجسته می‌شود."
 
 #. Used in the browser
+msgid "Traefik Manager accepts older devices"
+msgstr "Traefik Manager دستگاه‌های قدیمی را می‌پذیرد"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot accept older devices here. I know how to undo this on "
+"the server."
+msgstr ""
+"Traefik Manager اینجا نمی‌تواند دستگاه‌های قدیمی را بپذیرد. می‌دانم چگونه این "
+"را روی سرور برگردانم."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik Manager cannot edit {names}, because another provider such as Docker "
@@ -14229,6 +15976,22 @@ msgstr[1] ""
 "Traefik Manager نمی‌تواند {names} را ویرایش کند، زیرا ارائه‌دهنده دیگری مانند "
 "برچسب‌های Docker آن‌ها را تعریف می‌کند. تا وقتی میان‌افزار را در آنجا برندارید، "
 "کار نمی‌کنند."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager نمی‌تواند شبکه زیر یک نشانی HTTP را ارزیابی کند، مثلاً یک VPN."
+
+msgid ""
+"Traefik Manager cannot let older devices reach its own address here, and the "
+"access log does not show which encryption a browser uses. So nobody could "
+"confirm the switch safely"
+msgstr ""
+"Traefik Manager اینجا نمی‌تواند بگذارد دستگاه‌های قدیمی به نشانی خودش برسند و "
+"لاگ دسترسی نشان نمی‌دهد مرورگر از چه رمزنگاری‌ای استفاده می‌کند. بنابراین کسی "
+"نمی‌تواند تغییر را با اطمینان تأیید کند"
 
 msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
@@ -14249,6 +16012,11 @@ msgstr ""
 "اصلاح یا از نسخه پشتیبان بازیابی نشود، چیزی نمایش داده نمی‌شود و تغییر "
 "نمی‌کند: %(reason)s"
 
+#, python-format
+msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
+msgstr ""
+"Traefik Manager نمی‌تواند ببیند پروفایل TLS %(profile)s چه چیزی را مجاز می‌داند"
+
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -14261,12 +16029,70 @@ msgstr ""
 "Traefik Manager اکنون نتوانست این درخواست را به پایان برساند. دوباره تلاش "
 "کنید"
 
+#. Used in the browser
+msgid "Traefik Manager could not go back yet. It tries again."
+msgstr "Traefik Manager هنوز نتوانسته به حالت قبل برگردد. دوباره تلاش می‌کند."
+
+msgid ""
+"Traefik Manager could not reach this agent with post-quantum encryption, so "
+"it would lose it. Nothing is post-quantum only yet"
+msgstr ""
+"Traefik Manager نتوانست با رمزنگاری پساکوانتومی به این ایجنت برسد، پس آن را "
+"از دست می‌داد. هنوز چیزی فقط پساکوانتومی نیست"
+
 msgid "Traefik Manager documentation."
 msgstr "مستندات Traefik Manager."
+
+msgid ""
+"Traefik Manager does not know the static config of this server. A filter "
+"there can keep requests out of the access log"
+msgstr ""
+"Traefik Manager پیکربندی استاتیک این سرور را نمی‌شناسد. فیلتری در آن می‌تواند "
+"درخواست‌ها را از لاگ دسترسی کنار بگذارد"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr ""
+"Traefik Manager این تبادل‌های کلید را نمی‌شناسد، بنابراین جزو هیچ‌کدام شمرده "
+"نمی‌شوند: {names}"
+
+msgid ""
+"Traefik Manager found no config file that Traefik surely reads. A profile in "
+"a file that is not read would stop the routes that use it"
+msgstr ""
+"Traefik Manager فایل پیکربندی‌ای پیدا نکرد که Traefik حتماً آن را بخواند. "
+"پروفایل در فایلی که خوانده نمی‌شود مسیرهایی را که از آن استفاده می‌کنند متوقف "
+"می‌کند"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager تعداد %(n)s روز از %(days)s روز دارای درخواست رمزنگاری‌شده را "
+"شمرده است. شمارش خودش ادامه دارد"
+
+msgid ""
+"Traefik Manager has no note that it made all of this. Look at it before you "
+"remove it"
+msgstr ""
+"Traefik Manager یادداشتی ندارد که همه این‌ها را ساخته باشد. پیش از حذف آن را "
+"ببینید"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager به‌عنوان برنامه نصب شد"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only too"
+msgstr "Traefik Manager هم فقط پساکوانتومی است"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only."
+msgstr "Traefik Manager فقط پساکوانتومی است."
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -14292,6 +16118,15 @@ msgstr ""
 msgid "Traefik Manager now manages {name}"
 msgstr "Traefik Manager اکنون {name} را مدیریت می‌کند"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager reaches this agent through the same Traefik, at {host}. It "
+"could lose the agent when that address becomes post-quantum only."
+msgstr ""
+"Traefik Manager از طریق همان Traefik در {host} به این ایجنت می‌رسد. اگر آن "
+"نشانی فقط پساکوانتومی شود، ممکن است ایجنت را از دست بدهد."
+
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
 "step it cannot work without."
@@ -14310,6 +16145,11 @@ msgstr ""
 "روشن کنید و Traefik را راه‌اندازی مجدد کنید."
 
 #. Used in the browser
+msgid "Traefik Manager remembers which sites accept older devices."
+msgstr ""
+"Traefik Manager به یاد می‌سپارد کدام سایت‌ها دستگاه‌های قدیمی را می‌پذیرند."
+
+#. Used in the browser
 #, python-brace-format
 msgid "Traefik Manager removes it from {n} route in your config files."
 msgid_plural "Traefik Manager removes it from {n} routes in your config files."
@@ -14318,6 +16158,11 @@ msgstr[1] "Traefik Manager آن را از {n} مسیر در فایل‌های پ
 
 msgid "Traefik Manager update available"
 msgstr "به‌روزرسانی Traefik Manager موجود است"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik Manager uses {name} instead."
+msgstr "Traefik Manager به جای آن از {name} استفاده می‌کند."
 
 msgid "Traefik Manager version"
 msgstr "نسخه Traefik Manager"
@@ -14347,6 +16192,15 @@ msgstr "Traefik Manager: خطا"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager: اخطار"
 
+#, python-format
+msgid ""
+"Traefik also reads its config from %(providers)s. If a TLS profile named "
+"default is there too, Traefik drops both and every route stops"
+msgstr ""
+"Traefik پیکربندی خود را از %(providers)s هم می‌خواند. اگر آنجا هم پروفایل TLS "
+"با نام default باشد، Traefik هر دو را کنار می‌گذارد و همه مسیرها از کار "
+"می‌افتند"
+
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik answered, the backend said {origin}."
@@ -14366,6 +16220,20 @@ msgstr "داشبورد و API Traefik"
 #. Used in the browser
 msgid "Traefik default"
 msgstr "پیش‌فرض Traefik"
+
+msgid "Traefik did not say which providers it uses"
+msgstr "Traefik نگفت از کدام ارائه‌دهنده‌ها استفاده می‌کند"
+
+msgid "Traefik did not say which routes it serves"
+msgstr "Traefik نگفت کدام مسیرها را ارائه می‌کند"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik نگفت کدام مسیرها را سرویس می‌دهد، بنابراین مطمئن نیست که دستگاه‌های "
+"قدیمی هنوز به Traefik Manager می‌رسند. «فقط پساکوانتومی» را در گزینه‌های TLS "
+"ببینید"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -14445,13 +16313,30 @@ msgstr ""
 "Traefik یک اتصال TLS به بک‌اند باز می‌کند. tls را از طریق یک serversTransport "
 "نام‌دار اضافه می‌کند."
 
+msgid ""
+"Traefik passes the encryption of Traefik Manager through and cannot change it"
+msgstr ""
+"Traefik رمزنگاری Traefik Manager را فقط عبور می‌دهد و نمی‌تواند آن را تغییر دهد"
+
 #. Used in the browser
 msgid ""
-"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
-"default."
+"Traefik passes the encryption through, the app behind it decides. Nothing "
+"changes for them"
 msgstr ""
-"Traefik تبادل‌های کلید را انتخاب می‌کند. Traefik 3.8.1+ به‌طور پیش‌فرض تبادل‌های "
-"پساکوانتومی را پیشنهاد می‌دهد."
+"Traefik رمزنگاری را عبور می‌دهد و برنامه پشت آن تصمیم می‌گیرد. برای آن‌ها چیزی "
+"تغییر نمی‌کند"
+
+#. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik رمزنگاری را عبور می‌دهد. برنامه پشت آن تصمیم می‌گیرد."
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Its version is not known, so it is not "
+"known whether it offers post-quantum ones."
+msgstr ""
+"Traefik تبادل‌های کلید را انتخاب می‌کند. نسخه آن مشخص نیست، بنابراین معلوم "
+"نیست که تبادل‌های پساکوانتومی را پیشنهاد می‌دهد یا نه."
 
 msgid "Traefik plugin page"
 msgstr "صفحه افزونه Traefik"
@@ -14472,6 +16357,9 @@ msgstr ""
 "به سرورهای ناموفق را متوقف می‌کند. بدون آن Traefik همه سرورها را سالم گزارش "
 "می‌کند، بنابراین یک سرور ازکارافتاده همچنان درخواست دریافت می‌کند."
 
+msgid "Traefik refuses the request (421)"
+msgstr "Traefik درخواست را رد می‌کند (421)"
+
 #. Used in the browser
 msgid "Traefik rejected this router"
 msgstr "Traefik این روتر را رد کرد"
@@ -14480,6 +16368,10 @@ msgstr "Traefik این روتر را رد کرد"
 #, python-brace-format
 msgid "Traefik rejected this router - {message}"
 msgstr "Traefik این روتر را رد کرد - {message}"
+
+#, python-format
+msgid "Traefik reports an error on %(name)s"
+msgstr "Traefik برای %(name)s خطا گزارش می‌دهد"
 
 #. Used in the browser
 msgid "Traefik reports no file provider routes"
@@ -14527,6 +16419,9 @@ msgstr ""
 msgid "Traefik sends traffic to {address}"
 msgstr "Traefik ترافیک را به {address} می‌فرستد"
 
+msgid "Traefik serves no route with TLS"
+msgstr "Traefik هیچ مسیری با TLS ارائه نمی‌کند"
+
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr "Traefik این‌ها را خودش ارائه می‌دهد. داشبورد، API و ping اینجا هستند"
@@ -14539,6 +16434,11 @@ msgstr ""
 "Traefik این‌ها را از سمت راست %(x_forwarded_for)s حذف می‌کند و از IP بعدی "
 "استفاده می‌کند. وقتی IPهای خود پراکسی تغییر می‌کنند از آن استفاده کنید. با عمق "
 "ثابت قابل ترکیب نیست."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik then uses the profile {name} for all of them."
+msgstr "در این حالت Traefik برای همه آن‌ها از پروفایل {name} استفاده می‌کند."
 
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
@@ -14560,6 +16460,77 @@ msgid ""
 msgstr ""
 "Traefik چند بار پشت سر هم راه‌اندازی مجدد شد. پس از %(seconds)s s دوباره تلاش "
 "کنید."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
+"only\" is not offered. It already offers post-quantum key exchanges by "
+"default."
+msgstr ""
+"Traefik {version} در اینجا هیچ نام پساکوانتومی را نمی‌پذیرد، بنابراین «فقط "
+"پساکوانتومی» پیشنهاد نمی‌شود. این نسخه تبادل‌های کلید پساکوانتومی را به‌طور "
+"پیش‌فرض پیشنهاد می‌دهد."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} can require post-quantum encryption."
+msgstr "Traefik {version} می‌تواند رمزنگاری پساکوانتومی را الزامی کند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} cannot require post-quantum encryption."
+msgstr "Traefik {version} نمی‌تواند رمزنگاری پساکوانتومی را الزامی کند."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not accept {names} as a curve preference. Everything "
+"that uses it stops answering."
+msgstr ""
+"Traefik {version} مقدار {names} را در Curve Preferences نمی‌پذیرد. هر چیزی که "
+"از آن استفاده می‌کند دیگر پاسخ نمی‌دهد."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} آن را ثبت نمی‌کند"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr ""
+"Traefik {version} تبادل کلید را در لاگ ثبت نمی‌کند. Traefik 3.7.23، 3.8.3 و "
+"جدیدتر ثبت می‌کنند."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} has no post-quantum key exchanges, so the presets are not "
+"offered. A newer Traefik has them."
+msgstr ""
+"Traefik {version} تبادل کلید پساکوانتومی ندارد، بنابراین پیش‌تنظیم‌ها پیشنهاد "
+"نمی‌شوند. نسخه‌های جدیدتر Traefik آن‌ها را دارند."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers no post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} تبادل‌های کلید را انتخاب می‌کند و به‌طور پیش‌فرض هیچ تبادل "
+"پساکوانتومی پیشنهاد نمی‌دهد."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} تبادل‌های کلید را انتخاب می‌کند و به‌طور پیش‌فرض تبادل‌های "
+"پساکوانتومی را پیشنهاد می‌دهد."
 
 #. Used in the browser
 #, python-brace-format
@@ -14607,6 +16578,10 @@ msgstr "ترافیک بر اساس وزن بین بک‌اندها تقسیم م
 msgid "Traffic is split by weight."
 msgstr "ترافیک بر اساس وزن تقسیم می‌شود."
 
+#, python-format
+msgid "Tried by Traefik Manager in containers, %(date)s"
+msgstr "آزمایش‌شده توسط Traefik Manager در کانتینرها، %(date)s"
+
 #. Used in the browser
 msgid ""
 "Trigger buckets have capacity 0 and fire on the first matching event. "
@@ -14644,9 +16619,28 @@ msgid "Trusted hops"
 msgstr "هاپ‌های مورد اعتماد"
 
 #. Used in the browser
+msgid "Try again"
+msgstr "تلاش دوباره"
+
+#. Used in the browser
 msgctxt "button"
 msgid "Try again"
 msgstr "تلاش دوباره"
+
+#. Used in the browser
+msgid "Turn it off?"
+msgstr "خاموش شود؟"
+
+#. Used in the browser
+msgid "Turn off"
+msgstr "خاموش کردن"
+
+msgid "Turn post-quantum only off first"
+msgstr "ابتدا «فقط پساکوانتومی» را خاموش کنید"
+
+#. Used in the browser
+msgid "Turned off. All sites accept older devices again."
+msgstr "خاموش شد. همه سایت‌ها دوباره دستگاه‌های قدیمی را می‌پذیرند."
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -14707,10 +16701,18 @@ msgstr "دوباره آن را تایپ کنید تا با یک اشتباه ت�
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "URL کامل را وارد کنید، یا URL پوشانده‌شده را بدون تغییر بگذارید"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP بدون TLS است."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "روترهای UDP از قانون پشتیبانی نمی‌کنند. ترافیک فقط بر اساس نقطه ورود مسیریابی "
 "می‌شود."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP، بدون TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -14761,6 +16763,9 @@ msgstr "RESTART_METHOD ناشناخته: %(method)s"
 #, python-format
 msgid "Unknown client auth type: %(value)s"
 msgstr "نوع احراز هویت کلاینت ناشناخته: %(value)s"
+
+msgid "Unknown device"
+msgstr "دستگاه ناشناس"
 
 msgid "Unknown language"
 msgstr "زبان ناشناخته"
@@ -14839,6 +16844,13 @@ msgid ""
 msgstr ""
 "نوشتن همگام‌نشده در sticky round tripper مشترک بین جریان‌های هم‌زمان HTTP/2"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Until then a reload or a new tab shows only a white page with {text}."
+msgstr ""
+"تا آن زمان بارگذاری دوباره یا زبانه تازه فقط یک صفحه سفید با {text} نشان "
+"می‌دهد."
+
 msgctxt "button"
 msgid "Unused"
 msgstr "استفاده‌نشده"
@@ -14887,6 +16899,9 @@ msgstr "نیاز به ارتقا"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "اتصال‌های Upgrade"
+
+msgid "Uptime monitor"
+msgstr "پایش در دسترس بودن"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -15017,8 +17032,20 @@ msgstr "نسخه"
 msgid "Version 1"
 msgstr "نسخه 1"
 
+msgid "Version 131 on computers, 133 on Android and newer work"
+msgstr "نسخه 131 در رایانه، 133 در Android و جدیدتر کار می‌کنند"
+
+msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr "نسخه 132 در دسکتاپ، 145 در Android و جدیدتر کار می‌کنند"
+
+msgid "Version 133 and newer work"
+msgstr "نسخه 133 و جدیدتر کار می‌کنند"
+
 msgid "Version 2"
 msgstr "نسخه 2"
+
+msgid "Video player"
+msgstr "پخش‌کننده ویدیو"
 
 #. Used in the browser
 msgid "View Details"
@@ -15072,6 +17099,14 @@ msgstr ""
 "فایل‌سیستم میزبان می‌دهند"
 
 #. Used in the browser
+msgid "Wait for this page to reconnect"
+msgstr "انتظار تا این صفحه دوباره وصل شود"
+
+#. Used in the browser
+msgid "Waiting for a new connection"
+msgstr "در انتظار اتصال تازه"
+
+#. Used in the browser
 msgid "Warning"
 msgstr "اخطار"
 
@@ -15115,6 +17150,9 @@ msgctxt "label"
 msgid "Watch"
 msgstr "نظارت"
 
+msgid "Web pages inside Android apps (WebView)"
+msgstr "صفحه‌های وب درون برنامه‌های Android (WebView)"
+
 #. Used in the browser
 msgid "Webhook URL"
 msgstr "URL وب‌هوک"
@@ -15136,6 +17174,26 @@ msgstr "Weighted"
 msgid "Welcome to Traefik Manager"
 msgstr "به Traefik Manager خوش آمدید"
 
+#. Used in the browser
+msgid "Went back. The same devices can connect as before."
+msgstr "به حالت قبل برگشت. همان دستگاه‌های قبلی می‌توانند وصل شوند."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"به حالت قبل برگشت. سایت‌ها مانند قبل هستند و Traefik Manager اکنون دستگاه‌های "
+"قدیمی را می‌پذیرد."
+
+#. Used in the browser
+msgid "What is written?"
+msgstr "چه چیزی نوشته می‌شود؟"
+
+#. Used in the browser
+msgid "What this does not prove:"
+msgstr "آنچه این ثابت نمی‌کند:"
+
 #, python-format
 msgid ""
 "What this instance sees for your own request right now. Use it to check "
@@ -15145,6 +17203,10 @@ msgstr ""
 "آنچه این نمونه همین حالا از درخواست خود شما می‌بیند. با آن بررسی کنید که آیا "
 "IP واقعی کلاینت پیش از رسیدن به لاگ‌ها، CrowdSec و %(ipallowlist)s به برنامه "
 "می‌رسد یا نه."
+
+#. Used in the browser
+msgid "What was counted?"
+msgstr "چه چیزی شمرده شد؟"
 
 #. Used in the browser
 msgid "Where it fails"
@@ -15184,6 +17246,10 @@ msgstr ""
 "معمولاً %(http_traefik_8080)s است - نام سرویس، نه %(localhost)s. به %(api)s "
 "در پیکربندی ایستای شما نیاز دارد."
 
+#. Used in the browser
+msgid "Which apps and devices can do it"
+msgstr "کدام برنامه‌ها و دستگاه‌ها از آن پشتیبانی می‌کنند"
+
 msgid "Which events raise a desktop notification."
 msgstr "رویدادهایی که اعلان دسکتاپ ایجاد می‌کنند."
 
@@ -15192,6 +17258,10 @@ msgid ""
 msgstr ""
 "انواع رویدادهایی که به این کانال می‌رسند. برای ارسال همه دسته‌ها، هیچ کدام را "
 "انتخاب نکنید."
+
+#. Used in the browser
+msgid "Which sites must accept older devices?"
+msgstr "کدام سایت‌ها باید دستگاه‌های قدیمی را بپذیرند؟"
 
 msgid "Which tabs show the stat cards and entry points"
 msgstr "زبانه‌هایی که کارت‌های آمار و نقاط ورود را نشان می‌دهند"
@@ -15207,6 +17277,10 @@ msgstr ""
 "forward-auth از قبل جلوی Traefik Manager قرار دارد، می‌توانید ورود داخلی را "
 "خاموش بگذارید و بنر را تأیید کنید."
 
+#. Used in the browser
+msgid "Who would be locked out by post-quantum only?"
+msgstr "با فقط پساکوانتومی چه کسانی دسترسی خود را از دست می‌دهند؟"
+
 #, python-format
 msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
@@ -15214,6 +17288,19 @@ msgid ""
 msgstr ""
 "اعداد صحیح از ۱ تا ۵۰۰۰۰، همه متفاوت، هنگام ذخیره مرتب می‌شوند. متغیر محیطی "
 "%(log_line_steps)s مقدارهای اولیه را تعیین می‌کند."
+
+#. Used in the browser
+msgid "Will accept older devices:"
+msgstr "دستگاه‌های قدیمی را خواهد پذیرفت:"
+
+msgid "Windows programs that use the encryption of Windows"
+msgstr "برنامه‌های Windows که از رمزنگاری خود Windows استفاده می‌کنند"
+
+msgid "With OpenSSL 3.5 and newer"
+msgstr "با OpenSSL 3.5 و جدیدتر"
+
+msgid "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"
+msgstr "با OpenSSL 3.5: Debian 13، Ubuntu 26.04، Alpine 3.22 و جدیدتر"
 
 #. Used in the browser
 #, python-brace-format
@@ -15233,6 +17320,14 @@ msgstr ""
 "با mTLS، مسیرهای فایل گواهی %(inside_the_agent)s خوانده می‌شوند، پس آن‌ها را "
 "آنجا هم mount کنید. گواهی کلاینت جایگزین کلید API و ورود ماشین می‌شود."
 
+#. Used in the browser
+msgid ""
+"Without an answer, Traefik Manager goes back by itself. So you cannot lock "
+"yourself out."
+msgstr ""
+"بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد. پس دسترسی خودتان را از "
+"دست نمی‌دهید."
+
 #, python-format
 msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
 msgstr ""
@@ -15247,6 +17342,10 @@ msgstr "بدون آن، این مسیرها از پیش‌فرض‌های TLS خ
 msgctxt "button"
 msgid "Wizard"
 msgstr "دستیار"
+
+#. Used in the browser
+msgid "Working on it…"
+msgstr "در حال انجام…"
 
 #. Used in the browser
 msgctxt "button"
@@ -15283,6 +17382,21 @@ msgctxt "label"
 msgid "Yes"
 msgstr "بله"
 
+msgid ""
+"You can only change this when you open Traefik Manager through this Traefik. "
+"Otherwise nobody could test that you get back in"
+msgstr ""
+"این را فقط وقتی می‌توانید تغییر دهید که Traefik Manager را از طریق این "
+"Traefik باز کنید. وگرنه کسی نمی‌تواند آزمایش کند که دوباره وارد می‌شوید"
+
+#. Used in the browser
+msgid "You do not have to do anything."
+msgstr "لازم نیست کاری بکنید."
+
+#. Used in the browser
+msgid "You do not use it through this Traefik, so that way stays"
+msgstr "شما از طریق این Traefik از آن استفاده نمی‌کنید، پس آن راه باقی می‌ماند"
+
 msgid "You have stated that an external provider protects this instance."
 msgstr "شما اعلام کرده‌اید که یک ارائه‌دهنده خارجی از این نمونه محافظت می‌کند."
 
@@ -15316,6 +17430,15 @@ msgstr ""
 msgid "Your account is not authorized to access this application."
 msgstr "حساب شما مجاز به دسترسی به این برنامه نیست."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Your browser still uses an old connection. Close this browser completely and "
+"open it again, or leave this page alone for {time}. It comes back by itself."
+msgstr ""
+"مرورگر شما هنوز از یک اتصال قدیمی استفاده می‌کند. این مرورگر را کامل ببندید و "
+"دوباره باز کنید، یا این صفحه را {time} به حال خود بگذارید. خودش برمی‌گردد."
+
 #, python-format
 msgid "Your own proxies / LAN %(one_cidr_or)s"
 msgstr "پراکسی‌ها / LAN خود شما %(one_cidr_or)s"
@@ -15342,6 +17465,10 @@ msgstr ""
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "نشست ورود شما منقضی شد. گذرواژه خود را دوباره وارد کنید."
+
+#. Used in the browser
+msgid "Your sign-in page"
+msgstr "صفحه ورود شما"
 
 msgid ""
 "Your traefik.yml: entry points, certificate resolvers, providers and "
@@ -15372,6 +17499,16 @@ msgstr ""
 "هر گواهی ممکن است به یک روتر catch-all ارائه شود، پس هیچ گواهی بلااستفاده "
 "شمرده نمی‌شود"
 
+#. Used in the browser
+msgid ""
+"a client that was refused is not in the log, and neither is a device that "
+"connects rarely. A TV, an old phone or a monitoring service can still be "
+"locked out."
+msgstr ""
+"کلاینتی که رد شده در لاگ نیست، و دستگاهی که به‌ندرت وصل می‌شود هم همین‌طور. یک "
+"تلویزیون، یک گوشی قدیمی یا یک سرویس پایش همچنان ممکن است دسترسی خود را از "
+"دست بدهد."
+
 msgid "a config file could not be read, so nothing is called unused"
 msgstr "یک فایل پیکربندی خوانده نشد، پس هیچ چیز بلااستفاده شمرده نمی‌شود"
 
@@ -15381,6 +17518,13 @@ msgid ""
 msgstr ""
 "یک روتر میزبان‌ها را با عبارت منظم تطبیق می‌دهد، پس گواهی‌های آن قابل تعیین "
 "نیستند"
+
+#. Used in the browser
+#, python-brace-format
+msgid "about {n} minute"
+msgid_plural "about {n} minutes"
+msgstr[0] "حدود {n} دقیقه"
+msgstr[1] "حدود {n} دقیقه"
 
 #. Used in the browser
 msgid "access log off"
@@ -15569,11 +17713,24 @@ msgid_plural "all {n} servers down"
 msgstr[0] "هر {n} سرور از دسترس خارج"
 msgstr[1] "هر {n} سرور از دسترس خارج"
 
+#. Used in the browser
+msgid "also accepts older devices"
+msgid_plural "also accept older devices"
+msgstr[0] "دستگاه‌های قدیمی را هم می‌پذیرد"
+msgstr[1] "دستگاه‌های قدیمی را هم می‌پذیرند"
+
 #, python-format
 msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
 msgstr[0] "و %(num)d مورد دیگر"
 msgstr[1] "و %(num)d مورد دیگر"
+
+#. Used in the browser
+#, python-brace-format
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "و {n} مورد دیگر"
+msgstr[1] "و {n} مورد دیگر"
 
 #. Used in the browser
 msgid "another entry point"
@@ -15861,6 +18018,10 @@ msgstr "ترکیبی"
 #. Used in the browser
 msgid "configured in traefik.yml"
 msgstr "در traefik.yml پیکربندی شده"
+
+#. Used in the browser
+msgid "conflict"
+msgstr "تداخل"
 
 msgctxt "check failure"
 msgid "connection closed without a response"
@@ -16188,6 +18349,10 @@ msgid "failover service, health lives on its children"
 msgstr "سرویس failover، سلامت در فرزندان آن است"
 
 #. Used in the browser
+msgid "few requests so far"
+msgstr "فعلاً درخواست‌های کم"
+
+#. Used in the browser
 msgid "file off"
 msgstr "file خاموش"
 
@@ -16280,6 +18445,9 @@ msgstr "پایگاه داده GeoIP میزبان"
 msgid "http provider"
 msgstr "ارائه‌دهنده http"
 
+msgid "iOS, iPadOS and macOS 26 and newer work"
+msgstr "iOS، iPadOS و macOS 26 و جدیدتر کار می‌کنند"
+
 msgid "id is required"
 msgstr "id الزامی است"
 
@@ -16300,6 +18468,15 @@ msgstr "اتصال بیکار (90s)"
 #, python-brace-format
 msgid "idle {timeout}"
 msgstr "بیکاری {timeout}"
+
+#. Used in the browser
+msgid "in the config folder of the agent"
+msgstr "در پوشه پیکربندی عامل"
+
+#. Used in the browser
+#, python-brace-format
+msgid "in the folder {folder}, as Traefik Manager sees it"
+msgstr "در پوشه {folder}، آن‌طور که Traefik Manager آن را می‌بیند"
 
 #. Used in the browser
 msgid "in use"
@@ -16378,6 +18555,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive، مثلاً 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "تبادل کلید شناخته نشد"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind باید یکی از این‌ها باشد: %(channel_kinds)s"
@@ -16398,8 +18579,10 @@ msgstr[1] "آخرین {n} خط"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "{n} خط اخیر لاگ"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "آخرین {n} خط لاگ"
+msgstr[1] "آخرین {n} خط لاگ"
 
 #. Used in the browser
 msgctxt "label"
@@ -16426,6 +18609,10 @@ msgstr "برای حفظ مقدار فعلی خالی بگذارید"
 
 msgid "leave empty for Traefik's default"
 msgstr "برای پیش‌فرض Traefik خالی بگذارید"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "کمتر از ۱٪"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -16654,6 +18841,14 @@ msgstr "بدون meta SSH"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "این خطوط ServiceName ندارند"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "در این بازه درخواست TLS نبوده است"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "لاگ دسترسی پیدا نشد"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -16983,6 +19178,11 @@ msgid "not logged"
 msgstr "ثبت نشده"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "شناخته نشد"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "ارجاع داده نشده"
 
@@ -17184,6 +19384,10 @@ msgid "plain HTTP entry point"
 msgstr "نقطه ورود HTTP ساده"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "HTTP ساده، بدون TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "متن ساده"
@@ -17315,6 +19519,10 @@ msgstr "به {to} هدایت می‌کند"
 #. Used in the browser
 msgid "referenced by no router"
 msgstr "هیچ روتری به آن ارجاع نمی‌دهد"
+
+#. Used in the browser
+msgid "refused now"
+msgstr "اکنون رد می‌شود"
 
 #. Used in the browser
 msgctxt "label"
@@ -17500,6 +19708,10 @@ msgid "settings"
 msgstr "تنظیمات"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "چند مسیر این نام را دارند"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "سهم درخواست‌های TLS با تبادل کلید پساکوانتومی"
 
@@ -17532,6 +19744,17 @@ msgstr "شبیه‌سازی‌شده، چیزی اعمال نشد"
 
 msgid "since must be a non-negative integer"
 msgstr "since باید یک عدد صحیح نامنفی باشد"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "از {date}"
+
+#. Used in the browser
+msgid "site is post-quantum only"
+msgid_plural "sites are post-quantum only"
+msgstr[0] "سایت فقط پساکوانتومی است"
+msgstr[1] "سایت فقط پساکوانتومی هستند"
 
 #. Used in the browser
 msgctxt "label"
@@ -17633,6 +19856,10 @@ msgstr ""
 "روی آن تنظیم کنید"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "لاگ دسترسی خوانده نمی‌شود"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "لاگ دسترسی user agent ندارد"
 
@@ -17642,6 +19869,14 @@ msgid ""
 "rotated"
 msgstr ""
 "لاگ دسترسی خالی است، Traefik از آخرین چرخش آن هیچ درخواستی سرو نکرده است"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "لاگ دسترسی JSON نیست"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "این نشانی رمزنگاری پساکوانتومی ارائه نمی‌دهد"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -17671,6 +19906,14 @@ msgstr "نوشتن در فایل یا پوشه پشتیبان ممکن نیست"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "لینک جایگزین یک URL از نوع http یا https نیست. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "خطوط لاگ آن را ندارند"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "لاگ روترهای بیش از حدی نام می‌برد"
 
 msgid "the password is too long"
 msgstr "گذرواژه بیش از حد طولانی است"
@@ -17735,6 +19978,10 @@ msgstr "مستندات tm CLI"
 msgctxt "time range"
 msgid "to"
 msgstr "تا"
+
+#. Used in the browser
+msgid "today"
+msgstr "امروز"
 
 #. Used in the browser
 msgid "tool"
@@ -17910,6 +20157,10 @@ msgid "usage stats on"
 msgstr "آمار استفاده روشن"
 
 #. Used in the browser
+msgid "used by no route"
+msgstr "هیچ مسیری از آن استفاده نمی‌کند"
+
+#. Used in the browser
 msgid "used by routers that list no entrypoints"
 msgstr "استفاده‌شده توسط روترهایی که هیچ نقطه ورودی فهرست نمی‌کنند"
 
@@ -18065,6 +20316,10 @@ msgid "with {http}"
 msgstr "با {http}"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "بدون پساکوانتومی"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "بدترین {b}"
@@ -18183,6 +20438,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{b} ok"
 msgstr "{b} موفق"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{classic} of {n} request without post-quantum encryption"
+msgid_plural "{classic} of {n} requests without post-quantum encryption"
+msgstr[0] "{classic} از {n} درخواست بدون رمزنگاری پساکوانتومی"
+msgstr[1] "{classic} از {n} درخواست بدون رمزنگاری پساکوانتومی"
 
 #. Used in the browser
 #, python-brace-format
@@ -18822,6 +21084,16 @@ msgstr "{decErr} نمایش صفر ساختگی می‌بود، پس اینجا 
 
 #. Used in the browser
 #, python-brace-format
+msgid "{device} from the internet, {when}"
+msgstr "{device} از اینترنت، {when}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{device} on your network, {when}"
+msgstr "{device} در شبکه شما، {when}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{digest} digest"
 msgstr "خلاصه {digest}"
 
@@ -19248,6 +21520,15 @@ msgstr "{name} به هدرهای forwarded از هر کسی اعتماد می‌
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+"{name} منتظر پاسخ شماست. بدون پاسخ، Traefik Manager خودش به حالت قبل "
+"برمی‌گردد."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}، تعریف‌شده در {file}"
 
@@ -19277,6 +21558,15 @@ msgstr[1] "{name}، تعریف‌شده در {file}، مورد استفاده {c
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] ""
+"{name}: {count} از {n} درخواست TLS از تبادل کلید کلاسیک استفاده کرد."
+msgstr[1] ""
+"{name}: {count} از {n} درخواست TLS از تبادل کلید کلاسیک استفاده کردند."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19292,6 +21582,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} از {n} درخواست در این بازه زمانی ({pct}%)."
 msgstr[1] "{name}: {count} از {n} درخواست در این بازه زمانی ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format
@@ -19329,6 +21624,13 @@ msgid "{n} TCP route"
 msgid_plural "{n} TCP routes"
 msgstr[0] "{n} مسیر TCP"
 msgstr[1] "{n} مسیر TCP"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} درخواست TLS"
+msgstr[1] "{n} درخواست TLS"
 
 #. Used in the browser
 #, python-brace-format
@@ -19475,6 +21777,13 @@ msgstr[1] "{n} سرویس ترکیبی"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} روز پیش"
+msgstr[1] "{n} روز پیش"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} degraded"
 msgid_plural "{n} degraded"
 msgstr[0] "{n} کاهش‌یافته"
@@ -19486,6 +21795,11 @@ msgid "{n} down"
 msgid_plural "{n} down"
 msgstr[0] "{n} از دسترس خارج"
 msgstr[1] "{n} از دسترس خارج"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} encrypted requests in the last {days} days, {share} post-quantum."
+msgstr "{n} درخواست رمزنگاری‌شده در {days} روز گذشته، {share} پساکوانتومی."
 
 #. Used in the browser
 #, python-brace-format
@@ -19521,6 +21835,13 @@ msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "{n} بیکار"
 msgstr[1] "{n} بیکار"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "{n} خط از لاگ دسترسی خوانده شد."
+msgstr[1] "{n} خط از لاگ دسترسی خوانده شد."
 
 #. Used in the browser
 #, python-brace-format
@@ -19583,6 +21904,11 @@ msgstr[1] "{n} میان‌افزار: {names}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} min"
+msgstr "{n} دقیقه"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "{n} مورد دیگر"
@@ -19594,6 +21920,13 @@ msgid "{n} more object not drawn individually"
 msgid_plural "{n} more objects not drawn individually"
 msgstr[0] "{n} شیء دیگر که جداگانه رسم نشده است"
 msgstr[1] "{n} شیء دیگر که جداگانه رسم نشده است"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "{n} درخواست دیگر بدون تبادل کلید ثبت‌شده"
+msgstr[1] "{n} درخواست دیگر بدون تبادل کلید ثبت‌شده"
 
 #. Used in the browser
 #, python-brace-format
@@ -19747,6 +22080,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} درخواست در تداخل پروفایل TLS"
+msgstr[1] "{n} درخواست در تداخل پروفایل TLS"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -19757,6 +22097,13 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} درخواست {code} {lgStatusName} برگرداند. برای فیلتر کردن فهرست لاگ کلیک "
 "کنید."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] "{n} درخواست با تبادل کلیدی که Traefik Manager نمی‌شناسد"
+msgstr[1] "{n} درخواست با تبادل کلیدی که Traefik Manager نمی‌شناسد"
 
 #. Used in the browser
 #, python-brace-format
@@ -19851,6 +22198,17 @@ msgstr[1] "{n} سناریو"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] ""
+"{n} ثانیه مانده است. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
+msgstr[1] ""
+"{n} ثانیه مانده است. بدون پاسخ، Traefik Manager خودش به حالت قبل برمی‌گردد."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} server"
 msgid_plural "{n} servers"
 msgstr[0] "{n} سرور"
@@ -19914,6 +22272,34 @@ msgid "{n} service: {details}"
 msgid_plural "{n} services: {details}"
 msgstr[0] "{n} سرویس: {details}"
 msgstr[1] "{n} سرویس: {details}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site also accepts older devices."
+msgid_plural "{n} sites also accept older devices."
+msgstr[0] "{n} سایت دستگاه‌های قدیمی را هم می‌پذیرد."
+msgstr[1] "{n} سایت دستگاه‌های قدیمی را هم می‌پذیرند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager also accept older devices."
+msgid_plural "{n} sites and Traefik Manager also accept older devices."
+msgstr[0] "{n} سایت و Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرند."
+msgstr[1] "{n} سایت و Traefik Manager دستگاه‌های قدیمی را هم می‌پذیرند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager are post-quantum only."
+msgid_plural "{n} sites and Traefik Manager are post-quantum only."
+msgstr[0] "{n} سایت و Traefik Manager فقط پساکوانتومی هستند."
+msgstr[1] "{n} سایت و Traefik Manager فقط پساکوانتومی هستند."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site is post-quantum only."
+msgid_plural "{n} sites are post-quantum only."
+msgstr[0] "{n} سایت فقط پساکوانتومی است."
+msgstr[1] "{n} سایت فقط پساکوانتومی هستند."
 
 #. Used in the browser
 #, python-brace-format
@@ -20281,6 +22667,11 @@ msgstr[1] "{setting}: {n} بازه"
 #, python-brace-format
 msgid "{severity} and above"
 msgstr "{severity} و بالاتر"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{share} of the encrypted requests were post-quantum."
+msgstr "{share} از درخواست‌های رمزنگاری‌شده پساکوانتومی بودند."
 
 #. Used in the browser
 #, python-brace-format

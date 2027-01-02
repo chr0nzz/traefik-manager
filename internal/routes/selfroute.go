@@ -102,6 +102,7 @@ func findInFile(data *Dict, hostname string) *FoundSelfRoute {
 }
 
 type SelfRoute struct {
+	Was                                                      string
 	Domain, ServiceURL, CertResolver, RouterName, EntryPoint string
 }
 
@@ -120,6 +121,38 @@ func selfRouter(in SelfRoute) *Dict {
 	}
 	r.Set("tls", tls)
 	return r
+}
+
+func (er *editRun) keepOpen(path string, in SelfRoute, router *Dict, whole bool, data *Dict) {
+	text, there := readRegularFile(path)
+	if !there {
+		return
+	}
+	old, err := ParseTextContext(er.r.env.Ctx, NewBudget(), path, text)
+	if err != nil || old.Unusable() {
+		return
+	}
+	routers := sectionOf(old.Display, "http", "routers")
+	before := in.RouterName
+	if !routers.Has(before) {
+		before = in.Was
+	}
+	tls := asDict(asDict(routers.M[before]).GetOr("tls", nil))
+	if open := openOf(tls); open != "" {
+		asDict(router.GetOr("tls", nil)).Set("options", open)
+	}
+	if section, isMap := old.Display.GetOr("tls", nil).(*Dict); whole && isMap && section.Len() > 0 {
+		put(data, "tls", copyOf(section))
+	}
+}
+
+func openOf(tls *Dict) string {
+	for _, name := range []string{SharedProfile, OpenProfile} {
+		if (svcRef{in: tls, key: "options"}).names(name) {
+			return name
+		}
+	}
+	return ""
 }
 
 func selfService(in SelfRoute) *Dict {
@@ -160,7 +193,9 @@ func WriteSelfRouteFile(env *EditEnv, path string, in SelfRoute) (res *EditResul
 	er.r.files[path] = f
 	t := er.track(f)
 	routers := NewDict()
-	routers.Set(in.RouterName, selfRouter(in))
+	router := selfRouter(in)
+	er.keepOpen(path, in, router, true, f.data)
+	routers.Set(in.RouterName, router)
 	services := NewDict()
 	services.Set(in.RouterName, selfService(in))
 	http := NewDict()
@@ -190,7 +225,9 @@ func (er *editRun) selfRouteInto(path string, in SelfRoute) *EditResult {
 	}
 	t := er.track(f)
 	http := setdefaultDict(f.data, "http")
-	put(setdefaultDict(http, "routers"), in.RouterName, selfRouter(in))
+	router := selfRouter(in)
+	er.keepOpen(path, in, router, false, nil)
+	put(setdefaultDict(http, "routers"), in.RouterName, router)
 	put(setdefaultDict(http, "services"), in.RouterName, selfService(in))
 	t.finish()
 	er.saveWith(f, false)

@@ -5,6 +5,8 @@ import (
 	"crypto/hmac"
 	"encoding/hex"
 	"errors"
+	"github.com/chr0nzz/traefik-manager/internal/reach"
+	"github.com/chr0nzz/traefik-manager/internal/routes"
 	"strings"
 	"time"
 
@@ -230,7 +232,39 @@ func (a *API) rotateKey(c *gate.Call, b body) gate.Reply {
 	return withKey(*target, key)
 }
 
+func (a *API) countdown(c *gate.Call, id string, b body) *gate.Reply {
+	s := a.Settings.Load()
+	if s == nil {
+		return nil
+	}
+	v, _ := s.Get("managed_middlewares")
+	ledger, _ := v.(yamlrt.Map)
+	until := routes.Waiting(ledger)[id]
+	ag := a.find(id)
+	if until == 0 || ag == nil {
+		return nil
+	}
+	resp, err := a.Reach.Send(c.Request().Context(), &reach.Request{Method: "GET", URL: ag.URL + "/health", Timeout: healthTimeout, Open: true, NoBody: true, Strong: ag.Strong})
+	away := err != nil || resp.Status != 200
+	d, _ := b.value().(yamlrt.Map)
+	if force, _ := d.Get("force"); away && force == true {
+		return nil
+	}
+	left := max(1, until-c.Now().Unix())
+	text := tr(c, "A change to post-quantum only still waits for an answer on this agent, %(seconds)s seconds at most. Answer it in TLS Options, or remove the agent afterwards", p("seconds", left))
+	if away {
+		text = tr(c, "A change to post-quantum only still waits for an answer on this agent, and the agent does not answer. If you remove it now, Traefik Manager cannot take the change back, and older devices may stay refused there")
+	}
+	r := answer(409, map[string]any{"ok": false, "code": "pq_waiting", "error": text, "message": text, "seconds": left, "may_force": away})
+	return &r
+}
+
 func (a *API) remove(c *gate.Call, b body) gate.Reply {
+	if id, ok := pathID(c, ""); ok {
+		if no := a.countdown(c, id, b); no != nil {
+			return *no
+		}
+	}
 	if refusal := a.Confirm.Confirm(c, "agent_delete", b.conf); refusal != nil {
 		return *refusal
 	}
@@ -398,18 +432,80 @@ func (r updateRoute) Serve(c *gate.Call) gate.Reply {
 			return refuse(c, tr(c, "Re-enter the Traefik API password when changing the API URL"))
 		}
 	}
-	d, refusal := a.branches(c, id, target, agents, d)
+	link, refusal := linkChange(c, target, d)
+	if refusal != nil {
+		return *refusal
+	}
+	d, refusal = a.branches(c, id, target, agents, d)
 	if refusal != nil {
 		return *refusal
 	}
 	if target == nil {
 		return notFound(c)
 	}
+	done := map[string]any{"ok": true}
+	if link != nil && *link == "" {
+		decided, note, weaker := a.lookFirst(c, *target, text(d, "url", ""))
+		if weaker != "" {
+			return answer(409, map[string]any{"ok": false, "code": "weaker_link", "error": weaker, "message": weaker})
+		}
+		if *link = decided; note != "" {
+			done["pq_link"], done["link_note"] = decided, note
+		}
+	}
 	apply(target, d)
+	if link != nil {
+		target.Set(agentstore.Link, *link)
+	}
 	if err := a.Agents.Save(agents); err != nil {
 		return a.failed(c, err)
 	}
-	return answer(200, map[string]any{"ok": true})
+	return answer(200, done)
+}
+
+func linkChange(c *gate.Call, target *agentstore.Agent, d yamlrt.Map) (*string, *gate.Reply) {
+	if target == nil {
+		return nil, nil
+	}
+	address, moved := target.Text("url"), false
+	if url, ok := yamlText(d, "url"); ok && url != agentstore.CleanURL(address) {
+		address, moved = url, true
+	}
+	v, sent := d.Get(agentstore.Link)
+	link := agentstore.LinkOf(v)
+	switch {
+	case sent && link == "":
+		r := refuse(c, tr(c, "Invalid value for %(field)s", p("field", agentstore.Link)))
+		return nil, &r
+	case link == agentstore.LinkStrong && !strings.HasPrefix(address, "https://"):
+		r := refuse(c, tr(c, "Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the network below an HTTP address"))
+		return nil, &r
+	case sent || moved:
+		return &link, nil
+	}
+	return nil, nil
+}
+
+func (a *API) lookFirst(c *gate.Call, old agentstore.Agent, url string) (link, note, weaker string) {
+	strong := old.Text(agentstore.Link) == agentstore.LinkStrong
+	if !strings.HasPrefix(url, "https://") {
+		if strong {
+			return "", "", tr(c, "The new address uses HTTP, so Traefik Manager cannot tell whether the key of this agent is protected on the way")
+		}
+		return "", "", ""
+	}
+	link, offers := a.judgeLink(c.Request().Context(), url)
+	switch {
+	case link == agentstore.LinkStrong, strong && offers:
+		return agentstore.LinkStrong, tr(c, "The new address offers post-quantum encryption, so the key of this agent is only sent over it"), ""
+	case link == agentstore.LinkAny && strong:
+		return "", "", tr(c, "The new address does not offer post-quantum encryption, or the agent is older than version 2. The key of this agent is then sent over encryption that can be recorded now and broken later")
+	case link == agentstore.LinkAny:
+		return link, tr(c, "The new address does not offer post-quantum encryption, or the agent is older than version 2. So this agent also accepts older encryption"), ""
+	case strong:
+		return agentstore.LinkStrong, tr(c, "The new address did not answer. The key of this agent is still only sent over post-quantum encryption"), ""
+	}
+	return "", tr(c, "The new address did not answer. Traefik Manager looks at it again by itself"), ""
 }
 
 func yamlText(d yamlrt.Map, key string) (string, bool) {

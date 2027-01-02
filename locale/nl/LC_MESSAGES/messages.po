@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Traefik Manager 2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/chr0nzz/tm-locale/issues\n"
-"POT-Creation-Date: 2026-12-30 13:39-0500\n"
+"POT-Creation-Date: 2027-01-02 01:27-0500\n"
 "PO-Revision-Date: 2026-11-30 15:42+0000\n"
 "Last-Translator: chr0nzz <chronzz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/traefik-manager/"
@@ -84,8 +84,20 @@ msgid "%(claimed)s already belongs to %(claimed2)s. Pick a different name"
 msgstr "%(claimed)s hoort al bij %(claimed2)s. Kies een andere naam"
 
 #, python-format
+msgid "%(device)s on %(system)s"
+msgstr "%(device)s op %(system)s"
+
+#, python-format
 msgid "%(field)s must be a list of names"
 msgstr "%(field)s moet een lijst met namen zijn"
+
+#, python-format
+msgid ""
+"%(file)s cannot be changed safely here, for example because of a YAML anchor "
+"or a template. Copy the lines below into it yourself"
+msgstr ""
+"%(file)s kan hier niet veilig worden gewijzigd, bijvoorbeeld door een YAML-"
+"anker of een sjabloon. Kopieer de regels hieronder er zelf in"
 
 #, python-format
 msgid ""
@@ -140,6 +152,14 @@ msgid ""
 msgstr ""
 "%(file)s kan hier niet worden bewerkt: de template die op regel %(line)s "
 "begint, beslaat meer dan één regel."
+
+#, python-format
+msgid ""
+"%(file)s cannot be read, so Traefik Manager cannot tell which routes are in "
+"it"
+msgstr ""
+"%(file)s kan niet worden gelezen, dus Traefik Manager weet niet welke routes "
+"erin staan"
 
 #, python-format
 msgid ""
@@ -389,11 +409,34 @@ msgstr "%(name)s kan zichzelf niet als backend gebruiken"
 
 #, python-format
 msgid ""
+"%(name)s does not come from a config file, so Traefik Manager cannot give it "
+"a TLS profile of its own"
+msgstr ""
+"%(name)s komt niet uit een configuratiebestand, dus Traefik Manager kan de "
+"route geen eigen TLS-profiel geven"
+
+#, python-format
+msgid ""
 "%(name)s exists as an HTTP and as a TCP middleware. Send mwProtocol to pick "
 "one"
 msgstr ""
 "%(name)s bestaat als HTTP- en als TCP-middleware. Stuur mwProtocol mee om er "
 "een te kiezen"
+
+#, python-format
+msgid ""
+"%(name)s has no fixed host name and can also answer for %(host)s. With a "
+"profile for only one of them, Traefik would refuse requests"
+msgstr ""
+"%(name)s heeft geen vaste hostnaam en kan ook antwoorden voor %(host)s. Met "
+"een profiel voor maar een van beide zou Traefik verzoeken weigeren"
+
+#, python-format
+msgid ""
+"%(name)s has the TLS profile %(profile)s, which Traefik Manager does not "
+"change"
+msgstr ""
+"%(name)s heeft het TLS-profiel %(profile)s, dat Traefik Manager niet wijzigt"
 
 #, python-format
 msgid ""
@@ -417,6 +460,24 @@ msgid ""
 msgstr ""
 "%(name)s in manager.yml is geen mapping van items. Corrigeer het in "
 "manager.yml"
+
+#, python-format
+msgid ""
+"%(name)s is a TCP route, which cannot get a TLS profile for older devices "
+"here"
+msgstr ""
+"%(name)s is een TCP-route, die hier geen TLS-profiel voor oudere apparaten "
+"kan krijgen"
+
+#, python-format
+msgid ""
+"%(name)s is also defined in %(files)s. These keep the name and then use the "
+"settings from there: %(users)s. If this one is a sign-in and the other is "
+"not, their routes are open to everyone"
+msgstr ""
+"%(name)s is ook gedefinieerd in %(files)s. Deze houden de naam en gebruiken "
+"dan de instellingen van daar: %(users)s. Als deze een aanmelding is en de "
+"andere niet, staan hun routes open voor iedereen"
 
 #, python-format
 msgid "%(name)s is defined in %(file)s, which is read-only here."
@@ -492,6 +553,10 @@ msgstr ""
 "lijst met items of bewerk het bestand zelf."
 
 #, python-format
+msgid "%(name)s uses the TLS profile default"
+msgstr "%(name)s gebruikt het TLS-profiel default"
+
+#, python-format
 msgid ""
 "%(name)s was not found, and %(file)s could not be read to look for it. Fix "
 "that file first."
@@ -527,6 +592,14 @@ msgstr[1] "%(names)s en nog %(num)d"
 
 #, python-format
 msgid ""
+"%(names)s got the TLS profile %(open)s. Without it the way to Traefik "
+"Manager would close"
+msgstr ""
+"%(names)s kreeg het TLS-profiel %(open)s. Zonder dat zou de weg naar Traefik "
+"Manager sluiten"
+
+#, python-format
+msgid ""
 "%(new_in_v1)s Static Config Editor lets you manage your Traefik static "
 "config from the UI. %(set_it_up)s"
 msgstr ""
@@ -558,16 +631,148 @@ msgstr[0] "%(num)d uur"
 msgstr[1] "%(num)d uur"
 
 #, python-format
+msgid "%(num)d line of the access log cannot be read"
+msgid_plural "%(num)d lines of the access log cannot be read"
+msgstr[0] "%(num)d regel van het toegangslog kan niet worden gelezen"
+msgstr[1] "%(num)d regels van het toegangslog kunnen niet worden gelezen"
+
+#, python-format
+msgid ""
+"%(num)d line of the access log does not say whether the request was encrypted"
+msgid_plural ""
+"%(num)d lines of the access log do not say whether the request was encrypted"
+msgstr[0] ""
+"%(num)d regel van het toegangslog zegt niet of het verzoek versleuteld was"
+msgstr[1] ""
+"%(num)d regels van het toegangslog zeggen niet of het verzoek versleuteld was"
+
+#, python-format
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d minuut"
 msgstr[1] "%(num)d minuten"
 
 #, python-format
+msgid ""
+"%(num)d older line has no key exchange, from before Traefik wrote it. Only "
+"the time after it is judged"
+msgid_plural ""
+"%(num)d older lines have no key exchange, from before Traefik wrote it. Only "
+"the time after them is judged"
+msgstr[0] ""
+"%(num)d oudere regel heeft geen sleuteluitwisseling, van voordat Traefik die "
+"schreef. Alleen de tijd erna wordt beoordeeld"
+msgstr[1] ""
+"%(num)d oudere regels hebben geen sleuteluitwisseling, van voordat Traefik "
+"die schreef. Alleen de tijd erna wordt beoordeeld"
+
+#, python-format
+msgid ""
+"%(num)d request came without post-quantum encryption. That client would be "
+"refused"
+msgid_plural ""
+"%(num)d requests came without post-quantum encryption. Those clients would "
+"be refused"
+msgstr[0] ""
+"%(num)d verzoek kwam zonder post-kwantumversleuteling. Die client zou worden "
+"geweigerd"
+msgstr[1] ""
+"%(num)d verzoeken kwamen zonder post-kwantumversleuteling. Die clients "
+"zouden worden geweigerd"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log"
+msgstr[0] ""
+"%(num)d verzoek van internet leek op een scanner en beslist daarom niet mee. "
+"Je vindt het in het toegangslog"
+msgstr[1] ""
+"%(num)d verzoeken van internet leken op scanners en beslissen daarom niet "
+"mee. Je vindt ze in het toegangslog"
+
+#, python-format
+msgid ""
+"%(num)d request from the internet looked like a scanner, so it does not "
+"decide. Look for it in the access log, on this route: %(names)s"
+msgid_plural ""
+"%(num)d requests from the internet looked like scanners, so they do not "
+"decide. Look for them in the access log, on these routes: %(names)s"
+msgstr[0] ""
+"%(num)d verzoek van internet leek op een scanner en beslist daarom niet mee. "
+"Je vindt het in het toegangslog, op deze route: %(names)s"
+msgstr[1] ""
+"%(num)d verzoeken van internet leken op scanners en beslissen daarom niet "
+"mee. Je vindt ze in het toegangslog, op deze routes: %(names)s"
+
+#, python-format
+msgid "%(num)d request has no key exchange in the log"
+msgid_plural "%(num)d requests have no key exchange in the log"
+msgstr[0] "%(num)d verzoek heeft geen sleuteluitwisseling in het log"
+msgstr[1] "%(num)d verzoeken hebben geen sleuteluitwisseling in het log"
+
+#, python-format
+msgid "%(num)d request matched no route, so it does not decide"
+msgid_plural "%(num)d requests matched no route, so they do not decide"
+msgstr[0] "%(num)d verzoek paste bij geen route en beslist daarom niet mee"
+msgstr[1] ""
+"%(num)d verzoeken pasten bij geen route en beslissen daarom niet mee"
+
+#, python-format
+msgid ""
+"%(num)d request used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgid_plural ""
+"%(num)d requests used %(names)s, which this Traefik refuses when it only "
+"takes post-quantum encryption"
+msgstr[0] ""
+"%(num)d verzoek gebruikte %(names)s, wat deze Traefik weigert als die alleen "
+"post-kwantumversleuteling accepteert"
+msgstr[1] ""
+"%(num)d verzoeken gebruikten %(names)s, wat deze Traefik weigert als die "
+"alleen post-kwantumversleuteling accepteert"
+
+#, python-format
+msgid "%(num)d request used a key exchange Traefik Manager does not know"
+msgid_plural ""
+"%(num)d requests used a key exchange Traefik Manager does not know"
+msgstr[0] ""
+"%(num)d verzoek gebruikte een sleuteluitwisseling die Traefik Manager niet "
+"kent"
+msgstr[1] ""
+"%(num)d verzoeken gebruikten een sleuteluitwisseling die Traefik Manager "
+"niet kent"
+
+#, python-format
+msgid ""
+"%(num)d route already takes only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgid_plural ""
+"%(num)d routes already take only post-quantum encryption. Clients refused "
+"there are not in the log"
+msgstr[0] ""
+"%(num)d route accepteert nu al alleen post-kwantumversleuteling. Clients die "
+"daar zijn geweigerd, staan niet in het log"
+msgstr[1] ""
+"%(num)d routes accepteren nu al alleen post-kwantumversleuteling. Clients "
+"die daar zijn geweigerd, staan niet in het log"
+
+#, python-format
 msgid "%(num)d route backend is degraded: %(names)s"
 msgid_plural "%(num)d route backends are degraded: %(names)s"
 msgstr[0] "Backend van %(num)d route is gedegradeerd: %(names)s"
 msgstr[1] "Backends van %(num)d routes zijn gedegradeerd: %(names)s"
+
+#, python-format
+msgid "%(num)d route is never in the access log, but would change too"
+msgid_plural "%(num)d routes are never in the access log, but would change too"
+msgstr[0] ""
+"%(num)d route staat nooit in het toegangslog, maar zou ook veranderen"
+msgstr[1] ""
+"%(num)d routes staan nooit in het toegangslog, maar zouden ook veranderen"
 
 #, python-format
 msgid "%(num)d route is reachable again: %(names)s"
@@ -612,6 +817,10 @@ msgid "%(num)d source"
 msgid_plural "%(num)d sources"
 msgstr[0] "%(num)d bron"
 msgstr[1] "%(num)d bronnen"
+
+#, python-format
+msgid "%(one)s; %(more)s"
+msgstr "%(one)s; %(more)s"
 
 #, python-format
 msgid ""
@@ -693,6 +902,26 @@ msgstr "%(section)s is geen mapping en wordt dus niet getoond"
 #, python-format
 msgid "%(server)s: %(message)s"
 msgstr "%(server)s: %(message)s"
+
+#, python-format
+msgid ""
+"%(site)s: its TLS profile %(profile)s is gone or accepts more than before, "
+"so it uses the profile default now"
+msgstr ""
+"%(site)s: het TLS-profiel %(profile)s is er niet meer of accepteert meer dan "
+"voorheen, dus nu geldt het profiel default"
+
+#, python-format
+msgid ""
+"%(site)s: the route is disabled, it gets its TLS profile %(profile)s back "
+"when you enable it"
+msgstr ""
+"%(site)s: de route is uitgeschakeld, ze krijgt haar TLS-profiel %(profile)s "
+"terug als je haar inschakelt"
+
+#, python-format
+msgid "%(site)s: the route with the TLS profile %(profile)s was not found"
+msgstr "%(site)s: de route met het TLS-profiel %(profile)s is niet gevonden"
 
 #, python-format
 msgid ""
@@ -955,8 +1184,14 @@ msgstr "1.2.3.4 of 1.2.3.0/24"
 msgid "15 minutes"
 msgstr "15 minuten"
 
+msgid "22.24, 24.22, 26.10 and newer"
+msgstr "22.24, 24.22, 26.10 en nieuwer"
+
 msgid "24 hours"
 msgstr "24 uur"
+
+msgid "25.0.5, 27 and newer"
+msgstr "25.0.5, 27 en nieuwer"
 
 #. Used in the browser
 msgid "2FA disabled"
@@ -1043,6 +1278,26 @@ msgstr ""
 msgid "A certificate resolver named %(name)s already exists"
 msgstr "Er bestaat al een certificaatresolver met de naam %(name)s"
 
+#, python-format
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, "
+"%(seconds)s seconds at most. Answer it in TLS Options, or remove the agent "
+"afterwards"
+msgstr ""
+"Een wijziging van Alleen post-kwantum wacht op deze agent nog op een "
+"antwoord, hoogstens %(seconds)s seconden. Beantwoord die in TLS-opties, of "
+"verwijder de agent daarna"
+
+msgid ""
+"A change to post-quantum only still waits for an answer on this agent, and "
+"the agent does not answer. If you remove it now, Traefik Manager cannot take "
+"the change back, and older devices may stay refused there"
+msgstr ""
+"Een wijziging van Alleen post-kwantum wacht op deze agent nog op een "
+"antwoord, en de agent antwoordt niet. Als je hem nu verwijdert, kan Traefik "
+"Manager de wijziging niet terugdraaien en worden oudere apparaten daar "
+"misschien nog steeds geweigerd"
+
 msgid ""
 "A convenience list for the route form's host dropdown. It does not change "
 "your Traefik config, your TLS, or your routing - domains found in existing "
@@ -1061,6 +1316,11 @@ msgstr ""
 "kunt herstellen via Instellingen, Back-ups, Certificaten."
 
 #. Used in the browser
+msgid "A device that was not used in these days is not in this list."
+msgstr ""
+"Een apparaat dat in deze dagen niet is gebruikt, staat niet in deze lijst."
+
+#. Used in the browser
 msgid "A forwardAuth middleware is in use, so this is high priority."
 msgstr ""
 "Er is een forwardAuth-middleware in gebruik, dus dit heeft hoge prioriteit."
@@ -1076,6 +1336,14 @@ msgstr ""
 
 msgid "A label for the device this key belongs to."
 msgstr "Een label voor het apparaat waar deze sleutel bij hoort."
+
+#, python-format
+msgid ""
+"A label or an entry point uses the TLS profile %(name)s, which Traefik "
+"Manager cannot change there"
+msgstr ""
+"Een label of een entrypoint gebruikt het TLS-profiel %(name)s, dat Traefik "
+"Manager daar niet kan wijzigen"
 
 #, python-format
 msgid "A middleware named %(name)s already exists"
@@ -1286,8 +1554,29 @@ msgid "Accept PROXY protocol from everyone"
 msgstr "PROXY-protocol van iedereen accepteren"
 
 #. Used in the browser
+msgid "Accept older devices on another site"
+msgstr "Oudere apparaten accepteren op nog een site"
+
+#. Used in the browser
+msgid "Accept older devices on another site…"
+msgstr "Oudere apparaten accepteren op nog een site…"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Accept older devices: {names}"
+msgstr "Accepteren oudere apparaten: {names}"
+
+#. Used in the browser
 msgid "Accepted"
 msgstr "Geaccepteerd"
+
+#. Used in the browser
+msgid "Accepts older devices"
+msgstr "Accepteert oudere apparaten"
+
+#. Used in the browser
+msgid "Accepts older devices, so you can always get back in"
+msgstr "Accepteert oudere apparaten, zodat je er altijd weer in kunt"
 
 msgid "Access Control"
 msgstr "Toegangsbeheer"
@@ -1338,6 +1627,11 @@ msgstr "Toegangslogpad geweigerd: %(refused)s"
 #, python-format
 msgid "Access log path: %(problem)s"
 msgstr "Pad naar toegangslog: %(problem)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Access log, {period}"
+msgstr "Toegangslog, {period}"
 
 msgid "Access logs not loaded"
 msgstr "Toegangslogs niet geladen"
@@ -1528,6 +1822,10 @@ msgid "Add service"
 msgstr "Service toevoegen"
 
 #. Used in the browser
+msgid "Add this label to the container:"
+msgstr "Voeg dit label toe aan de container:"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Add this volume to the {traefik_manager} service in your "
@@ -1570,6 +1868,10 @@ msgid ""
 msgstr ""
 "Handmatig toegevoegd, via deze UI of via de CLI. CrowdSec labelt deze als "
 "cscli of manual, afhankelijk van de versie"
+
+#. Used in the browser
+msgid "Added by you"
+msgstr "Door jou toegevoegd"
 
 #. Used in the browser
 #, python-brace-format
@@ -1669,6 +1971,21 @@ msgstr ""
 msgid "After it finishes"
 msgstr "Nadat het klaar is"
 
+msgid ""
+"After the restore older devices may no longer reach Traefik Manager. Look at "
+"Post-quantum only in TLS Options"
+msgstr ""
+"Na het herstellen bereiken oudere apparaten Traefik Manager misschien niet "
+"meer. Bekijk Alleen post-kwantum in TLS-opties"
+
+#. Used in the browser
+msgid ""
+"Afterwards older devices cannot open Traefik Manager. You have to confirm it "
+"with a browser that can do post-quantum encryption."
+msgstr ""
+"Daarna kunnen oudere apparaten Traefik Manager niet openen. Je moet het "
+"bevestigen met een browser die post-kwantumversleuteling kan."
+
 #. Used in the browser
 msgctxt "label"
 msgid "Agent"
@@ -1681,6 +1998,14 @@ msgstr "Agent"
 #, python-format
 msgid "Agent %(name)s is back online"
 msgstr "Agent %(name)s is weer online"
+
+#, python-format
+msgid ""
+"Agent %(name)s is post-quantum only now. Its key is not sent over older "
+"encryption any more"
+msgstr ""
+"Agent %(name)s is nu alleen post-kwantum. De sleutel wordt niet meer via "
+"oudere versleuteling verstuurd"
 
 #, python-format
 msgid "Agent %(name)s is unreachable"
@@ -1877,6 +2202,15 @@ msgstr ""
 msgid "All plugins current"
 msgstr "Alle plug-ins actueel"
 
+#. Used in the browser
+msgid "All sites accept older devices again. Your open pages keep working."
+msgstr ""
+"Alle sites accepteren weer oudere apparaten. Je open pagina's blijven werken."
+
+#. Used in the browser
+msgid "All sites also accept older devices."
+msgstr "Alle sites accepteren ook oudere apparaten."
+
 msgid "Allow any authenticated account"
 msgstr "Elk geauthenticeerd account toestaan"
 
@@ -1937,12 +2271,23 @@ msgstr ""
 "Staat continu %(average)s req/s toe, met een %(burst)s aan extra verzoeken "
 "binnen de %(period)s."
 
+msgid "Alpine 3.22 works, Debian and Ubuntu do not"
+msgstr "Alpine 3.22 kan het, Debian en Ubuntu niet"
+
 msgid ""
 "Already protected by an external provider such as Authelia, Authentik or a "
 "forward-auth middleware?"
 msgstr ""
 "Al beschermd door een externe provider zoals Authelia, Authentik of een "
 "forward-auth-middleware?"
+
+#. Used in the browser
+msgid "Also accept older encryption"
+msgstr "Ook oudere versleuteling accepteren"
+
+#. Used in the browser
+msgid "Also accept older encryption?"
+msgstr "Ook oudere versleuteling accepteren?"
 
 msgid "Also pass selected certificate fields"
 msgstr "Ook geselecteerde certificaatvelden doorgeven"
@@ -1985,9 +2330,44 @@ msgstr ""
 "Een agent draait naast Traefik op een externe host, zodat deze instantie hem "
 "kan beheren. Kies hoe je hem wilt installeren."
 
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Go back or press Change later, and let that site accept older devices."
+msgstr ""
+"Meldt een app een certificaat- of verbindingsfout? Het apparaat is "
+"waarschijnlijk te oud. Ga terug of druk later op Wijzigen, en laat die site "
+"oudere apparaten accepteren."
+
+#. Used in the browser
+msgid ""
+"An app reports a certificate or connection error? Its device is probably too "
+"old. Press Change and let that site accept older devices."
+msgstr ""
+"Meldt een app een certificaat- of verbindingsfout? Het apparaat is "
+"waarschijnlijk te oud. Druk op Wijzigen en laat die site oudere apparaten "
+"accepteren."
+
+#, python-format
+msgid ""
+"An earlier version left out up to %(num)d more request on days whose log is "
+"gone. It did not note the route"
+msgid_plural ""
+"An earlier version left out up to %(num)d more requests on days whose log is "
+"gone. It did not note the routes"
+msgstr[0] ""
+"Een eerdere versie liet nog maximaal %(num)d verzoek weg, op dagen waarvan "
+"het log er niet meer is. De route is niet genoteerd"
+msgstr[1] ""
+"Een eerdere versie liet nog maximaal %(num)d verzoeken weg, op dagen waarvan "
+"het log er niet meer is. De routes zijn niet genoteerd"
+
 #, python-format
 msgid "An entry point named %(name)s already exists"
 msgstr "Er bestaat al een entrypoint met de naam %(name)s"
+
+msgid "An older device is refused"
+msgstr "Een ouder apparaat wordt geweigerd"
 
 msgid ""
 "An overview of every router grouped by entry point, and a graph of how "
@@ -2000,6 +2380,18 @@ msgid "Another change is being saved, so nothing was changed. Try again"
 msgstr ""
 "Er wordt al een andere wijziging opgeslagen, dus er is niets gewijzigd. "
 "Probeer het opnieuw"
+
+#. Used in the browser
+msgid ""
+"Another router on the same host uses another TLS profile, so Traefik uses "
+"the default profile for both."
+msgstr ""
+"Een andere router op dezelfde host gebruikt een ander TLS-profiel, dus "
+"gebruikt Traefik voor beide het standaardprofiel."
+
+#. Used in the browser
+msgid "Answer"
+msgstr "Antwoorden"
 
 msgid ""
 "Any HTTPS git remote: GitHub, GitLab, Gitea, Forgejo, or self-hosted. Use a "
@@ -2053,10 +2445,17 @@ msgstr "Toepassen"
 msgid "Apply & Save"
 msgstr "Toepassen en opslaan"
 
+msgid "Apps on Android, also the Traefik Manager app"
+msgstr "Apps op Android, ook de Traefik Manager-app"
+
 #. Used in the browser
 msgctxt "label"
 msgid "As logged"
 msgstr "Zoals gelogd"
+
+#. Used in the browser
+msgid "Asks for client certificates."
+msgstr "Vraagt om clientcertificaten."
 
 msgid ""
 "Assign a route to a group with the pencil on its card. A group disappears "
@@ -2219,6 +2618,7 @@ msgstr ""
 "Gemiddelde verzoeksnelheid over het hele opgehaalde venster, niet over de "
 "huidige selectie."
 
+#. Used in the browser
 msgctxt "button"
 msgid "Back"
 msgstr "Terug"
@@ -2559,6 +2959,10 @@ msgstr ""
 "Request coalescing van BasicAuth brengt een timing-orakel voor "
 "gebruikersnaamenumeratie terug"
 
+#. Used in the browser
+msgid "Becomes post-quantum only:"
+msgstr "Wordt alleen post-kwantum:"
+
 msgctxt "heading"
 msgid "Behaviour"
 msgstr "Gedrag"
@@ -2568,6 +2972,10 @@ msgstr "Achter proxy’s - proxy-IP’s uitsluiten"
 
 msgid "Behind proxies - trusted hop depth"
 msgstr "Achter proxy’s - vertrouwde hopdiepte"
+
+#. Used in the browser
+msgid "Being checked…"
+msgstr "Wordt gecontroleerd…"
 
 #. Used in the browser
 msgctxt "colour"
@@ -2634,6 +3042,9 @@ msgstr "Buffering moet een geheel aantal regels zijn, ontvangen: %(buffer)s"
 
 msgid "Build backends"
 msgstr "Backends bouwen"
+
+msgid "Built with Go 1.24 and newer"
+msgstr "Gebouwd met Go 1.24 en nieuwer"
 
 msgid "Built-in authentication"
 msgstr "Ingebouwde authenticatie"
@@ -2704,6 +3115,10 @@ msgctxt "tooltip"
 msgid "Cancel"
 msgstr "Annuleren"
 
+#. Used in the browser
+msgid "Cannot accept older devices here."
+msgstr "Kan hier geen oudere apparaten accepteren."
+
 msgid "Cannot reach agent"
 msgstr "Kan agent niet bereiken"
 
@@ -2739,6 +3154,10 @@ msgstr "Kan de configuratiemap niet lezen"
 
 msgid "Cannot read the config file"
 msgstr "Kan het configuratiebestand niet lezen"
+
+#. Used in the browser
+msgid "Cannot tell"
+msgstr "Niet te zeggen"
 
 #, python-format
 msgid "Cannot write to '%(config_file)s'"
@@ -2901,8 +3320,17 @@ msgstr "Certs"
 msgid "Challenge type"
 msgstr "Challengetype"
 
+#. Used in the browser
+msgid "Change"
+msgstr "Wijzigen"
+
 msgid "Change Password - Traefik Manager"
 msgstr "Wachtwoord wijzigen - Traefik Manager"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Change in {file}"
+msgstr "Wijziging in {file}"
 
 msgid "Change password"
 msgstr "Wachtwoord wijzigen"
@@ -2958,9 +3386,18 @@ msgstr ""
 msgid "Check the LAPI URL and the bouncer key in Settings"
 msgstr "Controleer de LAPI-URL en de bouncersleutel in Instellingen"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Checked on {date}. This list is not complete."
+msgstr "Gecontroleerd op {date}. Deze lijst is niet volledig."
+
 msgctxt "label"
 msgid "Checking"
 msgstr "Controleren"
+
+#. Used in the browser
+msgid "Checking…"
+msgstr "Bezig met controleren…"
 
 #. Used in the browser
 msgctxt "label"
@@ -2985,6 +3422,9 @@ msgstr "Kies load balancer, weighted, mirroring of failover"
 msgid "Choose your views"
 msgstr "Kies je weergaven"
 
+msgid "Chrome and Edge on computers and Android"
+msgstr "Chrome en Edge op computers en Android"
+
 #. Used in the browser
 msgid "Cipher Suites"
 msgstr "Cipher suites"
@@ -3007,6 +3447,10 @@ msgstr "Klassiek"
 #. Used in the browser
 msgid "Classic only"
 msgstr "Alleen klassiek"
+
+#. Used in the browser
+msgid "Clean up"
+msgstr "Opruimen"
 
 #. Used in the browser
 msgctxt "button"
@@ -3182,6 +3626,7 @@ msgstr "Klonen"
 msgid "Clone Route"
 msgstr "Route klonen"
 
+#. Used in the browser
 msgctxt "button"
 msgid "Close"
 msgstr "Sluiten"
@@ -3417,6 +3862,10 @@ msgid "Connection failed: {error}"
 msgstr "Verbinding mislukt: {error}"
 
 #. Used in the browser
+msgid "Connection not known"
+msgstr "Verbinding onbekend"
+
+#. Used in the browser
 msgid "Connection settings saved"
 msgstr "Verbindingsinstellingen opgeslagen"
 
@@ -3433,6 +3882,10 @@ msgid ""
 msgstr ""
 "Time-out van de verbinding - de API-URL is mogelijk niet bereikbaar vanuit "
 "de container"
+
+#. Used in the browser
+msgid "Connections to your backends"
+msgstr "Verbindingen met je backends"
 
 #. Used in the browser
 msgctxt "label"
@@ -3593,6 +4046,10 @@ msgid "Could not load templates"
 msgstr "Sjablonen laden mislukt"
 
 #. Used in the browser
+msgid "Could not load this part"
+msgstr "Dit deel kon niet worden geladen"
+
+#. Used in the browser
 msgid "Could not reach repository"
 msgstr "Repository niet bereikbaar"
 
@@ -3662,6 +4119,18 @@ msgstr "Statische configuratie bijwerken mislukt"
 #, python-format
 msgid "Could not write acme.json: %(error)s"
 msgstr "Kan acme.json niet schrijven: %(error)s"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Counted: {n} encrypted requests since {date}, {share} of them post-quantum."
+msgstr ""
+"Geteld: {n} versleutelde verzoeken sinds {date}, waarvan {share} post-"
+"kwantum."
+
+#. Used in the browser
+msgid "Counting the access log…"
+msgstr "Toegangslog wordt geteld…"
 
 #. Used in the browser
 msgid ""
@@ -4336,6 +4805,10 @@ msgid "Destination"
 msgstr "Bestemming"
 
 #. Used in the browser
+msgid "Details"
+msgstr "Details"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Details"
 msgstr "Details"
@@ -4365,6 +4838,14 @@ msgstr "Apparaat-endpoint"
 
 msgid "Device name"
 msgstr "Apparaatnaam"
+
+#. Used in the browser
+msgid ""
+"Devices on the sites that change can see an error until their old connection "
+"ends."
+msgstr ""
+"Apparaten op de sites die wijzigen kunnen een fout zien tot hun oude "
+"verbinding eindigt."
 
 msgid "Dial timeout"
 msgstr "Verbindingstime-out"
@@ -4587,6 +5068,14 @@ msgstr "Docs"
 msgctxt "tooltip"
 msgid "Documentation"
 msgstr "Documentatie"
+
+#. Used in the browser
+msgid ""
+"Does it take longer? Then close the tabs of other sites behind this Traefik "
+"too. With a wildcard certificate they can share the old connection."
+msgstr ""
+"Duurt het langer? Sluit dan ook de tabbladen van andere sites achter deze "
+"Traefik. Met een wildcardcertificaat kunnen ze de oude verbinding delen."
 
 #. Used in the browser
 msgid "Domain"
@@ -5137,6 +5626,13 @@ msgstr ""
 "Elke blokkade die nog actief is, kwam uit een abonnement in plaats van uit "
 "eigen detectie."
 
+msgid ""
+"Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. "
+"Safari on Mac"
+msgstr ""
+"Elke browser en app op iPhone en iPad, ook Chrome, Edge en Firefox. Safari "
+"op Mac"
+
 #. Used in the browser
 #, python-brace-format
 msgid ""
@@ -5205,6 +5701,21 @@ msgstr ""
 "Elk ingeschakeld kanaal krijgt een eigen kopie van een gebeurtenis, "
 "gefilterd op de categorieën, ernst, samenvatting en stille uren die erop "
 "zijn ingesteld."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Every encrypted request to a route used post-quantum encryption, on {n} day "
+"with traffic."
+msgid_plural ""
+"Every encrypted request to a route used post-quantum encryption, on {n} "
+"different days."
+msgstr[0] ""
+"Elk versleuteld verzoek aan een route gebruikte post-kwantumversleuteling, "
+"op {n} dag met verkeer."
+msgstr[1] ""
+"Elk versleuteld verzoek aan een route gebruikte post-kwantumversleuteling, "
+"op {n} verschillende dagen."
 
 #. Used in the browser
 msgid "Every file provider route is managed here"
@@ -5549,6 +6060,13 @@ msgid "Fetching live data…"
 msgstr "Live gegevens ophalen…"
 
 #. Used in the browser
+#, python-brace-format
+msgid "Fewer than {n} request in the log"
+msgid_plural "Fewer than {n} requests in the log"
+msgstr[0] "Minder dan {n} verzoek in het log"
+msgstr[1] "Minder dan {n} verzoeken in het log"
+
+#. Used in the browser
 msgctxt "label"
 msgid "File"
 msgstr "Bestand"
@@ -5687,6 +6205,18 @@ msgstr "Afronden"
 msgctxt "button"
 msgid "Finish setup"
 msgstr "Instellen afronden"
+
+msgid "Firefox on computers and Android"
+msgstr "Firefox op computers en Android"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"First create a TLS profile named {name} with minimum version TLS 1.2 in TLS "
+"Options. Then add this label to the container:"
+msgstr ""
+"Maak eerst in TLS-opties een TLS-profiel met de naam {name} en minimale "
+"versie TLS 1.2. Voeg daarna dit label toe aan de container:"
 
 msgid "Fit to screen"
 msgstr "Aanpassen aan scherm"
@@ -6015,13 +6545,30 @@ msgstr ""
 "zelf naar deze container routeert."
 
 #. Used in the browser
+msgctxt "button"
+msgid "Go back"
+msgstr "Teruggaan"
+
+#. Used in the browser
 msgid "Go back to the attack evidence, the primary view"
 msgstr "Terug naar het aanvalsbewijs, de hoofdweergave"
+
+#. Used in the browser
+msgid "Go on"
+msgstr "Doorgaan"
+
+#. Used in the browser
+msgid "Go on anyway"
+msgstr "Toch doorgaan"
 
 #. Used in the browser
 #, python-brace-format
 msgid "Go to {sec}"
 msgstr "Ga naar {sec}"
+
+#. Used in the browser
+msgid "Going back…"
+msgstr "Bezig met teruggaan…"
 
 #. Used in the browser
 msgid "Gone"
@@ -6289,6 +6836,10 @@ msgid "Hostname"
 msgstr "Hostnaam"
 
 #. Used in the browser
+msgid "Hosts with two TLS profiles"
+msgstr "Hosts met twee TLS-profielen"
+
+#. Used in the browser
 msgid "Hourly"
 msgstr "Elk uur"
 
@@ -6321,6 +6872,10 @@ msgstr ""
 "Hoe Traefik deze container vanuit het netwerk bereikt. Normaal de naam van "
 "de compose-service en de poort."
 
+#. Used in the browser
+msgid "How do I undo this without Traefik Manager?"
+msgstr "Hoe maak ik dit ongedaan zonder Traefik Manager?"
+
 #, python-format
 msgid ""
 "How many of the most recent alerts to read, 0 to 100000. Blank uses "
@@ -6338,6 +6893,10 @@ msgstr "HttpOnly"
 #. Used in the browser
 msgid "I am a teapot"
 msgstr "Ik ben een theepot"
+
+#. Used in the browser
+msgid "I need more time (5 minutes)"
+msgstr "Ik heb meer tijd nodig (5 minuten)"
 
 #. Used in the browser
 msgid "I understand"
@@ -6397,6 +6956,14 @@ msgstr ""
 "moet de lijst het echte client-IP uit %(x_forwarded_for)s lezen in plaats "
 "van het verbindings-IP van de proxy - anders lijkt elk verzoek van de proxy "
 "te komen."
+
+#. Used in the browser
+msgid ""
+"If you go on, older devices may not reach them. Traefik Manager still goes "
+"back by itself when you do not answer."
+msgstr ""
+"Als je doorgaat, bereiken oudere apparaten ze misschien niet. Traefik "
+"Manager gaat nog steeds vanzelf terug als je niet antwoordt."
 
 msgid ""
 "If you run CrowdSec, Traefik Manager can read its local API and show who is "
@@ -6662,6 +7229,10 @@ msgstr "Ongeldige traefik_api_url - moet beginnen met http:// of https://"
 msgid "Invalid type"
 msgstr "Ongeldig type"
 
+#, python-format
+msgid "Invalid value for %(field)s"
+msgstr "Ongeldige waarde voor %(field)s"
+
 msgid "Issued by a resolver that is gone from the static config"
 msgstr ""
 "Uitgegeven door een resolver die niet meer in de statische configuratie staat"
@@ -6671,6 +7242,48 @@ msgstr "Common Name van uitgever"
 
 msgid "It adopts an existing install"
 msgstr "Het neemt een bestaande installatie over"
+
+#. Used in the browser
+msgid "It already offers it to every client by default."
+msgstr "Het biedt dit standaard al aan elke client aan."
+
+#. Used in the browser
+msgid "It also accepts older encryption."
+msgstr "Hij accepteert ook oudere versleuteling."
+
+#. Used in the browser
+msgid "It cannot be switched on here."
+msgstr "Het kan hier niet worden ingeschakeld."
+
+msgid "It cannot be tested, because Traefik asks for a client certificate"
+msgstr ""
+"Het kan niet worden getest, omdat Traefik om een clientcertificaat vraagt"
+
+msgid ""
+"It could not be tested, Traefik Manager got no connection to this address"
+msgstr ""
+"Het kon niet worden getest, Traefik Manager kreeg geen verbinding met dit "
+"adres"
+
+#, python-format
+msgid "It could not be tested, the answer was HTTP %(status)s"
+msgstr "Het kon niet worden getest, het antwoord was HTTP %(status)s"
+
+#. Used in the browser
+msgid ""
+"It could not go back completely, because somebody changed the config files "
+"meanwhile. Look at the sites and press Change, or turn it off."
+msgstr ""
+"Het kon niet helemaal terug, omdat iemand intussen de configuratiebestanden "
+"heeft gewijzigd. Bekijk de sites en druk op Wijzigen, of schakel het uit."
+
+#. Used in the browser
+msgid "It does not offer it to clients."
+msgstr "Het biedt dit niet aan clients aan."
+
+#. Used in the browser
+msgid "It does not write the key exchange to the access log."
+msgstr "Het schrijft de sleuteluitwisseling niet naar het toegangslog."
 
 #. Used in the browser
 #, python-brace-format
@@ -6687,8 +7300,64 @@ msgstr ""
 "Het wordt ook uit {names} verwijderd, dat wordt verwijderd als er niets meer "
 "in zit."
 
+#, python-format
+msgid ""
+"It is not certain that Traefik reads %(file)s, which holds the TLS profile "
+"default. Move the profile to a file with one of your routes"
+msgstr ""
+"Het is niet zeker dat Traefik %(file)s leest, waarin het TLS-profiel default "
+"staat. Verplaats het profiel naar een bestand met een van je routes"
+
+#, python-format
+msgid ""
+"It is not certain that Traefik reads the file with the TLS profile %(name)s"
+msgstr ""
+"Het is niet zeker dat Traefik het bestand met het TLS-profiel %(name)s leest"
+
+msgid ""
+"It is not certain that you can still reach Traefik Manager afterwards. "
+"Confirm that you know the way back"
+msgstr ""
+"Het is niet zeker dat je Traefik Manager daarna nog bereikt. Bevestig dat je "
+"de weg terug kent"
+
+#. Used in the browser
+msgid ""
+"It is not known which sites an older device uses. Add those you use with one."
+msgstr ""
+"Het is niet bekend welke sites een ouder apparaat gebruikt. Voeg de sites "
+"toe die je met zo'n apparaat gebruikt."
+
+#. Used in the browser
+msgid "It is on. Does everything work?"
+msgstr "Het staat aan. Werkt alles?"
+
 msgid "It will not be shown again."
 msgstr "Deze wordt niet opnieuw getoond."
+
+#. Used in the browser
+msgid "It writes the key exchange to the access log."
+msgstr "Het schrijft de sleuteluitwisseling naar het toegangslog."
+
+#. Used in the browser
+msgid "Its address does not offer post-quantum encryption."
+msgstr "Het adres biedt geen post-kwantumversleuteling."
+
+#. Used in the browser
+msgid ""
+"Its address no longer offers post-quantum encryption, so Traefik Manager "
+"does not send its key."
+msgstr ""
+"Het adres biedt geen post-kwantumversleuteling meer, dus Traefik Manager "
+"verstuurt de sleutel niet."
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption now"
+msgstr "De sleutel wordt nu alleen via post-kwantumversleuteling verstuurd"
+
+#. Used in the browser
+msgid "Its key is only sent over post-quantum encryption."
+msgstr "De sleutel wordt alleen via post-kwantumversleuteling verstuurd."
 
 #. Used in the browser
 msgid "Jump to the decisions view filtered to this source"
@@ -6706,6 +7375,10 @@ msgstr "Behouden (standaard)"
 #. Used in the browser
 msgid "Keep - allow aliased headers"
 msgstr "Behouden - aliasheaders toestaan"
+
+#. Used in the browser
+msgid "Keep it"
+msgstr "Behouden"
 
 msgid "Keep last N backups per file"
 msgstr "Laatste N back-ups per bestand bewaren"
@@ -6838,6 +7511,11 @@ msgstr "Laatst gezien"
 
 #. Used in the browser
 #, python-brace-format
+msgid "Last seen {date}."
+msgstr "Laatst gezien op {date}."
+
+#. Used in the browser
+#, python-brace-format
 msgid "Last used {date}"
 msgstr "Laatst gebruikt {date}"
 
@@ -6895,6 +7573,10 @@ msgid "Leave empty if not required"
 msgstr "Leeg laten als niet vereist"
 
 #. Used in the browser
+msgid "Leave it off"
+msgstr "Uitgeschakeld laten"
+
+#. Used in the browser
 msgid "Leave the URL blank to skip"
 msgstr "Laat de URL leeg om over te slaan"
 
@@ -6905,6 +7587,13 @@ msgstr "Laat de velden leeg om over te slaan"
 #. Used in the browser
 msgid "Leave the hostname blank to skip"
 msgstr "Laat de hostnaam leeg om over te slaan"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Left out: {n} request from bots and scanners."
+msgid_plural "Left out: {n} requests from bots and scanners."
+msgstr[0] "Niet meegeteld: {n} verzoek van bots en scanners."
+msgstr[1] "Niet meegeteld: {n} verzoeken van bots en scanners."
 
 #. Used in the browser
 msgid "Length Required"
@@ -7149,6 +7838,13 @@ msgid "Logs"
 msgstr "Logs"
 
 #. Used in the browser
+msgid "Look again"
+msgstr "Opnieuw bekijken"
+
+msgid "Look at the change first, then confirm it"
+msgstr "Bekijk eerst de wijziging en bevestig die dan"
+
+#. Used in the browser
 msgctxt "ip"
 msgid "Loopback"
 msgstr "Loopback"
@@ -7277,6 +7973,10 @@ msgstr "Max: standaard"
 
 msgid "Maximum of 10 API keys reached"
 msgstr "Maximum van 10 API-sleutels bereikt"
+
+#. Used in the browser
+msgid "May be your sign-in page"
+msgstr "Misschien je inlogpagina"
 
 #. Used in the browser
 msgctxt "group"
@@ -7467,6 +8167,9 @@ msgstr "Module"
 msgctxt "group"
 msgid "Monitoring"
 msgstr "Monitoring"
+
+msgid "Monitoring services"
+msgstr "Monitoringdiensten"
 
 #. Used in the browser
 msgctxt "tooltip"
@@ -7716,6 +8419,11 @@ msgstr "Voor nieuwe entrypoints moet de poort open staan op je systeem"
 msgid "New entrypoints require additional steps after saving"
 msgstr "Nieuwe entrypoints vereisen extra stappen na het opslaan"
 
+#. Used in the browser
+#, python-brace-format
+msgid "New errors: {names}"
+msgstr "Nieuwe fouten: {names}"
+
 msgid "New group name…"
 msgstr "Nieuwe groepsnaam…"
 
@@ -7744,6 +8452,10 @@ msgstr ""
 #. Used in the browser
 msgid "New password must be at least 8 characters."
 msgstr "Het nieuwe wachtwoord moet minstens 8 tekens hebben."
+
+#. Used in the browser
+msgid "Next"
+msgstr "Volgende"
 
 msgid "Next server"
 msgstr "Volgende server"
@@ -7830,8 +8542,16 @@ msgid "No TLS"
 msgstr "Geen TLS"
 
 #. Used in the browser
+msgid "No TLS on this route."
+msgstr "Geen TLS op deze route."
+
+#. Used in the browser
 msgid "No TLS profiles defined."
 msgstr "Geen TLS-profielen gedefinieerd."
+
+#. Used in the browser
+msgid "No TLS request for this route in this period."
+msgstr "Geen TLS-verzoek voor deze route in deze periode."
 
 #. Used in the browser
 msgid "No TLS request in this window."
@@ -7863,6 +8583,11 @@ msgstr "Geen ZooKeeper-routes gevonden"
 msgid "No access log format matched this line"
 msgstr "Geen toegangslogformaat herkende deze regel"
 
+msgid "No access log was found, so nobody knows which clients connect"
+msgstr ""
+"Er is geen toegangslog gevonden, dus niemand weet welke clients verbinding "
+"maken"
+
 #. Used in the browser
 msgid ""
 "No active decision for this source right now. The ban has probably expired"
@@ -7877,6 +8602,10 @@ msgstr "Geen actieve sleutels"
 #. Used in the browser
 msgid "No agents configured"
 msgstr "Geen agents geconfigureerd"
+
+#. Used in the browser
+msgid "No answer. Look again to see whether it was saved"
+msgstr "Geen antwoord. Kijk opnieuw of het is opgeslagen"
 
 msgid "No authentication is active"
 msgstr "Er is geen authenticatie actief"
@@ -8064,6 +8793,10 @@ msgstr ""
 "zijn onvolledig."
 
 #. Used in the browser
+msgid "No older device seen"
+msgstr "Geen ouder apparaat gezien"
+
+#. Used in the browser
 msgid "No one has tripped a scenario"
 msgstr "Niemand heeft een scenario geactiveerd"
 
@@ -8095,9 +8828,14 @@ msgid "No plugins match your search"
 msgstr "Geen plug-ins komen overeen met je zoekopdracht"
 
 #. Used in the browser
-msgid "No post-quantum key exchange. Traefik 3.8.1+ logs a warning for it."
+msgid "No post-quantum key exchange."
+msgstr "Geen post-kwantum-sleuteluitwisseling."
+
+#. Used in the browser
+#, python-brace-format
+msgid "No post-quantum key exchange. Traefik {version} logs a warning for it."
 msgstr ""
-"Geen post-kwantum-sleuteluitwisseling. Traefik 3.8.1+ logt daar een "
+"Geen post-kwantum-sleuteluitwisseling. Traefik {version} logt daar een "
 "waarschuwing voor."
 
 msgid "No provider URL"
@@ -8114,6 +8852,10 @@ msgstr "Geen repository geconfigureerd"
 
 msgid "No repository configured on the Host"
 msgstr "Geen repository geconfigureerd op de Host"
+
+#. Used in the browser
+msgid "No request in the access log yet."
+msgstr "Nog geen verzoek in het toegangslog."
 
 #. Used in the browser
 msgid "No request took between 100ms and 500ms"
@@ -8160,6 +8902,10 @@ msgid "No route currently reports status {apiStatusFilter}."
 msgstr "Geen route meldt momenteel status {apiStatusFilter}."
 
 #. Used in the browser
+msgid "No route has a new error"
+msgstr "Geen enkele route heeft een nieuwe fout"
+
+#. Used in the browser
 msgid ""
 "No routes are managed here and the Traefik API reported none. Add one from "
 "the Routes tab, or point traefik-manager at a config file that already has "
@@ -8204,6 +8950,14 @@ msgstr "Geen services komen overeen met het filter"
 msgid "No settings match your search"
 msgstr "Geen instellingen komen overeen met je zoekopdracht"
 
+#. Used in the browser
+msgid "No site accepts older devices."
+msgstr "Geen enkele site accepteert oudere apparaten."
+
+#. Used in the browser
+msgid "No site is post-quantum only."
+msgstr "Geen enkele site is alleen post-kwantum."
+
 msgid "No static config entries match your search"
 msgstr ""
 "Geen items in de statische configuratie komen overeen met je zoekopdracht"
@@ -8226,6 +8980,64 @@ msgctxt "option"
 msgid "NoClientCert"
 msgstr "NoClientCert"
 
+#. Used in the browser
+msgid "Nobody can say yet who would be locked out:"
+msgstr "Niemand kan nog zeggen wie er zou worden buitengesloten:"
+
+msgid ""
+"Nobody confirmed post-quantum only, but Traefik Manager could not go back "
+"yet. It tries again"
+msgstr ""
+"Niemand heeft Alleen post-kwantum bevestigd, maar Traefik Manager kon nog "
+"niet terug. Het probeert het opnieuw"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The same devices can connect as before"
+msgstr ""
+"Niemand heeft Alleen post-kwantum bevestigd, dus Traefik Manager ging "
+"vanzelf terug. Dezelfde apparaten kunnen verbinden als voorheen"
+
+msgid ""
+"Nobody confirmed post-quantum only, so Traefik Manager went back by itself. "
+"The sites are as before, but Traefik Manager now accepts older devices"
+msgstr ""
+"Niemand heeft Alleen post-kwantum bevestigd, dus Traefik Manager ging "
+"vanzelf terug. De sites zijn als voorheen, maar Traefik Manager accepteert "
+"nu oudere apparaten"
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, but Traefik Manager could not go back yet. It tries again "
+"every few seconds."
+msgstr ""
+"Niemand heeft bevestigd, maar Traefik Manager kon nog niet terug. Het "
+"probeert het om de paar seconden opnieuw."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so Traefik Manager went back by itself. The same devices "
+"can connect as before."
+msgstr ""
+"Niemand heeft bevestigd, dus Traefik Manager ging vanzelf terug. Dezelfde "
+"apparaten kunnen verbinden als voorheen."
+
+#. Used in the browser
+msgid ""
+"Nobody confirmed, so the sites are as before. Traefik Manager now accepts "
+"older devices."
+msgstr ""
+"Niemand heeft bevestigd, dus de sites zijn als voorheen. Traefik Manager "
+"accepteert nu oudere apparaten."
+
+#, python-format
+msgid "Nobody used these routes on a further entry point yet: %(names)s"
+msgstr ""
+"Niemand heeft deze routes nog op een ander entrypoint gebruikt: %(names)s"
+
+msgid "Nobody, or hardly anybody, used these routes yet"
+msgstr "Nog niemand, of bijna niemand, heeft deze routes gebruikt"
+
 msgctxt "button"
 msgid "None"
 msgstr "Geen"
@@ -8241,6 +9053,10 @@ msgstr "Geen (standaard)"
 #. Used in the browser
 msgid "None (external / custom cert)"
 msgstr "Geen (extern / eigen certificaat)"
+
+#. Used in the browser
+msgid "None of them matches."
+msgstr "Geen daarvan komt overeen."
 
 msgctxt "contrast"
 msgid "Normal"
@@ -8263,6 +9079,14 @@ msgid "Not Modified"
 msgstr "Niet gewijzigd"
 
 #. Used in the browser
+msgid "Not TLS"
+msgstr "Geen TLS"
+
+#. Used in the browser
+msgid "Not accepted"
+msgstr "Niet geaccepteerd"
+
+#. Used in the browser
 msgid "Not allowed. Your session may have expired."
 msgstr "Niet toegestaan. Je sessie is mogelijk verlopen."
 
@@ -8280,12 +9104,43 @@ msgstr "Niet geauthenticeerd"
 msgid "Not downloaded"
 msgstr "Niet gedownload"
 
+#. Used in the browser
+msgid ""
+"Not finished. All sites accept older devices until you go on. Without an "
+"answer, Traefik Manager goes back by itself."
+msgstr ""
+"Niet klaar. Alle sites accepteren oudere apparaten tot je doorgaat. Zonder "
+"antwoord gaat Traefik Manager vanzelf terug."
+
+#. Used in the browser
+msgid ""
+"Not finished. The sites that accept older devices are ready, and nothing is "
+"post-quantum only yet."
+msgstr ""
+"Niet klaar. De sites die oudere apparaten accepteren zijn voorbereid, en er "
+"is nog niets alleen post-kwantum."
+
+#. Used in the browser
+msgid "Not finished. Without an answer, Traefik Manager goes back by itself."
+msgstr "Niet klaar. Zonder antwoord gaat Traefik Manager vanzelf terug."
+
 msgid "Not found"
 msgstr "Niet gevonden"
+
+#. Used in the browser
+msgid "Not in the config files"
+msgstr "Niet in de configuratiebestanden"
 
 #, python-format
 msgid "Not installed with %(tm)s? %(it_adopts_an)s."
 msgstr "Niet geïnstalleerd met %(tm)s? %(it_adopts_an)s."
+
+#. Used in the browser
+msgid "Not known yet either:"
+msgstr "Ook nog niet bekend:"
+
+msgid "Not known. Expect them to be refused"
+msgstr "Niet bekend. Ga ervan uit dat ze worden geweigerd"
 
 #. Used in the browser
 msgid "Not permitted to read alerts"
@@ -8299,6 +9154,10 @@ msgstr "Niet gepusht: %(reasons)s"
 msgid "Not reachable yet - check the URL, the port and any firewall."
 msgstr ""
 "Nog niet bereikbaar - controleer de URL, de poort en een eventuele firewall."
+
+#. Used in the browser
+msgid "Not ready"
+msgstr "Niet klaar"
 
 #. Used in the browser
 msgid "Not referenced by any route"
@@ -8319,6 +9178,13 @@ msgid "Not served, the route is disabled"
 msgstr "Niet geserveerd, de route is uitgeschakeld"
 
 #. Used in the browser
+msgid "Not written to the access log"
+msgstr "Niet naar het toegangslog geschreven"
+
+msgid "Not yet. Planned for January 2027 on Android 12 and newer"
+msgstr "Nog niet. Gepland voor januari 2027 op Android 12 en nieuwer"
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Nothing came back from {v1_decisions}, so this list is unknown rather than "
@@ -8330,13 +9196,25 @@ msgstr ""
 "weigert daar het machinetoken.{value}"
 
 #. Used in the browser
+msgid "Nothing changes. It is like this already."
+msgstr "Er wijzigt niets. Het is al zo."
+
+#. Used in the browser
 msgid "Nothing configured"
 msgstr "Niets geconfigureerd"
+
+#. Used in the browser
+msgid "Nothing could be counted."
+msgstr "Er kon niets worden geteld."
 
 #. Used in the browser
 #, python-brace-format
 msgid "Nothing from {sdScope}"
 msgstr "Niets van {sdScope}"
+
+#. Used in the browser
+msgid "Nothing has to be written."
+msgstr "Er hoeft niets te worden geschreven."
 
 #. Used in the browser
 #, python-brace-format
@@ -8351,6 +9229,14 @@ msgstr "Niets geblokkeerd"
 msgid "Nothing is hidden. Use the pencil on a card to hide it."
 msgstr ""
 "Niets is verborgen. Gebruik het potlood op een kaart om die te verbergen."
+
+#. Used in the browser
+msgid ""
+"Nothing is post-quantum only yet. These addresses did not pass the test with "
+"an older device:"
+msgstr ""
+"Er is nog niets alleen post-kwantum. Deze adressen zijn niet geslaagd voor "
+"de test met een ouder apparaat:"
 
 msgid ""
 "Nothing leaves the container. No account, no telemetry, no outbound calls "
@@ -8380,6 +9266,10 @@ msgstr ""
 #. Used in the browser
 msgid "Nothing on this row was ever stopped"
 msgstr "Niets in deze rij is ooit tegengehouden"
+
+#. Used in the browser
+msgid "Nothing speaks against it, except:"
+msgstr "Niets spreekt ertegen, behalve:"
 
 #. Used in the browser
 msgid "Nothing to flag"
@@ -8533,6 +9423,11 @@ msgctxt "button"
 msgid "Off"
 msgstr "Uit"
 
+#. Used in the browser
+msgctxt "state"
+msgid "Off"
+msgstr "Uit"
+
 msgid ""
 "Off by default. Only needed when the provider URL uses https, but the "
 "provider itself names http addresses. The client secret is then sent "
@@ -8566,6 +9461,18 @@ msgstr ""
 
 #. Used in the browser
 msgid ""
+"Older devices can then not open Traefik Manager any more. The way back "
+"without it is the file on the server."
+msgstr ""
+"Oudere apparaten kunnen Traefik Manager dan niet meer openen. De weg terug "
+"zonder Traefik Manager is het bestand op de server."
+
+#. Used in the browser
+msgid "Older lines were not read."
+msgstr "Oudere regels zijn niet gelezen."
+
+#. Used in the browser
+msgid ""
 "Oldest line to newest line in the fetched window. Filters do not change it, "
 "and earlier requests are not in the fetched tail."
 msgstr ""
@@ -8590,6 +9497,20 @@ msgctxt "colour"
 msgid "Olive"
 msgstr "Olijf"
 
+#. Used in the browser
+msgctxt "state"
+msgid "On"
+msgstr "Aan"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"On the server, open {file} {folder}. Remove {one} and {two} from the profile "
+"{name} and save. Traefik takes that without a restart."
+msgstr ""
+"Open op de server {file} {folder}. Verwijder {one} en {two} uit het profiel "
+"{name} en sla op. Traefik neemt dat over zonder herstart."
+
 msgid ""
 "One command on the remote host. It asks whether you want Docker, Docker with "
 "Traefik, or a systemd binary, then installs and starts the agent. Traefik "
@@ -8598,6 +9519,10 @@ msgstr ""
 "Eén opdracht op de externe host. Die vraagt of je Docker, Docker met Traefik "
 "of een systemd-binary wilt, en installeert en start daarna de agent. Traefik "
 "Manager maakt de sleutel voor je aan."
+
+#. Used in the browser
+msgid "One moment…"
+msgstr "Een ogenblik…"
 
 #. Used in the browser
 msgid ""
@@ -8662,6 +9587,13 @@ msgid ""
 msgstr ""
 "Alleen TLS 1.3 met een post-kwantum-sleuteluitwisseling. Clients of backends "
 "zonder dit worden geweigerd."
+
+#. Used in the browser
+msgid "Only Traefik Manager also accepts older devices."
+msgstr "Alleen Traefik Manager accepteert ook oudere apparaten."
+
+msgid "Only after it is switched on by hand"
+msgstr "Pas nadat het met de hand is ingeschakeld"
 
 #. Used in the browser
 msgid "Only change this while migrating rules written for Traefik v2."
@@ -8761,6 +9693,14 @@ msgstr ""
 "Zet dit alleen aan als elk account bij je provider volledige "
 "beheerderstoegang mag hebben."
 
+#. Used in the browser
+msgid ""
+"Only visitors are checked here. The connections from Traefik to your apps "
+"have settings of their own and stay as they are."
+msgstr ""
+"Hier worden alleen bezoekers gecontroleerd. De verbindingen van Traefik met "
+"je apps hebben eigen instellingen en blijven zoals ze zijn."
+
 msgid ""
 "Only weighted, mirroring, failover and highestRandomWeight services can be "
 "managed here"
@@ -8784,6 +9724,10 @@ msgstr "Routes openen"
 #. Used in the browser
 msgid "Open Settings, System Monitoring, CrowdSec"
 msgstr "Instellingen, Systeembewaking, CrowdSec openen"
+
+#. Used in the browser
+msgid "Open a few of your sites, also on your phone or TV."
+msgstr "Open een paar van je sites, ook op je telefoon of tv."
 
 #. Used in the browser
 msgid "Open middleware"
@@ -8823,6 +9767,10 @@ msgstr ""
 "Open het tabblad Statische configuratie om het accessLog-blok te wijzigen"
 
 #. Used in the browser
+msgid "Open the check in the TLS Options tab"
+msgstr "De controle openen op het tabblad TLS-opties"
+
+#. Used in the browser
 msgid ""
 "Open the decision form with this address filled in. Type, duration and "
 "reason stay yours to pick"
@@ -8834,6 +9782,10 @@ msgstr ""
 msgid "Open the decisions view, the secondary table behind the alert stream"
 msgstr ""
 "De decisions-weergave openen, de secundaire tabel achter de alertstroom"
+
+#. Used in the browser
+msgid "Open them once with every device you use there."
+msgstr "Open ze één keer met elk apparaat dat je daar gebruikt."
 
 #. Used in the browser
 msgid "Open this route"
@@ -9381,8 +10333,57 @@ msgstr ""
 "geaccepteerd."
 
 #. Used in the browser
+#, python-brace-format
+msgid "Post-quantum names Traefik {version} accepts: {names}"
+msgstr "Post-kwantumnamen die Traefik {version} accepteert: {names}"
+
+#. Used in the browser
 msgid "Post-quantum only"
 msgstr "Alleen post-kwantum"
+
+msgid ""
+"Post-quantum only could not go back completely, because somebody changed the "
+"config files meanwhile. Look at it in TLS Options"
+msgstr ""
+"Alleen post-kwantum kon niet helemaal terug, omdat iemand intussen de "
+"configuratiebestanden heeft gewijzigd. Bekijk het in TLS-opties"
+
+#, python-format
+msgid ""
+"Post-quantum only is off. Some sites did not get their own TLS profile back. "
+"%(sites)s"
+msgstr ""
+"Alleen post-kwantum is uit. Sommige sites kregen hun eigen TLS-profiel niet "
+"terug. %(sites)s"
+
+#. Used in the browser
+msgid "Post-quantum only is on and waits for your answer"
+msgstr "Alleen post-kwantum staat aan en wacht op je antwoord"
+
+msgid ""
+"Post-quantum only needs an HTTPS address. Traefik Manager cannot judge the "
+"network below an HTTP address"
+msgstr ""
+"Alleen post-kwantum heeft een HTTPS-adres nodig. Traefik Manager kan het "
+"netwerk onder een HTTP-adres niet beoordelen"
+
+msgid "Post-quantum only was confirmed"
+msgstr "Alleen post-kwantum is bevestigd"
+
+msgid "Post-quantum only was turned off"
+msgstr "Alleen post-kwantum is uitgeschakeld"
+
+msgid "Post-quantum only went back. The same devices can connect as before"
+msgstr ""
+"Alleen post-kwantum ging terug. Dezelfde apparaten kunnen verbinden als "
+"voorheen"
+
+msgid ""
+"Post-quantum only went back. The sites are as before, but Traefik Manager "
+"now accepts older devices"
+msgstr ""
+"Alleen post-kwantum ging terug. De sites zijn als voorheen, maar Traefik "
+"Manager accepteert nu oudere apparaten"
 
 #. Used in the browser
 msgid "Post-quantum preferred"
@@ -9414,6 +10415,10 @@ msgstr "Prefixen %(one_per_line)s"
 msgctxt "label"
 msgid "Preload"
 msgstr "Preload"
+
+#. Used in the browser
+msgid "Prepare the sites that accept older devices"
+msgstr "De sites voorbereiden die oudere apparaten accepteren"
 
 #. Used in the browser
 msgid ""
@@ -9484,6 +10489,9 @@ msgstr "Profielnaam is verplicht"
 
 msgid "Profile not found"
 msgstr "Profiel niet gevonden"
+
+msgid "Programs written in Go"
+msgstr "Programma's geschreven in Go"
 
 #. Used in the browser
 #, python-brace-format
@@ -9829,6 +10837,10 @@ msgstr "Klaar"
 msgid "Ready - {date}"
 msgstr "Klaar - {date}"
 
+#. Used in the browser
+msgid "Ready to switch on?"
+msgstr "Klaar om in te schakelen?"
+
 #, python-format
 msgid "Realm %(optional)s"
 msgstr "Realm %(optional)s"
@@ -9907,6 +10919,11 @@ msgstr "Vernieuwen"
 msgctxt "tooltip"
 msgid "Refresh"
 msgstr "Vernieuwen"
+
+#. Used in the browser
+msgctxt "label"
+msgid "Refused"
+msgstr "Geweigerd"
 
 msgctxt "setting"
 msgid "Regex"
@@ -10044,6 +11061,11 @@ msgid "Remove and delete"
 msgstr "Loskoppelen en verwijderen"
 
 #. Used in the browser
+msgctxt "button"
+msgid "Remove anyway"
+msgstr "Toch verwijderen"
+
+#. Used in the browser
 msgid "Remove backend"
 msgstr "Backend verwijderen"
 
@@ -10094,6 +11116,10 @@ msgstr "Verwijderen uit acme.json"
 #, python-brace-format
 msgid "Remove plugin \"{name}\"?"
 msgstr "Plug-in “{name}” verwijderen?"
+
+#. Used in the browser
+msgid "Remove the profiles"
+msgstr "De profielen verwijderen"
 
 #. Used in the browser
 msgid "Remove the saved CrowdSec LAPI URL and API key?"
@@ -10602,6 +11628,10 @@ msgctxt "label"
 msgid "Rotated"
 msgstr "Geroteerd"
 
+#. Used in the browser
+msgid "Rotated files are not counted."
+msgstr "Geroteerde bestanden tellen niet mee."
+
 #, python-format
 msgid "Rotation %(yaml_key)s must be a whole number, got %(value)s"
 msgstr "Rotatie %(yaml_key)s moet een geheel getal zijn, maar is %(value)s"
@@ -10912,6 +11942,15 @@ msgstr ""
 msgid "Routes grouped by category with app icons and per-card editing"
 msgstr "Routes gegroepeerd per categorie, met app-iconen en bewerken per kaart"
 
+#, python-format
+msgid ""
+"Routes on one host use different TLS profiles, so Traefik uses the profile "
+"default for all of them: %(hosts)s. Give them the same profile first"
+msgstr ""
+"Routes op één host gebruiken verschillende TLS-profielen, dus gebruikt "
+"Traefik voor allemaal het profiel default: %(hosts)s. Geef ze eerst "
+"hetzelfde profiel"
+
 #. Used in the browser
 msgid "Routes sourced from an HTTP endpoint will appear here"
 msgstr "Routes uit een HTTP-endpoint verschijnen hier"
@@ -10931,6 +11970,22 @@ msgstr "Routes opgeslagen in ZooKeeper verschijnen hier"
 #. Used in the browser
 msgid "Routes stored in etcd will appear here"
 msgstr "Routes opgeslagen in etcd verschijnen hier"
+
+#. Used in the browser
+msgid "Routes the check cannot see"
+msgstr "Routes die de controle niet kan zien"
+
+#, python-format
+msgid ""
+"Routes use the TLS profile %(name)s, but Traefik Manager does not see the "
+"file it is in"
+msgstr ""
+"Routes gebruiken het TLS-profiel %(name)s, maar Traefik Manager ziet het "
+"bestand niet waarin het staat"
+
+#. Used in the browser
+msgid "Routes with clients that would be locked out"
+msgstr "Routes met clients die zouden worden buitengesloten"
 
 msgid "Routes, middlewares, services"
 msgstr "Routes, middlewares, services"
@@ -11133,6 +12188,10 @@ msgstr "Opslaan mislukt: {error}"
 msgid "Save route"
 msgstr "Route opslaan"
 
+#. Used in the browser
+msgid "Save the change?"
+msgstr "De wijziging opslaan?"
+
 msgid "Save this API key - it will not be shown again."
 msgstr "Bewaar deze API-sleutel - hij wordt niet opnieuw getoond."
 
@@ -11165,6 +12224,18 @@ msgstr ""
 "Systeem volgen gebruikt de taal die je browser vraagt, en Engels als Traefik "
 "Manager die taal niet heeft. Wordt ook ingesteld met de taalknop in de "
 "navigatiebalk."
+
+#. Used in the browser
+msgid "Saved."
+msgstr "Opgeslagen."
+
+#. Used in the browser
+msgid ""
+"Saved. If a device has trouble later, press Change and let its site accept "
+"older devices."
+msgstr ""
+"Opgeslagen. Als een apparaat later problemen heeft, druk je op Wijzigen en "
+"laat je de site ervan oudere apparaten accepteren."
 
 #. Used in the browser
 msgid "Saved. Traefik is still running the previous config."
@@ -11228,6 +12299,9 @@ msgstr "Elke kaart beperken tot {p}"
 msgid "Scopes %(one_per_line)s"
 msgstr "Scopes %(one_per_line)s"
 
+msgid "Script or program"
+msgstr "Script of programma"
+
 #. Used in the browser
 msgid "Scroll left"
 msgstr "Naar links scrollen"
@@ -11276,6 +12350,10 @@ msgstr "Certificaten zoeken…"
 
 msgid "Search docker routes…"
 msgstr "Docker-routes zoeken…"
+
+#, python-format
+msgid "Search engines would no longer reach: %(names)s"
+msgstr "Zoekmachines zouden dit niet meer bereiken: %(names)s"
 
 msgid "Search entrypoints, resolvers, plugins…"
 msgstr "Entrypoints, resolvers, plug-ins zoeken…"
@@ -11338,6 +12416,23 @@ msgid ""
 msgstr ""
 "Precies één keer gezien. Vooral opportunistische scanners die de hele "
 "adresruimte aflopen"
+
+#. Used in the browser
+msgid "Seen in traffic: no post-quantum"
+msgstr "Gezien in het verkeer: geen post-kwantum"
+
+#. Used in the browser
+msgid "Seen in traffic: post-quantum"
+msgstr "Gezien in het verkeer: post-kwantum"
+
+#. Used in the browser
+msgid "Seen in traffic: unknown"
+msgstr "Gezien in het verkeer: onbekend"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Seen in traffic: {share} post-quantum"
+msgstr "Gezien in het verkeer: {share} post-kwantum"
 
 #. Used in the browser
 msgid "Select a config file for this middleware"
@@ -11654,6 +12749,10 @@ msgstr "Stel er een in bij bewerken"
 msgid "Set password"
 msgstr "Wachtwoord instellen"
 
+#. Used in the browser
+msgid "Set up"
+msgstr "Instellen"
+
 msgid "Set your password"
 msgstr "Stel je wachtwoord in"
 
@@ -11751,6 +12850,22 @@ msgstr "Meerdere middlewares heten {name}. Kies er een uit de lijst."
 #, python-brace-format
 msgid "Several routes are called {name}. Pick one from the list."
 msgstr "Meerdere routes heten {name}. Kies er een uit de lijst."
+
+#. Used in the browser
+msgid ""
+"Several routes have this name and provider. The log cannot tell them apart."
+msgstr ""
+"Meerdere routes hebben deze naam en provider. Het log kan ze niet "
+"onderscheiden."
+
+#, python-format
+msgid ""
+"Several routes on %(host)s use different TLS profiles, so Traefik uses the "
+"profile default for all of them. A profile of its own would not work"
+msgstr ""
+"Meerdere routes op %(host)s gebruiken verschillende TLS-profielen, dus "
+"gebruikt Traefik voor allemaal het profiel default. Een eigen profiel zou "
+"niet werken"
 
 #. Used in the browser
 msgctxt "column"
@@ -12094,6 +13209,16 @@ msgid "Socket peer"
 msgstr "Socketpeer"
 
 #. Used in the browser
+msgid "Some sites are post-quantum only. Refused devices are not in the log."
+msgstr ""
+"Sommige sites zijn alleen post-kwantum. Geweigerde apparaten staan niet in "
+"het log."
+
+#. Used in the browser
+msgid "Something has to change first:"
+msgstr "Eerst moet er iets veranderen:"
+
+#. Used in the browser
 msgid "Source"
 msgstr "Bron"
 
@@ -12395,8 +13520,20 @@ msgid "Surface held"
 msgstr "Verdediging houdt stand"
 
 #. Used in the browser
+msgid "Switch on"
+msgstr "Inschakelen"
+
+#. Used in the browser
 msgid "Switch server"
 msgstr "Server wisselen"
+
+#. Used in the browser
+msgid "Switch the other sites"
+msgstr "De andere sites omzetten"
+
+#. Used in the browser
+msgid "Switched off, so Traefik does not serve it."
+msgstr "Uitgeschakeld, dus Traefik bedient deze niet."
 
 msgid ""
 "Switched on for every provider Traefik is reporting right now. Turn any of "
@@ -12439,6 +13576,10 @@ msgstr "Systeemmonitoring"
 msgid "TCP / UDP Routers"
 msgstr "TCP- / UDP-routers"
 
+#. Used in the browser
+msgid "TCP is not in the access log"
+msgstr "TCP staat niet in het toegangslog"
+
 msgid "TCP middlewares support only ipAllowList and inFlightConn"
 msgstr "TCP-middlewares ondersteunen alleen ipAllowList en inFlightConn"
 
@@ -12449,6 +13590,14 @@ msgid ""
 msgstr ""
 "TCP-routers die TLS termineren hebben geen handshaketime-out, waardoor niet-"
 "geauthenticeerde clients verbindingen open kunnen houden"
+
+#. Used in the browser
+msgid "TCP routes are not in the access log."
+msgstr "TCP-routes staan niet in het toegangslog."
+
+#. Used in the browser
+msgid "TCP routes, never in the access log"
+msgstr "TCP-routes, nooit in het toegangslog"
 
 #. Used in the browser
 msgid "TCP servers transport defaults"
@@ -12465,11 +13614,10 @@ msgstr "TLS"
 
 #. Used in the browser
 msgid ""
-"TLS 1.3 and post-quantum key exchanges only. Clears the Traefik warning but "
-"refuses anything without them."
+"TLS 1.3 and post-quantum key exchanges only. Refuses anything without them."
 msgstr ""
-"Alleen TLS 1.3 en post-kwantum-sleuteluitwisselingen. Verhelpt de "
-"waarschuwing van Traefik, maar weigert alles zonder deze."
+"Alleen TLS 1.3 en post-kwantum-sleuteluitwisselingen. Weigert alles zonder "
+"deze."
 
 #. Used in the browser
 msgid "TLS Challenge"
@@ -12534,6 +13682,10 @@ msgid "TLS profile saved"
 msgstr "TLS-profiel opgeslagen"
 
 #. Used in the browser
+msgid "TLS profiles and their routes"
+msgstr "TLS-profielen en hun routes"
+
+#. Used in the browser
 #, python-brace-format
 msgid "TLS resolver {certResolver}"
 msgstr "TLS-resolver {certResolver}"
@@ -12581,6 +13733,9 @@ msgstr "TLS, geen certResolver"
 #. Used in the browser
 msgid "TLSVersion is present on these lines."
 msgstr "TLSVersion staat op deze regels."
+
+msgid "TVs, media players and streaming sticks"
+msgstr "Tv's, mediaspelers en streamingsticks"
 
 msgctxt "button"
 msgid "Tab"
@@ -12718,6 +13873,10 @@ msgid "Test repository"
 msgstr "Repository testen"
 
 #. Used in the browser
+msgid "Test them like an older device"
+msgstr "Ze testen zoals een ouder apparaat"
+
+#. Used in the browser
 msgctxt "label"
 msgid "Testing…"
 msgstr "Testen…"
@@ -12728,6 +13887,10 @@ msgstr "Tekst (standaard)"
 
 msgid "That block defines several middlewares - paste one at a time"
 msgstr "Dat blok definieert meerdere middlewares - plak ze een voor een"
+
+#. Used in the browser
+msgid "That did not work"
+msgstr "Dat is niet gelukt"
 
 #, python-format
 msgid ""
@@ -12837,6 +14000,59 @@ msgstr ""
 "De TLS-opties %(name)s zijn nergens gedefinieerd. Maak ze eerst aan, of "
 "corrigeer de naam."
 
+#, python-format
+msgid ""
+"The TLS profile %(name)s accepts older TLS versions than your profile "
+"default did"
+msgstr ""
+"Het TLS-profiel %(name)s accepteert oudere TLS-versies dan je profiel "
+"default deed"
+
+#, python-format
+msgid "The TLS profile %(name)s asks for a client certificate"
+msgstr "Het TLS-profiel %(name)s vraagt om een clientcertificaat"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s has other settings than your profile default had"
+msgstr ""
+"Het TLS-profiel %(name)s heeft andere instellingen dan je profiel default had"
+
+#, python-format
+msgid "The TLS profile %(name)s is in more than one file"
+msgstr "Het TLS-profiel %(name)s staat in meer dan één bestand"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach Traefik Manager. It cannot "
+"be changed that way, renamed or removed while it does. If you no longer need "
+"it, first use %(off)s, then %(unkeep)s"
+msgstr ""
+"Met het TLS-profiel %(name)s bereiken oudere apparaten Traefik Manager. "
+"Zolang dat zo is, kan het niet zo worden gewijzigd, hernoemd of verwijderd. "
+"Heb je het niet meer nodig, gebruik dan eerst %(off)s en daarna %(unkeep)s"
+
+#, python-format
+msgid ""
+"The TLS profile %(name)s lets older devices reach sites you chose, for "
+"example %(route)s. It cannot refuse them, be renamed or be removed while it "
+"is needed. First press Change in TLS Options and make those sites post-"
+"quantum only"
+msgstr ""
+"Met het TLS-profiel %(name)s bereiken oudere apparaten sites die je hebt "
+"gekozen, bijvoorbeeld %(route)s. Zolang het nodig is, kan het ze niet "
+"weigeren, en niet worden hernoemd of verwijderd. Druk eerst op Wijzigen in "
+"TLS-opties en maak die sites alleen post-kwantum"
+
+#, python-format
+msgid "The TLS profile %(name)s refuses older devices"
+msgstr "Het TLS-profiel %(name)s weigert oudere apparaten"
+
+#, python-format
+msgid "The TLS profile %(profile)s takes only post-quantum encryption"
+msgstr ""
+"Het TLS-profiel %(profile)s accepteert alleen post-kwantumversleuteling"
+
 msgid "The TLS profile could not be deleted. See the server log for details."
 msgstr ""
 "Het TLS-profiel kon niet worden verwijderd. Zie het serverlog voor details."
@@ -12847,11 +14063,122 @@ msgstr ""
 
 #, python-format
 msgid ""
+"The TLS profile default is in more than one file, and Traefik uses only one "
+"of them: %(files)s. Remove one of them first"
+msgstr ""
+"Het TLS-profiel default staat in meer dan één bestand, en Traefik gebruikt "
+"er maar één van: %(files)s. Verwijder eerst een ervan"
+
+msgid ""
+"The TLS profile default is not what Traefik Manager wrote. Look at it before "
+"you go back"
+msgstr ""
+"Het TLS-profiel default is niet wat Traefik Manager schreef. Bekijk het "
+"voordat je teruggaat"
+
+msgid "The TLS profile for older devices was removed from your routes"
+msgstr "Het TLS-profiel voor oudere apparaten is van je routes verwijderd"
+
+#, python-format
+msgid ""
 "The Traefik entry point to attach the router to, as named in your static "
 "config - commonly %(websecure)s or %(https)s."
 msgstr ""
 "Het Traefik-entrypoint waaraan de router wordt gekoppeld, zoals benoemd in "
 "je statische configuratie - meestal %(websecure)s of %(https)s."
+
+#. Used in the browser
+msgid ""
+"The Traefik version of this server is not known, so \"Post-quantum only\" is "
+"not offered. A name Traefik does not accept stops everything that uses it."
+msgstr ""
+"De Traefik-versie van deze server is niet bekend, dus \"Alleen post-"
+"kwantum\" wordt niet aangeboden. Een naam die Traefik niet accepteert, legt "
+"alles stil wat hem gebruikt."
+
+#, python-format
+msgid ""
+"The Traefik version of this server is not known, so it was not checked "
+"whether it accepts %(names)s as a curve preference. If it does not, "
+"everything that uses it stops answering"
+msgstr ""
+"De Traefik-versie van deze server is niet bekend, dus is niet gecontroleerd "
+"of die %(names)s als curvevoorkeur accepteert. Zo niet, dan reageert alles "
+"wat die gebruikt niet meer"
+
+#. Used in the browser
+msgid "The access log cannot be found. Check its path in the settings."
+msgstr ""
+"Het toegangslog is niet gevonden. Controleer het pad in de instellingen."
+
+msgid "The access log cannot be read, so nobody knows which clients connect"
+msgstr ""
+"Het toegangslog kan niet worden gelezen, dus niemand weet welke clients "
+"verbinding maken"
+
+#. Used in the browser
+msgid "The access log cannot be read. Check its permissions."
+msgstr "Het toegangslog kan niet worden gelezen. Controleer de rechten."
+
+msgid "The access log could not be counted"
+msgstr "Het toegangslog kon niet worden geteld"
+
+msgid "The access log does not contain the key exchange"
+msgstr "Het toegangslog bevat de sleuteluitwisseling niet"
+
+msgid "The access log does not contain the names of the routes"
+msgstr "Het toegangslog bevat de namen van de routes niet"
+
+msgid ""
+"The access log does not show which encryption a browser uses. So nobody "
+"could confirm it safely"
+msgstr ""
+"Het toegangslog laat niet zien welke versleuteling een browser gebruikt. "
+"Daarom kan niemand het veilig bevestigen"
+
+msgid ""
+"The access log is not JSON. Only then does Traefik write the key exchange"
+msgstr ""
+"Het toegangslog is geen JSON. Alleen dan schrijft Traefik de "
+"sleuteluitwisseling"
+
+msgid "The access log is still being read. Check again in a moment"
+msgstr "Het toegangslog wordt nog gelezen. Controleer het zo nog eens"
+
+#. Used in the browser
+msgid "The access log is still being read. Look again in a minute."
+msgstr "Het toegangslog wordt nog gelezen. Kijk over een minuut opnieuw."
+
+#. Used in the browser
+msgid "The access log is still being read. Sites appear here by themselves."
+msgstr "Het toegangslog wordt nog gelezen. Sites verschijnen hier vanzelf."
+
+msgid ""
+"The access log is too large, only its newest part was read. Requests in the "
+"older part may have come without post-quantum encryption"
+msgstr ""
+"Het toegangslog is te groot, alleen het nieuwste deel is gelezen. In het "
+"oudere deel kunnen verzoeken zonder post-kwantumversleuteling staan"
+
+#, python-format
+msgid ""
+"The address of agent %(name)s no longer offers post-quantum encryption, so "
+"its key is not sent"
+msgstr ""
+"Het adres van agent %(name)s biedt geen post-kwantumversleuteling meer, dus "
+"de sleutel wordt niet verstuurd"
+
+#. Used in the browser
+msgid ""
+"The address of this agent no longer offers post-quantum encryption, so "
+"Traefik Manager does not send its key"
+msgstr ""
+"Het adres van deze agent biedt geen post-kwantumversleuteling meer, dus "
+"Traefik Manager verstuurt de sleutel niet"
+
+#. Used in the browser
+msgid "The address was not changed"
+msgstr "Het adres is niet gewijzigd"
 
 msgid "The agent API key is incorrect."
 msgstr "De API-sleutel van de agent is onjuist."
@@ -12956,6 +14283,18 @@ msgstr ""
 msgid "The branch to commit to, and the account the token belongs to."
 msgstr "De branch om naar te committen, en het account waarvan het token is."
 
+#. Used in the browser
+msgid "The change could not be loaded"
+msgstr "De wijziging kon niet worden geladen"
+
+#. Used in the browser
+msgid "The change could not be saved"
+msgstr "De wijziging kon niet worden opgeslagen"
+
+#. Used in the browser
+msgid "The check failed"
+msgstr "De controle is mislukt"
+
 msgid ""
 "The classic \"behind Cloudflare\" case. Hardcoded and refreshed on release - "
 "no runtime fetch."
@@ -13016,6 +14355,24 @@ msgid ""
 msgstr ""
 "Het common-logformaat schrijft hele milliseconden, dus timing onder de "
 "milliseconde is niet te achterhalen."
+
+msgid "The config changed since you looked. Look at the change again"
+msgstr ""
+"De configuratie is gewijzigd sinds je keek. Bekijk de wijziging opnieuw"
+
+msgid ""
+"The config files cannot be changed safely here, for example because of a "
+"YAML anchor or a template"
+msgstr ""
+"De configuratiebestanden kunnen hier niet veilig worden gewijzigd, "
+"bijvoorbeeld door een YAML-anker of een sjabloon"
+
+msgid "The config files cannot be read"
+msgstr "De configuratiebestanden kunnen niet worden gelezen"
+
+#. Used in the browser
+msgid "The count could not be loaded."
+msgstr "De telling kon niet worden geladen."
 
 #. Used in the browser
 msgid ""
@@ -13109,6 +14466,14 @@ msgstr ""
 "De file-provider schakelt authenticatie met clientcertificaten uit als een "
 "CA-bestand niet kan worden gelezen"
 
+msgid ""
+"The files of this agent could not be read, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"De bestanden van deze agent konden niet worden gelezen, dus het is niet "
+"zeker dat oudere apparaten Traefik Manager nog bereiken. Bekijk Alleen post-"
+"kwantum in TLS-opties"
+
 #. Used in the browser
 msgid ""
 "The first backend serves every request; the rest receive a copy by "
@@ -13165,15 +14530,43 @@ msgstr ""
 "De sleutel wordt via de omgeving doorgegeven, zodat hij buiten de uitvoer "
 "van %(ps)s blijft."
 
+#. Used in the browser
+msgid ""
+"The key of this agent is then sent over encryption that can be recorded now "
+"and broken later."
+msgstr ""
+"De sleutel van deze agent wordt dan verstuurd over versleuteling die nu kan "
+"worden opgenomen en later gekraakt."
+
 #, python-format
 msgid "The key still works, it could not be deleted: %(detail)s"
 msgstr "De sleutel werkt nog, deze kon niet worden verwijderd: %(detail)s"
+
+msgid "The last change still waits for an answer"
+msgstr "De laatste wijziging wacht nog op een antwoord"
+
+msgid "The last encrypted request in the access log is more than two days old"
+msgstr ""
+"Het laatste versleutelde verzoek in het toegangslog is meer dan twee dagen "
+"oud"
 
 msgid ""
 "The list of backends in this request cannot be read, so nothing was saved"
 msgstr ""
 "De lijst met backends in dit verzoek kan niet worden gelezen, dus er is "
 "niets opgeslagen"
+
+#. Used in the browser
+msgid ""
+"The log does not say which device it was. To see it, keep only this header "
+"in the static config of Traefik:"
+msgstr ""
+"Het log zegt niet welk apparaat het was. Om dat te zien, behoud je alleen "
+"deze header in de statische configuratie van Traefik:"
+
+#. Used in the browser
+msgid "The log names more routers than are counted one by one."
+msgstr "Het log noemt meer routers dan er afzonderlijk worden geteld."
 
 msgid ""
 "The login page silently tries OIDC first (prompt=none) and signs you in with "
@@ -13258,6 +14651,61 @@ msgstr ""
 "andere naam aanbiedt dan het doeladres. Voegt serverName toe via een "
 "benoemde serversTransport."
 
+msgid ""
+"The new address did not answer. The key of this agent is still only sent "
+"over post-quantum encryption"
+msgstr ""
+"Het nieuwe adres gaf geen antwoord. De sleutel van deze agent wordt nog "
+"steeds alleen over post-kwantumversleuteling verstuurd"
+
+msgid ""
+"The new address did not answer. Traefik Manager looks at it again by itself"
+msgstr ""
+"Het nieuwe adres gaf geen antwoord. Traefik Manager kijkt vanzelf nog een "
+"keer"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. So this agent also accepts older encryption"
+msgstr ""
+"Het nieuwe adres biedt geen post-kwantumversleuteling, of de agent is ouder "
+"dan versie 2. Daarom accepteert deze agent ook oudere versleuteling"
+
+msgid ""
+"The new address does not offer post-quantum encryption, or the agent is "
+"older than version 2. The key of this agent is then sent over encryption "
+"that can be recorded now and broken later"
+msgstr ""
+"Het nieuwe adres biedt geen post-kwantumversleuteling, of de agent is ouder "
+"dan versie 2. De sleutel van deze agent wordt dan verstuurd over "
+"versleuteling die nu kan worden opgenomen en later gekraakt"
+
+msgid ""
+"The new address offers post-quantum encryption, so the key of this agent is "
+"only sent over it"
+msgstr ""
+"Het nieuwe adres biedt post-kwantumversleuteling, dus de sleutel van deze "
+"agent wordt alleen daarover verstuurd"
+
+msgid ""
+"The new address uses HTTP, so Traefik Manager cannot tell whether the key of "
+"this agent is protected on the way"
+msgstr ""
+"Het nieuwe adres gebruikt HTTP, dus Traefik Manager kan niet zien of de "
+"sleutel van deze agent onderweg beschermd is"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The number covers the whole log, the list only the last {n} line."
+msgid_plural ""
+"The number covers the whole log, the list only the last {n} lines."
+msgstr[0] ""
+"Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} "
+"regel."
+msgstr[1] ""
+"Het aantal geldt voor het hele log, de lijst alleen voor de laatste {n} "
+"regels."
+
 msgid "The password or two-factor code is incorrect."
 msgstr "Het wachtwoord of de tweefactorcode is onjuist."
 
@@ -13284,6 +14732,19 @@ msgstr ""
 #. Used in the browser
 msgid "The primary view"
 msgstr "De primaire weergave"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"The profile {name} is not as Traefik Manager wrote it. Turning it off "
+"removes {one} and {two} from it, everything else stays."
+msgstr ""
+"Het profiel {name} is niet zoals Traefik Manager het schreef. Uitschakelen "
+"verwijdert {one} en {two} eruit, al het andere blijft."
+
+#. Used in the browser
+msgid "The profiles were removed."
+msgstr "De profielen zijn verwijderd."
 
 #, python-format
 msgid ""
@@ -13450,6 +14911,13 @@ msgstr ""
 "De nu geselecteerde verzoeken bevatten geen {requesthost}. Wis de filters om "
 "het hele venster te rangschikken."
 
+msgid ""
+"The restored files switch this server to post-quantum only. Older devices "
+"are refused now"
+msgstr ""
+"De herstelde bestanden zetten deze server op alleen post-kwantum. Oudere "
+"apparaten worden nu geweigerd"
+
 #. Used in the browser
 msgid ""
 "The resulting bans. Secondary view: decisions are what CrowdSec did, alerts "
@@ -13477,6 +14945,22 @@ msgstr[1] ""
 "wordt tegelijk toegepast, dus heeft deze kaart niets meer om te "
 "rangschikken. Dat komt door het filter, niet door de host."
 
+#, python-format
+msgid ""
+"The route %(name)s gets its TLS settings from its entry point. Add tls with "
+"the certificate resolver to the route first"
+msgstr ""
+"De route %(name)s krijgt de TLS-instellingen van het entrypoint. Voeg eerst "
+"tls met de certificaatresolver toe aan de route"
+
+#, python-format
+msgid ""
+"The route %(name)s is not in the config files Traefik Manager edits, or is "
+"there twice"
+msgstr ""
+"De route %(name)s staat niet in de configuratiebestanden die Traefik Manager "
+"bewerkt, of staat er twee keer in"
+
 msgid ""
 "The route list could not be read. Names, icons and launch links all come "
 "from that call, so nothing can be drawn. Check that traefik-manager can "
@@ -13496,12 +14980,30 @@ msgstr ""
 
 #, python-format
 msgid ""
+"The rule of %(name)s has no fixed host name, so Traefik cannot give it a TLS "
+"profile of its own"
+msgstr ""
+"De regel van %(name)s heeft geen vaste hostnaam, dus Traefik kan die geen "
+"eigen TLS-profiel geven"
+
+#, python-format
+msgid ""
 "The saved copy of the disabled route %(name)s in manager.yml cannot be used, "
 "so nothing was saved. Delete that route, or correct it in manager.yml"
 msgstr ""
 "De opgeslagen kopie van de uitgeschakelde route %(name)s in manager.yml kan "
 "niet worden gebruikt, dus er is niets opgeslagen. Verwijder die route of "
 "corrigeer die in manager.yml"
+
+msgid "The saved days are still being counted. Check again in a moment"
+msgstr "De opgeslagen dagen worden nog geteld. Controleer het zo nog eens"
+
+msgid ""
+"The saved days do not say which post-quantum key exchange was used. One that "
+"this Traefik refuses is only seen in the current log"
+msgstr ""
+"De opgeslagen dagen zeggen niet welke post-kwantum-sleuteluitwisseling is "
+"gebruikt. Een die deze Traefik weigert, is alleen in het huidige log te zien"
 
 #. Used in the browser
 #, python-brace-format
@@ -13563,6 +15065,10 @@ msgid "The selected routes are already enabled."
 msgstr "De geselecteerde routes zijn al ingeschakeld."
 
 #. Used in the browser
+msgid "The server answered with an error"
+msgstr "De server antwoordde met een fout"
+
+#. Used in the browser
 msgid "The server changed, reload the list and select again"
 msgstr "De server is gewijzigd, laad de lijst opnieuw en selecteer opnieuw"
 
@@ -13602,6 +15108,16 @@ msgstr ""
 msgid "The settings cannot be read"
 msgstr "De instellingen kunnen niet worden gelezen"
 
+msgid "The sites that accept older devices have their TLS profile"
+msgstr "De sites die oudere apparaten accepteren hebben hun TLS-profiel"
+
+#. Used in the browser
+#, python-brace-format
+msgid "The sites you chose still have the TLS profile {name}. It does no harm."
+msgstr ""
+"De sites die je hebt gekozen hebben nog het TLS-profiel {name}. Het kan geen "
+"kwaad."
+
 #, python-format
 msgid ""
 "The static config cannot be read, so it is not known whether an entry point "
@@ -13611,6 +15127,10 @@ msgstr ""
 "een entrypoint %(name)s gebruikt. Routes van zo’n entrypoint werken niet "
 "meer zonder deze middleware"
 
+msgid "The static config filters the access log, so some requests are missing"
+msgstr ""
+"De statische configuratie filtert het toegangslog, dus er ontbreken verzoeken"
+
 msgid ""
 "The static config of the agent changed or could not be read again, so "
 "nothing was saved"
@@ -13618,9 +15138,23 @@ msgstr ""
 "De statische configuratie van de agent is gewijzigd of kon niet opnieuw "
 "worden gelezen, dus er is niets opgeslagen"
 
+#. Used in the browser
+msgid "The test did not work everywhere"
+msgstr "De test is niet overal gelukt"
+
+msgid "The test did not work for every site"
+msgstr "De test is niet voor elke site gelukt"
+
+msgid "The time is over. Traefik Manager goes back"
+msgstr "De tijd is om. Traefik Manager gaat terug"
+
 #, python-format
 msgid "The value of %(field)s is not valid"
 msgstr "De waarde van %(field)s is ongeldig"
+
+#. Used in the browser
+msgid "The version of Traefik is not known"
+msgstr "De Traefik-versie is niet bekend"
 
 #. Used in the browser
 #, python-brace-format
@@ -13661,6 +15195,24 @@ msgstr ""
 "De meta-sleutel {user_agent} wordt door HTTP-scenario’s geschreven. SSH-"
 "buckets zoals {crowdsecurity_ssh_bf} delen geen van de HTTP-sleutels, dus "
 "blijft deze kaart uit beeld in plaats van een lege lijst te tonen."
+
+#, python-format
+msgid "There are fewer than %(requests)s encrypted requests, too few to judge"
+msgstr ""
+"Er zijn minder dan %(requests)s versleutelde verzoeken, te weinig om te "
+"oordelen"
+
+#, python-format
+msgid ""
+"There is a TLS profile named %(name)s already. Rename or delete it first"
+msgstr ""
+"Er is al een TLS-profiel met de naam %(name)s. Hernoem of verwijder dat eerst"
+
+msgid "There is no encrypted request in the access log yet"
+msgstr "Er staat nog geen versleuteld verzoek in het toegangslog"
+
+msgid "There is no request in the access log yet"
+msgstr "Er staat nog geen verzoek in het toegangslog"
 
 #. Used in the browser
 msgid ""
@@ -13742,9 +15294,21 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
-msgid "These lines carry no {tlscurve}. Traefik writes it from 3.8.3 on."
+msgid ""
+"These lines carry no {tlscurve}. Either {accesslog_fields} leaves it out, or "
+"Traefik was too old when it wrote them."
 msgstr ""
-"Deze regels bevatten geen {tlscurve}. Traefik schrijft dit vanaf 3.8.3."
+"Deze regels bevatten geen {tlscurve}. Of {accesslog_fields} laat het weg, of "
+"Traefik was te oud toen het ze schreef."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"These lines carry no {tlscurve}. Traefik writes it from 3.7.23 and from "
+"3.8.3 on."
+msgstr ""
+"Deze regels bevatten geen {tlscurve}. Traefik schrijft dit vanaf 3.7.23 en "
+"vanaf 3.8.3."
 
 #. Used in the browser
 #, python-brace-format
@@ -13874,6 +15438,11 @@ msgstr ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "These routes move from the TLS profile {old} to {name}: {names}"
+msgstr "Deze routes gaan van het TLS-profiel {old} naar {name}: {names}"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "These rows are what {traefik_yml} declares. The Plugins tab installs and "
 "removes them for you, and writes the middleware that uses them."
@@ -13888,6 +15457,15 @@ msgid ""
 msgstr ""
 "Deze instellingen veranderen hoe deze app op het dashboard verschijnt. Ze "
 "raken de route zelf niet."
+
+#. Used in the browser
+msgid ""
+"These sites were used by a device without post-quantum encryption, or accept "
+"older devices already. Switch a site off to make it post-quantum only."
+msgstr ""
+"Deze sites zijn gebruikt door een apparaat zonder post-kwantumversleuteling, "
+"of accepteren al oudere apparaten. Schakel een site uit om die alleen post-"
+"kwantum te maken."
 
 #. Used in the browser
 msgid ""
@@ -13917,6 +15495,20 @@ msgstr ""
 "containernaam als Traefik er een Docker-netwerk mee deelt, of stel in plaats "
 "daarvan het label %(label)s in op de container."
 
+msgid ""
+"This Traefik does not write the key exchange to the access log. Traefik "
+"3.7.23, 3.8.3 and newer do"
+msgstr ""
+"Deze Traefik schrijft de sleuteluitwisseling niet naar het toegangslog. "
+"Traefik 3.7.23, 3.8.3 en nieuwer wel"
+
+msgid ""
+"This Traefik has no file provider, so it does not read the config files "
+"Traefik Manager writes"
+msgstr ""
+"Deze Traefik heeft geen file-provider en leest dus de configuratiebestanden "
+"niet die Traefik Manager schrijft"
+
 #. Used in the browser
 msgid "This Traefik version needs a maximum TLS version too"
 msgstr "Deze Traefik-versie heeft ook een maximale TLS-versie nodig"
@@ -13928,6 +15520,10 @@ msgstr ""
 "Deze actie kan op deze server niet met een API-sleutel worden bevestigd. "
 "Gebruik de webinterface."
 
+#. Used in the browser
+msgid "This agent also accepts older encryption now"
+msgstr "Deze agent accepteert nu ook oudere versleuteling"
+
 #, python-format
 msgid ""
 "This agent can also push independently using its own %(git_backup)s "
@@ -13935,6 +15531,13 @@ msgid ""
 msgstr ""
 "Deze agent kan ook zelfstandig pushen met zijn eigen %(git_backup)s-"
 "omgevingsvariabelen."
+
+msgid ""
+"This agent cannot count the days. Update the agent, then Traefik Manager "
+"counts them by itself"
+msgstr ""
+"Deze agent kan de dagen niet tellen. Werk de agent bij, dan telt Traefik "
+"Manager ze vanzelf"
 
 #, python-format
 msgid ""
@@ -13952,6 +15555,13 @@ msgstr ""
 "Deze agent heeft één configuratiebestand, %(file)s, en meldt niet of hij "
 "andere kan hebben, dus er is niets opgeslagen. Kies %(file)s of werk de "
 "agent bij"
+
+#. Used in the browser
+msgid "This agent is older and cannot count its whole log."
+msgstr "Deze agent is ouder en kan niet zijn hele log tellen."
+
+msgid "This agent is older and only sends the last lines of its log"
+msgstr "Deze agent is ouder en stuurt alleen de laatste regels van zijn log"
 
 #. Used in the browser
 msgid ""
@@ -13979,6 +15589,33 @@ msgid "This backup is not valid JSON, nothing was restored"
 msgstr "Deze back-up is geen geldige JSON, er is niets hersteld"
 
 #. Used in the browser
+msgid "This browser can do post-quantum encryption"
+msgstr "Deze browser kan post-kwantumversleuteling"
+
+#. Used in the browser
+msgid ""
+"This browser cannot do post-quantum encryption. It reaches only sites that "
+"accept older devices"
+msgstr ""
+"Deze browser kan geen post-kwantumversleuteling. Hij bereikt alleen sites "
+"die oudere apparaten accepteren"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption, so it "
+"could not open Traefik Manager any more. Nothing is post-quantum only yet"
+msgstr ""
+"Deze browser heeft niet laten zien dat hij post-kwantumversleuteling kan, "
+"dus hij zou Traefik Manager niet meer kunnen openen. Er is nog niets alleen "
+"post-kwantum"
+
+msgid ""
+"This browser did not show that it can do post-quantum encryption. Confirm "
+"from another browser or device, or go back"
+msgstr ""
+"Deze browser heeft niet laten zien dat hij post-kwantumversleuteling kan. "
+"Bevestig vanaf een andere browser of een ander apparaat, of ga terug"
+
+#. Used in the browser
 msgid "This browser does not support desktop notifications."
 msgstr "Deze browser ondersteunt geen bureaubladmeldingen."
 
@@ -13998,6 +15635,14 @@ msgid ""
 msgstr ""
 "Deze kaart meldt de leesfout in plaats van de nul die ze anders zou "
 "verzinnen. {decErr}"
+
+#, python-format
+msgid ""
+"This chain uses a middleware that is not in the config files. If that one "
+"does the sign-in, these routes lose it: %(routes)s"
+msgstr ""
+"Deze keten gebruikt een middleware die niet in de configuratiebestanden "
+"staat. Als die het inloggen regelt, verliezen deze routes dat: %(routes)s"
 
 #. Used in the browser
 msgid "This config"
@@ -14044,6 +15689,11 @@ msgstr ""
 "identiteitsprovider."
 
 #. Used in the browser
+#, python-brace-format
+msgid "This is what changes on {name}."
+msgstr "Dit wijzigt op {name}."
+
+#. Used in the browser
 msgid ""
 "This looks like a rename, but the definition it came from lives in another "
 "file and saving here does not rename it there. To rename it everywhere, "
@@ -14060,6 +15710,17 @@ msgid ""
 msgstr ""
 "Dit maakt een kopie met de naam %(to)s en laat %(from)s in %(file)s staan. "
 "Bevestig om op te slaan."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"This page may pause for {time} while your browser reconnects. Leave it open, "
+"it comes back by itself. If other sites use the same wildcard certificate, "
+"close their tabs first."
+msgstr ""
+"Deze pagina kan {time} pauzeren terwijl je browser opnieuw verbindt. Laat "
+"haar open, ze komt vanzelf terug. Als andere sites hetzelfde "
+"wildcardcertificaat gebruiken, sluit dan eerst hun tabbladen."
 
 msgid "This page will reconnect automatically."
 msgstr "Deze pagina maakt automatisch opnieuw verbinding."
@@ -14160,6 +15821,19 @@ msgstr ""
 "buiten Traefik Manager zijn ingesteld. Die blijven behouden."
 
 #. Used in the browser
+msgid "This was answered already. The card shows how it is now"
+msgstr "Dit is al beantwoord. De kaart laat zien hoe het nu is"
+
+msgid ""
+"This was saved, but it closes the way to Traefik Manager on this server, and "
+"Traefik Manager could not put it right. Look at Post-quantum only in TLS "
+"Options"
+msgstr ""
+"Dit is opgeslagen, maar het sluit de weg naar Traefik Manager op deze "
+"server, en Traefik Manager kon het niet herstellen. Kijk bij Alleen post-"
+"kwantum in TLS-opties"
+
+#. Used in the browser
 msgid ""
 "This will delete the local git repository clone. TM will re-initialize it on "
 "the next push.\n"
@@ -14170,6 +15844,26 @@ msgstr ""
 "opnieuw bij de volgende push.\n"
 "\n"
 "Dit heeft GEEN invloed op je externe repository of commits."
+
+#, python-format
+msgid "This would close the way to Traefik Manager. %(why)s"
+msgstr "Dit zou de weg naar Traefik Manager sluiten. %(why)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. Choose no profile or %(open)s"
+msgstr ""
+"Dit zou de weg naar Traefik Manager sluiten. Kies geen profiel of %(open)s"
+
+#, python-format
+msgid ""
+"This would close the way to Traefik Manager. On %(host)s, %(name)s uses "
+"another TLS profile. Give it the profile %(open)s first, or leave out that "
+"host"
+msgstr ""
+"Dit zou de weg naar Traefik Manager sluiten. Op %(host)s gebruikt %(name)s "
+"een ander TLS-profiel. Geef die eerst het profiel %(open)s, of laat die host "
+"weg"
 
 #. Used in the browser
 msgid "Time left"
@@ -14185,6 +15879,19 @@ msgstr "Time-out"
 
 msgid "Timeouts"
 msgstr "Time-outs"
+
+msgid "To change this for Traefik Manager, turn post-quantum only off first"
+msgstr ""
+"Om dit voor Traefik Manager te wijzigen, schakel je eerst Alleen post-"
+"kwantum uit"
+
+#. Used in the browser
+msgid ""
+"To get there, all sites accept older devices until this page is back in "
+"contact."
+msgstr ""
+"Onderweg accepteren alle sites oudere apparaten tot deze pagina weer contact "
+"heeft."
 
 #. Used in the browser
 #, python-brace-format
@@ -14265,6 +15972,70 @@ msgstr "Tracing {otlp}"
 msgctxt "notification category"
 msgid "Traefik"
 msgstr "Traefik"
+
+#, python-format
+msgid ""
+"Traefik %(version)s cannot require post-quantum encryption. Update to "
+"3.7.23, 3.8.3 or newer"
+msgstr ""
+"Traefik %(version)s kan geen post-kwantumversleuteling eisen. Werk bij naar "
+"3.7.23, 3.8.3 of nieuwer"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. Of the post-"
+"quantum names it accepts: %(accepted)s"
+msgstr ""
+"Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is "
+"niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Van de "
+"post-kwantumnamen accepteert het: %(accepted)s"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference, so "
+"nothing was saved. Everything that uses it would stop answering. This "
+"version accepts no post-quantum names"
+msgstr ""
+"Traefik %(version)s accepteert %(names)s niet als curvevoorkeur, dus er is "
+"niets opgeslagen. Alles wat die gebruikt, zou niet meer reageren. Deze "
+"versie accepteert geen post-kwantumnamen"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not accept %(names)s as a curve preference. "
+"Everything in the restored files that uses it stops answering"
+msgstr ""
+"Traefik %(version)s accepteert %(names)s niet als curve. Alles in de "
+"herstelde bestanden dat die gebruikt, antwoordt niet meer"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport "
+"and does not read a file that has them, so nothing was saved. Traefik "
+"3.7.22, 3.8.2 and newer know them"
+msgstr ""
+"Traefik %(version)s kent geen curves in een servers transport en leest een "
+"bestand met curves niet, dus er is niets opgeslagen. Traefik 3.7.22, 3.8.2 "
+"en nieuwer kennen ze"
+
+#, python-format
+msgid ""
+"Traefik %(version)s does not know curve preferences in a servers transport. "
+"It does not read a restored file that has them"
+msgstr ""
+"Traefik %(version)s kent geen curves in een servers transport. Een hersteld "
+"bestand met curves leest het niet"
+
+#, python-format
+msgid ""
+"Traefik %(version)s is newer than the versions Traefik Manager knows, so it "
+"was not checked whether it accepts %(names)s as a curve preference. If it "
+"does not, everything that uses it stops answering"
+msgstr ""
+"Traefik %(version)s is nieuwer dan de versies die Traefik Manager kent, dus "
+"is niet gecontroleerd of het %(names)s als curvevoorkeur accepteert. Zo "
+"niet, dan reageert alles wat die gebruikt niet meer"
 
 msgid ""
 "Traefik 3.7+. Only applies to TLS 1.0-1.2. Leave empty to use Traefik "
@@ -14423,6 +16194,18 @@ msgstr ""
 "Versiebadge van Traefik Manager, licht op als er een update beschikbaar is."
 
 #. Used in the browser
+msgid "Traefik Manager accepts older devices"
+msgstr "Traefik Manager accepteert oudere apparaten"
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot accept older devices here. I know how to undo this on "
+"the server."
+msgstr ""
+"Traefik Manager kan hier geen oudere apparaten accepteren. Ik weet hoe ik "
+"dit op de server ongedaan maak."
+
+#. Used in the browser
 #, python-brace-format
 msgid ""
 "Traefik Manager cannot edit {names}, because another provider such as Docker "
@@ -14438,6 +16221,23 @@ msgstr[1] ""
 "Traefik Manager kan {names} niet bewerken, omdat een andere provider, zoals "
 "Docker-labels, ze definieert. Ze werken pas weer als je de middleware daar "
 "weghaalt."
+
+#. Used in the browser
+msgid ""
+"Traefik Manager cannot judge the network below an HTTP address, for example "
+"a VPN."
+msgstr ""
+"Traefik Manager kan het netwerk onder een HTTP-adres niet beoordelen, "
+"bijvoorbeeld een VPN."
+
+msgid ""
+"Traefik Manager cannot let older devices reach its own address here, and the "
+"access log does not show which encryption a browser uses. So nobody could "
+"confirm the switch safely"
+msgstr ""
+"Traefik Manager kan oudere apparaten hier niet op zijn eigen adres toelaten, "
+"en het toegangslog laat niet zien welke versleuteling een browser gebruikt. "
+"Daarom kan niemand de omschakeling veilig bevestigen"
 
 msgid ""
 "Traefik Manager cannot read its configuration file, so it cannot tell "
@@ -14458,6 +16258,10 @@ msgstr ""
 "gewijzigd totdat het bestand is gecorrigeerd of uit een back-up is hersteld: "
 "%(reason)s"
 
+#, python-format
+msgid "Traefik Manager cannot see what the TLS profile %(profile)s allows"
+msgstr "Traefik Manager kan niet zien wat het TLS-profiel %(profile)s toestaat"
+
 msgid ""
 "Traefik Manager cannot write to its own config folder, so nothing was saved. "
 "Check the permissions of that folder"
@@ -14468,12 +16272,70 @@ msgstr ""
 msgid "Traefik Manager could not finish this request right now. Try again"
 msgstr "Traefik Manager kon dit verzoek nu niet afronden. Probeer het opnieuw"
 
+#. Used in the browser
+msgid "Traefik Manager could not go back yet. It tries again."
+msgstr "Traefik Manager kon nog niet terug. Het probeert het opnieuw."
+
+msgid ""
+"Traefik Manager could not reach this agent with post-quantum encryption, so "
+"it would lose it. Nothing is post-quantum only yet"
+msgstr ""
+"Traefik Manager kon deze agent niet bereiken met post-kwantumversleuteling "
+"en zou hem dus verliezen. Er is nog niets alleen post-kwantum"
+
 msgid "Traefik Manager documentation."
 msgstr "Documentatie van Traefik Manager."
+
+msgid ""
+"Traefik Manager does not know the static config of this server. A filter "
+"there can keep requests out of the access log"
+msgstr ""
+"Traefik Manager kent de statische configuratie van deze server niet. Een "
+"filter daar kan verzoeken uit het toegangslog houden"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager does not know these key exchanges, so they count as neither: "
+"{names}"
+msgstr ""
+"Traefik Manager kent deze sleuteluitwisselingen niet, dus tellen ze bij geen "
+"van beide: {names}"
+
+msgid ""
+"Traefik Manager found no config file that Traefik surely reads. A profile in "
+"a file that is not read would stop the routes that use it"
+msgstr ""
+"Traefik Manager vond geen configuratiebestand dat Traefik zeker leest. Een "
+"profiel in een bestand dat niet wordt gelezen, zou de routes stoppen die het "
+"gebruiken"
+
+#, python-format
+msgid ""
+"Traefik Manager has counted %(n)s of %(days)s days with encrypted requests. "
+"It goes on counting by itself"
+msgstr ""
+"Traefik Manager heeft %(n)s van %(days)s dagen met versleutelde verzoeken "
+"geteld. Het tellen gaat vanzelf door"
+
+msgid ""
+"Traefik Manager has no note that it made all of this. Look at it before you "
+"remove it"
+msgstr ""
+"Traefik Manager heeft geen notitie dat het dit allemaal heeft gemaakt. "
+"Bekijk het voordat je het verwijdert"
 
 #. Used in the browser
 msgid "Traefik Manager installed as app!"
 msgstr "Traefik Manager als app geïnstalleerd"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only too"
+msgstr "Traefik Manager is ook alleen post-kwantum"
+
+#. Used in the browser
+msgid "Traefik Manager is post-quantum only."
+msgstr "Traefik Manager is alleen post-kwantum."
 
 msgid ""
 "Traefik Manager manages one Traefik instance. To manage more, run a "
@@ -14499,6 +16361,15 @@ msgstr ""
 msgid "Traefik Manager now manages {name}"
 msgstr "Traefik Manager beheert nu {name}"
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik Manager reaches this agent through the same Traefik, at {host}. It "
+"could lose the agent when that address becomes post-quantum only."
+msgstr ""
+"Traefik Manager bereikt deze agent via dezelfde Traefik, op {host}. Het kan "
+"de agent verliezen wanneer dat adres alleen post-kwantum wordt."
+
 msgid ""
 "Traefik Manager reads everything through the Traefik API. This is the one "
 "step it cannot work without."
@@ -14517,6 +16388,10 @@ msgstr ""
 "inschakelt en Traefik herstart."
 
 #. Used in the browser
+msgid "Traefik Manager remembers which sites accept older devices."
+msgstr "Traefik Manager onthoudt welke sites oudere apparaten accepteren."
+
+#. Used in the browser
 #, python-brace-format
 msgid "Traefik Manager removes it from {n} route in your config files."
 msgid_plural "Traefik Manager removes it from {n} routes in your config files."
@@ -14527,6 +16402,11 @@ msgstr[1] ""
 
 msgid "Traefik Manager update available"
 msgstr "Update voor Traefik Manager beschikbaar"
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik Manager uses {name} instead."
+msgstr "Traefik Manager gebruikt in plaats daarvan {name}."
 
 msgid "Traefik Manager version"
 msgstr "Versie van Traefik Manager"
@@ -14556,6 +16436,15 @@ msgstr "Traefik Manager: fout"
 msgid "Traefik Manager: warning"
 msgstr "Traefik Manager: waarschuwing"
 
+#, python-format
+msgid ""
+"Traefik also reads its config from %(providers)s. If a TLS profile named "
+"default is there too, Traefik drops both and every route stops"
+msgstr ""
+"Traefik leest de configuratie ook uit %(providers)s. Als daar ook een TLS-"
+"profiel met de naam default staat, laat Traefik beide vallen en stopt elke "
+"route"
+
 #. Used in the browser
 #, python-brace-format
 msgid "Traefik answered, the backend said {origin}."
@@ -14575,6 +16464,20 @@ msgstr "Traefik-dashboard en API"
 #. Used in the browser
 msgid "Traefik default"
 msgstr "Standaard van Traefik"
+
+msgid "Traefik did not say which providers it uses"
+msgstr "Traefik meldde niet welke providers het gebruikt"
+
+msgid "Traefik did not say which routes it serves"
+msgstr "Traefik meldde niet welke routes het bedient"
+
+msgid ""
+"Traefik did not say which routes it serves, so it is not certain that older "
+"devices still reach Traefik Manager. Look at Post-quantum only in TLS Options"
+msgstr ""
+"Traefik zei niet welke routes het bedient, dus het is niet zeker dat oudere "
+"apparaten Traefik Manager nog bereiken. Bekijk Alleen post-kwantum in TLS-"
+"opties"
 
 msgid ""
 "Traefik discovers routes from providers other than your dynamic config file "
@@ -14655,13 +16558,31 @@ msgstr ""
 "Traefik opent een TLS-verbinding met de backend. Voegt tls toe via een "
 "benoemde serversTransport."
 
+msgid ""
+"Traefik passes the encryption of Traefik Manager through and cannot change it"
+msgstr ""
+"Traefik laat de versleuteling van Traefik Manager door en kan die niet "
+"wijzigen"
+
 #. Used in the browser
 msgid ""
-"Traefik picks the key exchanges. Traefik 3.8.1+ offers post-quantum ones by "
-"default."
+"Traefik passes the encryption through, the app behind it decides. Nothing "
+"changes for them"
 msgstr ""
-"Traefik kiest de sleuteluitwisselingen. Traefik 3.8.1+ biedt standaard post-"
-"kwantum-uitwisselingen aan."
+"Traefik geeft de versleuteling door, de app erachter bepaalt. Voor deze "
+"routes verandert niets"
+
+#. Used in the browser
+msgid "Traefik passes the encryption through. The app behind it decides."
+msgstr "Traefik geeft de versleuteling door. De app erachter bepaalt."
+
+#. Used in the browser
+msgid ""
+"Traefik picks the key exchanges. Its version is not known, so it is not "
+"known whether it offers post-quantum ones."
+msgstr ""
+"Traefik kiest de sleuteluitwisselingen. De versie is niet bekend, dus het is "
+"niet bekend of het post-kwantum-uitwisselingen aanbiedt."
 
 msgid "Traefik plugin page"
 msgstr "Plug-inpagina van Traefik"
@@ -14682,6 +16603,9 @@ msgstr ""
 "servers die falen. Zonder dit meldt Traefik elke server als bereikbaar, dus "
 "blijft een dode server verzoeken ontvangen."
 
+msgid "Traefik refuses the request (421)"
+msgstr "Traefik weigert het verzoek (421)"
+
 #. Used in the browser
 msgid "Traefik rejected this router"
 msgstr "Traefik heeft deze router afgewezen"
@@ -14690,6 +16614,10 @@ msgstr "Traefik heeft deze router afgewezen"
 #, python-brace-format
 msgid "Traefik rejected this router - {message}"
 msgstr "Traefik heeft deze router afgewezen - {message}"
+
+#, python-format
+msgid "Traefik reports an error on %(name)s"
+msgstr "Traefik meldt een fout bij %(name)s"
 
 #. Used in the browser
 msgid "Traefik reports no file provider routes"
@@ -14737,6 +16665,9 @@ msgstr ""
 msgid "Traefik sends traffic to {address}"
 msgstr "Traefik stuurt verkeer naar {address}"
 
+msgid "Traefik serves no route with TLS"
+msgstr "Traefik bedient geen route met TLS"
+
 #. Used in the browser
 msgid "Traefik serves these itself. The dashboard, API and ping live here"
 msgstr "Traefik handelt deze zelf af. Het dashboard, de API en ping staan hier"
@@ -14749,6 +16680,11 @@ msgstr ""
 "Traefik haalt deze van rechts uit %(x_forwarded_for)s weg en gebruikt het "
 "volgende IP. Gebruik dit als de eigen IP’s van de proxy wisselen. Niet te "
 "combineren met een vaste diepte."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik then uses the profile {name} for all of them."
+msgstr "Traefik gebruikt dan voor allemaal het profiel {name}."
 
 #, python-format
 msgid "Traefik unavailable at %(url)s: %(detail)s"
@@ -14770,6 +16706,77 @@ msgid ""
 msgstr ""
 "Traefik is meerdere keren achter elkaar herstart. Probeer het over "
 "%(seconds)s s opnieuw."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} accepts no post-quantum names here, so \"Post-quantum "
+"only\" is not offered. It already offers post-quantum key exchanges by "
+"default."
+msgstr ""
+"Traefik {version} accepteert hier geen post-kwantumnamen, dus \"Alleen post-"
+"kwantum\" wordt niet aangeboden. Het biedt standaard al post-kwantum-"
+"sleuteluitwisselingen aan."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} can require post-quantum encryption."
+msgstr "Traefik {version} kan post-kwantumversleuteling eisen."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} cannot require post-quantum encryption."
+msgstr "Traefik {version} kan geen post-kwantumversleuteling eisen."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not accept {names} as a curve preference. Everything "
+"that uses it stops answering."
+msgstr ""
+"Traefik {version} accepteert {names} niet als curvevoorkeur. Alles wat die "
+"gebruikt, reageert niet meer."
+
+#. Used in the browser
+#, python-brace-format
+msgid "Traefik {version} does not log it"
+msgstr "Traefik {version} logt dit niet"
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} does not log the key exchange. Traefik 3.7.23, 3.8.3 and "
+"newer do."
+msgstr ""
+"Traefik {version} logt de sleuteluitwisseling niet. Traefik 3.7.23, 3.8.3 en "
+"nieuwer wel."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} has no post-quantum key exchanges, so the presets are not "
+"offered. A newer Traefik has them."
+msgstr ""
+"Traefik {version} heeft geen post-kwantum-sleuteluitwisselingen, dus de "
+"voorinstellingen worden niet aangeboden. Een nieuwere Traefik heeft ze wel."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers no post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} kiest de sleuteluitwisselingen en biedt standaard geen "
+"post-kwantum-uitwisselingen aan."
+
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Traefik {version} picks the key exchanges and offers post-quantum ones by "
+"default."
+msgstr ""
+"Traefik {version} kiest de sleuteluitwisselingen en biedt standaard post-"
+"kwantum-uitwisselingen aan."
 
 #. Used in the browser
 #, python-brace-format
@@ -14818,6 +16825,10 @@ msgstr "Verkeer wordt naar gewicht over de backends verdeeld."
 msgid "Traffic is split by weight."
 msgstr "Verkeer wordt naar gewicht verdeeld."
 
+#, python-format
+msgid "Tried by Traefik Manager in containers, %(date)s"
+msgstr "Door Traefik Manager geprobeerd in containers, %(date)s"
+
 #. Used in the browser
 msgid ""
 "Trigger buckets have capacity 0 and fire on the first matching event. "
@@ -14856,9 +16867,28 @@ msgid "Trusted hops"
 msgstr "Vertrouwde hops"
 
 #. Used in the browser
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+#. Used in the browser
 msgctxt "button"
 msgid "Try again"
 msgstr "Opnieuw proberen"
+
+#. Used in the browser
+msgid "Turn it off?"
+msgstr "Uitschakelen?"
+
+#. Used in the browser
+msgid "Turn off"
+msgstr "Uitschakelen"
+
+msgid "Turn post-quantum only off first"
+msgstr "Schakel eerst Alleen post-kwantum uit"
+
+#. Used in the browser
+msgid "Turned off. All sites accept older devices again."
+msgstr "Uitgeschakeld. Alle sites accepteren weer oudere apparaten."
 
 msgctxt "heading"
 msgid "Two-factor"
@@ -14920,10 +16950,18 @@ msgstr "Typ het nogmaals, zodat een typfout je niet buitensluit."
 msgid "Type the full URL, or leave the masked one unchanged"
 msgstr "Typ de volledige URL, of laat de gemaskeerde ongewijzigd"
 
+#. Used in the browser
+msgid "UDP has no TLS."
+msgstr "UDP heeft geen TLS."
+
 msgid "UDP routers don't support rules. Traffic is routed by entry point only."
 msgstr ""
 "UDP-routers ondersteunen geen regels. Verkeer wordt alleen per entrypoint "
 "gerouteerd."
+
+#. Used in the browser
+msgid "UDP, no TLS"
+msgstr "UDP, geen TLS"
 
 #. Used in the browser
 msgctxt "status"
@@ -14974,6 +17012,9 @@ msgstr "Onbekende RESTART_METHOD: %(method)s"
 #, python-format
 msgid "Unknown client auth type: %(value)s"
 msgstr "Onbekend clientauthenticatietype: %(value)s"
+
+msgid "Unknown device"
+msgstr "Onbekend apparaat"
 
 msgid "Unknown language"
 msgstr "Onbekende taal"
@@ -15053,6 +17094,13 @@ msgstr ""
 "Niet-gesynchroniseerde schrijfactie naar de sticky round tripper die door "
 "gelijktijdige HTTP/2-streams wordt gedeeld"
 
+#. Used in the browser
+#, python-brace-format
+msgid "Until then a reload or a new tab shows only a white page with {text}."
+msgstr ""
+"Tot dan toont herladen of een nieuw tabblad alleen een witte pagina met "
+"{text}."
+
 msgctxt "button"
 msgid "Unused"
 msgstr "Ongebruikt"
@@ -15100,6 +17148,9 @@ msgstr "Upgrade vereist"
 msgctxt "button"
 msgid "Upgrades"
 msgstr "Upgrades"
+
+msgid "Uptime monitor"
+msgstr "Uptime-monitor"
 
 #, python-format
 msgid "Use %(action)s and %(timestamp)s as placeholders"
@@ -15233,8 +17284,20 @@ msgstr "Versie"
 msgid "Version 1"
 msgstr "Versie 1"
 
+msgid "Version 131 on computers, 133 on Android and newer work"
+msgstr "Versie 131 op computers, 133 op Android en nieuwer werken"
+
+msgid "Version 132 on the desktop, 145 on Android and newer work"
+msgstr "Versie 132 op de desktop, 145 op Android en nieuwer werken"
+
+msgid "Version 133 and newer work"
+msgstr "Versie 133 en nieuwer werken"
+
 msgid "Version 2"
 msgstr "Versie 2"
+
+msgid "Video player"
+msgstr "Videospeler"
 
 #. Used in the browser
 msgid "View Details"
@@ -15289,6 +17352,14 @@ msgstr ""
 "toegang tot het bestandssysteem van de host"
 
 #. Used in the browser
+msgid "Wait for this page to reconnect"
+msgstr "Wachten tot deze pagina opnieuw verbindt"
+
+#. Used in the browser
+msgid "Waiting for a new connection"
+msgstr "Wachten op een nieuwe verbinding"
+
+#. Used in the browser
 msgid "Warning"
 msgstr "Waarschuwing"
 
@@ -15333,6 +17404,9 @@ msgctxt "label"
 msgid "Watch"
 msgstr "Bewaken"
 
+msgid "Web pages inside Android apps (WebView)"
+msgstr "Webpagina's in Android-apps (WebView)"
+
 #. Used in the browser
 msgid "Webhook URL"
 msgstr "Webhook-URL"
@@ -15354,6 +17428,26 @@ msgstr "Weighted"
 msgid "Welcome to Traefik Manager"
 msgstr "Welkom bij Traefik Manager"
 
+#. Used in the browser
+msgid "Went back. The same devices can connect as before."
+msgstr "Teruggegaan. Dezelfde apparaten kunnen verbinden als voorheen."
+
+#. Used in the browser
+msgid ""
+"Went back. The sites are as before, and Traefik Manager now accepts older "
+"devices."
+msgstr ""
+"Teruggegaan. De sites zijn als voorheen, en Traefik Manager accepteert nu "
+"oudere apparaten."
+
+#. Used in the browser
+msgid "What is written?"
+msgstr "Wat wordt er geschreven?"
+
+#. Used in the browser
+msgid "What this does not prove:"
+msgstr "Wat dit niet bewijst:"
+
 #, python-format
 msgid ""
 "What this instance sees for your own request right now. Use it to check "
@@ -15363,6 +17457,10 @@ msgstr ""
 "Wat deze instantie nu voor je eigen verzoek ziet. Gebruik dit om te "
 "controleren of het echte client-IP de app bereikt voordat het logs, CrowdSec "
 "en %(ipallowlist)s voedt."
+
+#. Used in the browser
+msgid "What was counted?"
+msgstr "Wat is er geteld?"
 
 #. Used in the browser
 msgid "Where it fails"
@@ -15402,6 +17500,10 @@ msgstr ""
 "dat meestal %(http_traefik_8080)s - de servicenaam, niet %(localhost)s. "
 "Vereist %(api)s in je statische config."
 
+#. Used in the browser
+msgid "Which apps and devices can do it"
+msgstr "Welke apps en apparaten het kunnen"
+
 msgid "Which events raise a desktop notification."
 msgstr "Welke gebeurtenissen een bureaubladmelding geven."
 
@@ -15410,6 +17512,10 @@ msgid ""
 msgstr ""
 "Welke soorten gebeurtenissen dit kanaal bereiken. Selecteer er geen om elke "
 "categorie te sturen."
+
+#. Used in the browser
+msgid "Which sites must accept older devices?"
+msgstr "Welke sites moeten oudere apparaten accepteren?"
 
 msgid "Which tabs show the stat cards and entry points"
 msgstr "Welke tabbladen de statistiekkaarten en entrypoints tonen"
@@ -15425,6 +17531,10 @@ msgstr ""
 "forward-auth-provider voor Traefik Manager staat, kun je de ingebouwde login "
 "uit laten en de banner bevestigen."
 
+#. Used in the browser
+msgid "Who would be locked out by post-quantum only?"
+msgstr "Wie zou er bij alleen post-kwantum worden buitengesloten?"
+
 #, python-format
 msgid ""
 "Whole numbers from 1 to 50000, all different, sorted on save. The "
@@ -15433,6 +17543,19 @@ msgstr ""
 "Gehele getallen van 1 tot en met 50000, allemaal verschillend, bij het "
 "opslaan gesorteerd. De omgevingsvariabele %(log_line_steps)s bepaalt de "
 "beginwaarden."
+
+#. Used in the browser
+msgid "Will accept older devices:"
+msgstr "Gaat oudere apparaten accepteren:"
+
+msgid "Windows programs that use the encryption of Windows"
+msgstr "Windows-programma's die de versleuteling van Windows gebruiken"
+
+msgid "With OpenSSL 3.5 and newer"
+msgstr "Met OpenSSL 3.5 en nieuwer"
+
+msgid "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer"
+msgstr "Met OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 en nieuwer"
 
 #. Used in the browser
 #, python-brace-format
@@ -15451,6 +17574,14 @@ msgstr ""
 "Met mTLS worden de certpaden %(inside_the_agent)s opgezocht, dus mount ze "
 "daar ook. Een clientcertificaat vervangt de API-sleutel en machinelogin."
 
+#. Used in the browser
+msgid ""
+"Without an answer, Traefik Manager goes back by itself. So you cannot lock "
+"yourself out."
+msgstr ""
+"Zonder antwoord gaat Traefik Manager vanzelf terug. Zo kun je jezelf niet "
+"buitensluiten."
+
 #, python-format
 msgid "Without it, these routes lose their sign-in or allow list: %(routes)s"
 msgstr ""
@@ -15468,6 +17599,10 @@ msgstr ""
 msgctxt "button"
 msgid "Wizard"
 msgstr "Wizard"
+
+#. Used in the browser
+msgid "Working on it…"
+msgstr "Bezig…"
 
 #. Used in the browser
 msgctxt "button"
@@ -15506,6 +17641,21 @@ msgctxt "label"
 msgid "Yes"
 msgstr "Ja"
 
+msgid ""
+"You can only change this when you open Traefik Manager through this Traefik. "
+"Otherwise nobody could test that you get back in"
+msgstr ""
+"Je kunt dit alleen wijzigen als je Traefik Manager via deze Traefik opent. "
+"Anders kan niemand testen of je er weer in komt"
+
+#. Used in the browser
+msgid "You do not have to do anything."
+msgstr "Je hoeft niets te doen."
+
+#. Used in the browser
+msgid "You do not use it through this Traefik, so that way stays"
+msgstr "Je gebruikt het niet via deze Traefik, dus die weg blijft"
+
 msgid "You have stated that an external provider protects this instance."
 msgstr "Je hebt aangegeven dat een externe provider deze instantie beschermt."
 
@@ -15542,6 +17692,15 @@ msgstr ""
 msgid "Your account is not authorized to access this application."
 msgstr "Je account heeft geen toegang tot deze applicatie."
 
+#. Used in the browser
+#, python-brace-format
+msgid ""
+"Your browser still uses an old connection. Close this browser completely and "
+"open it again, or leave this page alone for {time}. It comes back by itself."
+msgstr ""
+"Je browser gebruikt nog een oude verbinding. Sluit deze browser helemaal en "
+"open hem opnieuw, of laat deze pagina {time} met rust. Ze komt vanzelf terug."
+
 #, python-format
 msgid "Your own proxies / LAN %(one_cidr_or)s"
 msgstr "Je eigen proxy’s / LAN %(one_cidr_or)s"
@@ -15569,6 +17728,10 @@ msgstr ""
 
 msgid "Your sign-in expired. Enter your password again."
 msgstr "Je inlogsessie is verlopen. Voer je wachtwoord opnieuw in."
+
+#. Used in the browser
+msgid "Your sign-in page"
+msgstr "Je inlogpagina"
 
 msgid ""
 "Your traefik.yml: entry points, certificate resolvers, providers and "
@@ -15599,6 +17762,16 @@ msgstr ""
 "een catch-all-router kan elk certificaat krijgen, dus niets wordt als "
 "ongebruikt aangemerkt"
 
+#. Used in the browser
+msgid ""
+"a client that was refused is not in the log, and neither is a device that "
+"connects rarely. A TV, an old phone or a monitoring service can still be "
+"locked out."
+msgstr ""
+"Een client die is geweigerd staat niet in het log, en een apparaat dat "
+"zelden verbinding maakt ook niet. Een tv, een oude telefoon of een "
+"monitoringdienst kan nog steeds worden buitengesloten."
+
 msgid "a config file could not be read, so nothing is called unused"
 msgstr ""
 "een configuratiebestand kon niet worden gelezen, dus niets wordt als "
@@ -15610,6 +17783,13 @@ msgid ""
 msgstr ""
 "een router matcht hosts via een reguliere expressie, dus de certificaten "
 "ervan zijn niet te bepalen"
+
+#. Used in the browser
+#, python-brace-format
+msgid "about {n} minute"
+msgid_plural "about {n} minutes"
+msgstr[0] "ongeveer {n} minuut"
+msgstr[1] "ongeveer {n} minuten"
 
 #. Used in the browser
 msgid "access log off"
@@ -15798,11 +17978,24 @@ msgid_plural "all {n} servers down"
 msgstr[0] "alle {n} server onbereikbaar"
 msgstr[1] "alle {n} servers onbereikbaar"
 
+#. Used in the browser
+msgid "also accepts older devices"
+msgid_plural "also accept older devices"
+msgstr[0] "accepteert ook oudere apparaten"
+msgstr[1] "accepteren ook oudere apparaten"
+
 #, python-format
 msgid "and %(num)d more"
 msgid_plural "and %(num)d more"
 msgstr[0] "en nog %(num)d"
 msgstr[1] "en nog %(num)d"
+
+#. Used in the browser
+#, python-brace-format
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "en nog {n}"
+msgstr[1] "en nog {n}"
 
 #. Used in the browser
 msgid "another entry point"
@@ -16090,6 +18283,10 @@ msgstr "samengesteld"
 #. Used in the browser
 msgid "configured in traefik.yml"
 msgstr "ingesteld in traefik.yml"
+
+#. Used in the browser
+msgid "conflict"
+msgstr "conflict"
 
 msgctxt "check failure"
 msgid "connection closed without a response"
@@ -16417,6 +18614,10 @@ msgid "failover service, health lives on its children"
 msgstr "failover-service, de gezondheid hangt af van de onderliggende services"
 
 #. Used in the browser
+msgid "few requests so far"
+msgstr "tot nu toe weinig verzoeken"
+
+#. Used in the browser
 msgid "file off"
 msgstr "file uit"
 
@@ -16511,6 +18712,9 @@ msgstr "GeoIP-DB van de host"
 msgid "http provider"
 msgstr "http-provider"
 
+msgid "iOS, iPadOS and macOS 26 and newer work"
+msgstr "iOS, iPadOS en macOS 26 en nieuwer werken"
+
 msgid "id is required"
 msgstr "id is verplicht"
 
@@ -16531,6 +18735,15 @@ msgstr "idle conn (90s)"
 #, python-brace-format
 msgid "idle {timeout}"
 msgstr "idle {timeout}"
+
+#. Used in the browser
+msgid "in the config folder of the agent"
+msgstr "in de configuratiemap van de agent"
+
+#. Used in the browser
+#, python-brace-format
+msgid "in the folder {folder}, as Traefik Manager sees it"
+msgstr "in de map {folder}, zoals Traefik Manager die ziet"
 
 #. Used in the browser
 msgid "in use"
@@ -16609,6 +18822,10 @@ msgstr "k8s/{providerLabel}"
 msgid "keep-alive, e.g. 15s"
 msgstr "keep-alive, bijv. 15s"
 
+#. Used in the browser
+msgid "key exchange not recognized"
+msgstr "sleuteluitwisseling niet herkend"
+
 #, python-format
 msgid "kind must be one of: %(channel_kinds)s"
 msgstr "kind moet een van de volgende zijn: %(channel_kinds)s"
@@ -16629,8 +18846,10 @@ msgstr[1] "laatste {n} regels"
 
 #. Used in the browser
 #, python-brace-format
-msgid "last {n} log lines"
-msgstr "laatste {n} logregels"
+msgid "last {n} log line"
+msgid_plural "last {n} log lines"
+msgstr[0] "laatste {n} logregel"
+msgstr[1] "laatste {n} logregels"
 
 #. Used in the browser
 msgctxt "label"
@@ -16657,6 +18876,10 @@ msgstr "laat leeg om de huidige te behouden"
 
 msgid "leave empty for Traefik's default"
 msgstr "laat leeg voor de standaard van Traefik"
+
+#. Used in the browser
+msgid "less than 1%"
+msgstr "minder dan 1%"
 
 #. Used in the browser
 msgid "link disabled for this route"
@@ -16886,6 +19109,14 @@ msgstr "geen SSH-meta"
 #. Used in the browser
 msgid "no ServiceName on these lines"
 msgstr "geen ServiceName in deze regels"
+
+#. Used in the browser
+msgid "no TLS request in this period"
+msgstr "geen TLS-verzoek in deze periode"
+
+#. Used in the browser
+msgid "no access log was found"
+msgstr "geen toegangslog gevonden"
 
 #. Used in the browser
 msgid "no access log, the Logs tab has nothing to read"
@@ -17219,6 +19450,11 @@ msgid "not logged"
 msgstr "niet gelogd"
 
 #. Used in the browser
+msgctxt "label"
+msgid "not recognized"
+msgstr "niet herkend"
+
+#. Used in the browser
 msgid "not referenced"
 msgstr "niet gerefereerd"
 
@@ -17420,6 +19656,10 @@ msgid "plain HTTP entry point"
 msgstr "gewoon HTTP-entrypoint"
 
 #. Used in the browser
+msgid "plain HTTP, no TLS"
+msgstr "gewone HTTP, geen TLS"
+
+#. Used in the browser
 msgctxt "label"
 msgid "plaintext"
 msgstr "platte tekst"
@@ -17553,6 +19793,10 @@ msgstr "stuurt door naar {to}"
 #. Used in the browser
 msgid "referenced by no router"
 msgstr "door geen router gerefereerd"
+
+#. Used in the browser
+msgid "refused now"
+msgstr "nu geweigerd"
 
 #. Used in the browser
 msgctxt "label"
@@ -17740,6 +19984,10 @@ msgid "settings"
 msgstr "instellingen"
 
 #. Used in the browser
+msgid "several routes have this name"
+msgstr "meerdere routes hebben deze naam"
+
+#. Used in the browser
 msgid "share of TLS requests with a post-quantum key exchange"
 msgstr "aandeel TLS-verzoeken met een post-kwantum-sleuteluitwisseling"
 
@@ -17772,6 +20020,17 @@ msgstr "gesimuleerd, er is niets afgedwongen"
 
 msgid "since must be a non-negative integer"
 msgstr "since moet een niet-negatief geheel getal zijn"
+
+#. Used in the browser
+#, python-brace-format
+msgid "since {date}"
+msgstr "sinds {date}"
+
+#. Used in the browser
+msgid "site is post-quantum only"
+msgid_plural "sites are post-quantum only"
+msgstr[0] "site is alleen post-kwantum"
+msgstr[1] "sites zijn alleen post-kwantum"
 
 #. Used in the browser
 msgctxt "label"
@@ -17873,6 +20132,10 @@ msgstr ""
 "POST=1 in"
 
 #. Used in the browser
+msgid "the access log cannot be read"
+msgstr "het toegangslog kan niet worden gelezen"
+
+#. Used in the browser
 msgid "the access log carries no user agent"
 msgstr "de toegangslog bevat geen user agent"
 
@@ -17883,6 +20146,14 @@ msgid ""
 msgstr ""
 "de toegangslog is leeg, Traefik heeft geen verzoek afgehandeld sinds de "
 "laatste rotatie"
+
+#. Used in the browser
+msgid "the access log is not JSON"
+msgstr "het toegangslog is geen JSON"
+
+msgctxt "check failure"
+msgid "the address does not offer post-quantum encryption"
+msgstr "het adres biedt geen post-kwantumversleuteling"
 
 #, python-format
 msgid "the agent answered HTTP %(status)s"
@@ -17913,6 +20184,14 @@ msgstr "er kan niet naar het bestand of de back-upmap worden geschreven"
 #, python-brace-format
 msgid "the link override is not an http or https URL. {fix_it_in}"
 msgstr "de aangepaste link is geen http- of https-URL. {fix_it_in}"
+
+#. Used in the browser
+msgid "the log lines do not carry it"
+msgstr "de logregels bevatten dit niet"
+
+#. Used in the browser
+msgid "the log names too many routers"
+msgstr "het log noemt te veel routers"
 
 msgid "the password is too long"
 msgstr "het wachtwoord is te lang"
@@ -17983,6 +20262,10 @@ msgstr "tm-CLI-documentatie"
 msgctxt "time range"
 msgid "to"
 msgstr "tot"
+
+#. Used in the browser
+msgid "today"
+msgstr "vandaag"
 
 #. Used in the browser
 msgid "tool"
@@ -18160,6 +20443,10 @@ msgid "usage stats on"
 msgstr "gebruiksstatistieken aan"
 
 #. Used in the browser
+msgid "used by no route"
+msgstr "door geen enkele route gebruikt"
+
+#. Used in the browser
 msgid "used by routers that list no entrypoints"
 msgstr "gebruikt door routers zonder entrypoints"
 
@@ -18315,6 +20602,10 @@ msgid "with {http}"
 msgstr "met {http}"
 
 #. Used in the browser
+msgid "without post-quantum"
+msgstr "zonder post-kwantum"
+
+#. Used in the browser
 #, python-brace-format
 msgid "worst {b}"
 msgstr "ergste {b}"
@@ -18433,6 +20724,13 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{b} ok"
 msgstr "{b} ok"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{classic} of {n} request without post-quantum encryption"
+msgid_plural "{classic} of {n} requests without post-quantum encryption"
+msgstr[0] "{classic} van {n} verzoek zonder post-kwantumversleuteling"
+msgstr[1] "{classic} van {n} verzoeken zonder post-kwantumversleuteling"
 
 #. Used in the browser
 #, python-brace-format
@@ -19080,6 +21378,16 @@ msgstr "{decErr} Nul zou verzonnen zijn, dus hier staat niets"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{device} from the internet, {when}"
+msgstr "{device} vanaf het internet, {when}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{device} on your network, {when}"
+msgstr "{device} in je netwerk, {when}"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{digest} digest"
 msgstr "samenvatting {digest}"
 
@@ -19512,6 +21820,15 @@ msgstr "{name} vertrouwt forwarded headers van iedereen"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{name} waits for your answer. Without one, Traefik Manager goes back by "
+"itself."
+msgstr ""
+"{name} wacht op je antwoord. Zonder antwoord gaat Traefik Manager vanzelf "
+"terug."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{name}, defined in {file}"
 msgstr "{name}, gedefinieerd in {file}"
 
@@ -19546,6 +21863,17 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{name}: {count} of {n} TLS request used a classic key exchange."
+msgid_plural "{name}: {count} of {n} TLS requests used a classic key exchange."
+msgstr[0] ""
+"{name}: {count} van {n} TLS-verzoek gebruikte een klassieke "
+"sleuteluitwisseling."
+msgstr[1] ""
+"{name}: {count} van {n} TLS-verzoeken gebruikten een klassieke "
+"sleuteluitwisseling."
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{name}: {count} of {n} request in this window ({pct}%), {failed} failed."
 msgid_plural ""
@@ -19561,6 +21889,11 @@ msgid "{name}: {count} of {n} request in this window ({pct}%)."
 msgid_plural "{name}: {count} of {n} requests in this window ({pct}%)."
 msgstr[0] "{name}: {count} van {n} verzoek in dit venster ({pct}%)."
 msgstr[1] "{name}: {count} van {n} verzoeken in dit venster ({pct}%)."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{name}: {text}"
+msgstr "{name}: {text}"
 
 #. Used in the browser
 #, python-brace-format
@@ -19602,6 +21935,13 @@ msgid "{n} TCP route"
 msgid_plural "{n} TCP routes"
 msgstr[0] "{n} TCP-route"
 msgstr[1] "{n} TCP-routes"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} TLS request"
+msgid_plural "{n} TLS requests"
+msgstr[0] "{n} TLS-verzoek"
+msgstr[1] "{n} TLS-verzoeken"
 
 #. Used in the browser
 #, python-brace-format
@@ -19749,6 +22089,13 @@ msgstr[1] "{n} samengestelde services"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} dag geleden"
+msgstr[1] "{n} dagen geleden"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} degraded"
 msgid_plural "{n} degraded"
 msgstr[0] "{n} gedegradeerd"
@@ -19760,6 +22107,12 @@ msgid "{n} down"
 msgid_plural "{n} down"
 msgstr[0] "{n} onbereikbaar"
 msgstr[1] "{n} onbereikbaar"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} encrypted requests in the last {days} days, {share} post-quantum."
+msgstr ""
+"{n} versleutelde verzoeken in de laatste {days} dagen, {share} post-kwantum."
 
 #. Used in the browser
 #, python-brace-format
@@ -19795,6 +22148,13 @@ msgid "{n} idle"
 msgid_plural "{n} idle"
 msgstr[0] "{n} inactief"
 msgstr[1] "{n} inactief"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} line of the access log was read."
+msgid_plural "{n} lines of the access log were read."
+msgstr[0] "{n} regel van het toegangslog is gelezen."
+msgstr[1] "{n} regels van het toegangslog zijn gelezen."
 
 #. Used in the browser
 #, python-brace-format
@@ -19861,6 +22221,11 @@ msgstr[1] "{n} middlewares: {names}"
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} min"
+msgstr "{n} min"
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} more"
 msgid_plural "{n} more"
 msgstr[0] "nog {n}"
@@ -19872,6 +22237,13 @@ msgid "{n} more object not drawn individually"
 msgid_plural "{n} more objects not drawn individually"
 msgstr[0] "nog {n} object niet afzonderlijk getekend"
 msgstr[1] "nog {n} objecten niet afzonderlijk getekend"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} more request without a logged key exchange"
+msgid_plural "{n} more requests without a logged key exchange"
+msgstr[0] "nog {n} verzoek zonder gelogde sleuteluitwisseling"
+msgstr[1] "nog {n} verzoeken zonder gelogde sleuteluitwisseling"
 
 #. Used in the browser
 #, python-brace-format
@@ -20025,6 +22397,13 @@ msgstr[1] ""
 
 #. Used in the browser
 #, python-brace-format
+msgid "{n} request in a TLS profile conflict"
+msgid_plural "{n} requests in a TLS profile conflict"
+msgstr[0] "{n} verzoek in een TLS-profielconflict"
+msgstr[1] "{n} verzoeken in een TLS-profielconflict"
+
+#. Used in the browser
+#, python-brace-format
 msgid ""
 "{n} request returned {code} {lgStatusName}. Click to filter the log list."
 msgid_plural ""
@@ -20033,6 +22412,15 @@ msgstr[0] ""
 "{n} verzoek gaf {code} {lgStatusName}. Klik om de loglijst te filteren."
 msgstr[1] ""
 "{n} verzoeken gaven {code} {lgStatusName}. Klik om de loglijst te filteren."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} request with a key exchange Traefik Manager does not know"
+msgid_plural "{n} requests with a key exchange Traefik Manager does not know"
+msgstr[0] ""
+"{n} verzoek met een sleuteluitwisseling die Traefik Manager niet kent"
+msgstr[1] ""
+"{n} verzoeken met een sleuteluitwisseling die Traefik Manager niet kent"
 
 #. Used in the browser
 #, python-brace-format
@@ -20127,6 +22515,17 @@ msgstr[1] "{n} scenario’s"
 
 #. Used in the browser
 #, python-brace-format
+msgid ""
+"{n} second left. Without an answer, Traefik Manager goes back by itself."
+msgid_plural ""
+"{n} seconds left. Without an answer, Traefik Manager goes back by itself."
+msgstr[0] ""
+"Nog {n} seconde. Zonder antwoord gaat Traefik Manager vanzelf terug."
+msgstr[1] ""
+"Nog {n} seconden. Zonder antwoord gaat Traefik Manager vanzelf terug."
+
+#. Used in the browser
+#, python-brace-format
 msgid "{n} server"
 msgid_plural "{n} servers"
 msgstr[0] "{n} server"
@@ -20193,6 +22592,34 @@ msgid "{n} service: {details}"
 msgid_plural "{n} services: {details}"
 msgstr[0] "{n} service: {details}"
 msgstr[1] "{n} services: {details}"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site also accepts older devices."
+msgid_plural "{n} sites also accept older devices."
+msgstr[0] "{n} site accepteert ook oudere apparaten."
+msgstr[1] "{n} sites accepteren ook oudere apparaten."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager also accept older devices."
+msgid_plural "{n} sites and Traefik Manager also accept older devices."
+msgstr[0] "{n} site en Traefik Manager accepteren ook oudere apparaten."
+msgstr[1] "{n} sites en Traefik Manager accepteren ook oudere apparaten."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site and Traefik Manager are post-quantum only."
+msgid_plural "{n} sites and Traefik Manager are post-quantum only."
+msgstr[0] "{n} site en Traefik Manager zijn alleen post-kwantum."
+msgstr[1] "{n} sites en Traefik Manager zijn alleen post-kwantum."
+
+#. Used in the browser
+#, python-brace-format
+msgid "{n} site is post-quantum only."
+msgid_plural "{n} sites are post-quantum only."
+msgstr[0] "{n} site is alleen post-kwantum."
+msgstr[1] "{n} sites zijn alleen post-kwantum."
 
 #. Used in the browser
 #, python-brace-format
@@ -20573,6 +23000,11 @@ msgstr[1] "{setting}: {n} bereiken"
 #, python-brace-format
 msgid "{severity} and above"
 msgstr "{severity} en hoger"
+
+#. Used in the browser
+#, python-brace-format
+msgid "{share} of the encrypted requests were post-quantum."
+msgstr "{share} van de versleutelde verzoeken was post-kwantum."
 
 #. Used in the browser
 #, python-brace-format

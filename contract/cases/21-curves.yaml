@@ -1,0 +1,29 @@
+v2_only: names of key exchanges are checked against the version of Traefik, 3.8.0 here
+cases:
+  - name: curves anon refused
+    method: GET
+    path: /api/traefik/curves
+    as: anon
+    status: 401
+  - name: curves
+    method: GET
+    path: /api/traefik/curves
+  - name: curves via apikey
+    method: GET
+    path: /api/traefik/curves
+    as: apikey
+  - name: curves unknown server
+    method: GET
+    path: /api/traefik/curves?server=nope
+    status: 404
+  - name: tls save with a name this version does not accept
+    method: POST
+    path: /api/tls-options
+    json: {name: pq, originalName: "", curvePreferences: [X25519MLKEM768, MLKEM1024]}
+    status: 400
+    files: [config/dynamic.yml]
+  - name: tls save with names this version accepts
+    method: POST
+    path: /api/tls-options
+    json: {name: pq, originalName: "", minVersion: VersionTLS13, curvePreferences: [X25519MLKEM768, SecP256r1MLKEM768]}
+    files: [config/dynamic.yml]

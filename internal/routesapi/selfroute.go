@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -108,6 +109,8 @@ type selfRouteState struct {
 	after    string
 	remove   string
 	removeOK bool
+	notes    []string
+	keep     *routes.Followed
 }
 
 type selfRouteHandler struct{ a *API }
@@ -162,7 +165,12 @@ func (h selfRouteHandler) Serve(c *gate.Call) gate.Reply {
 	if err := h.a.Settings.Update(settings.Changes{{Key: "self_route", Value: st.sr}}); err != nil {
 		return flaskjson.ServerError(c)
 	}
-	return mustJSON(200, map[string]any{"ok": true})
+	h.a.NoteKept(c, "", st.keep)
+	body := map[string]any{"ok": true}
+	for _, note := range st.notes {
+		routes.AddWarning(body, note)
+	}
+	return mustJSON(200, body)
 }
 
 func dirWritable(dir string) bool {
@@ -194,7 +202,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	if ep == "" {
 		ep = a.bestEntrypoint(c)
 	}
-	s, _, ok := a.selfRouteSetting()
+	s, saved, ok := a.selfRouteSetting()
 	if !ok {
 		return nil, false
 	}
@@ -235,6 +243,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	env := &routes.EditEnv{Raw: raw, Disabled: yamlrt.Map{}, Ledger: yamlrt.Map{}}
 	st := &selfRouteState{held: held}
 	in := routes.SelfRoute{Domain: domain, ServiceURL: svcURL, CertResolver: resolver, RouterName: router, EntryPoint: ep}
+	in.Was, _ = saved["router_name"].(string)
 	switch {
 	case list.DirSet && domain != "":
 		path := filepath.Join(list.Dir, routes.SelfRouteFile)
@@ -282,6 +291,7 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 	} else {
 		st.sr = yamlrt.Map{{Key: "domain", Value: ""}, {Key: "service_url", Value: ""}}
 	}
+	live, hosts := a.KeptWay(c, "")
 	if st.res != nil {
 		if st.res.Status != 200 {
 			st.reply = mustJSON(st.res.Status, st.res.Body)
@@ -290,6 +300,25 @@ func (a *API) selfRoutePost(c *gate.Call, b flaskjson.Body) (*selfRouteState, bo
 		}
 		if no := st.res.Preflight(); no != nil {
 			return refuse(mustJSON(no.Status, no.Body))
+		}
+		before, after := st.res.HostTexts(list.Paths)
+		if domain != "" {
+			st.keep = routes.KeptAfter(c.Request().Context(), before, after, live, router)
+		}
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, true); g != nil && g.Refused != nil {
+			return refuse(WayRefused(c, g.Refused))
+		} else if g != nil {
+			st.res.UseTexts(g.Texts)
+			st.notes = g.Notes(c.T())
+		}
+	}
+	if st.remove != "" {
+		before, _ := (&routes.EditResult{}).HostTexts(list.Paths)
+		after := slices.DeleteFunc(slices.Clone(before), func(f [2]string) bool { return f[0] == st.remove })
+		if g := routes.GuardWay(c.Request().Context(), c.T(), before, after, live, hosts, false); g != nil && g.Refused != nil {
+			return refuse(WayRefused(c, g.Refused))
+		} else if g != nil {
+			st.notes = g.Notes(c.T())
 		}
 	}
 	kept = true

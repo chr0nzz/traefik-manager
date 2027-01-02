@@ -117,6 +117,8 @@ func (s *entityFiles) unreadable(f *rawFile, target bool) string {
 	switch {
 	case f.refused != nil:
 		return agenterrors.Render(f.refused.code, f.refused.params, s.er.r.env.T)
+	case s.agent != nil && target && f.missing && slices.Contains(s.agent.unseen, f.path):
+		return s.er.unseenFile(f.path)
 	case s.agent != nil && (target || f.problem != notAMap):
 		return s.er.agentProblem(f)
 	case s.agent != nil:
@@ -137,9 +139,13 @@ func (s *entityFiles) anyUnreadable() string {
 		}
 	}
 	if s.agent != nil && len(s.agent.unseen) > 0 {
-		return agenterrors.Render("raw_file_unreadable", map[string]any{"file": s.agent.unseen[0]}, s.er.r.env.T)
+		return s.er.unseenFile(s.agent.unseen[0])
 	}
 	return ""
+}
+
+func (er *editRun) unseenFile(name string) string {
+	return agenterrors.Render("raw_file_unreadable", map[string]any{"file": name}, er.r.env.T)
 }
 
 func (s *entityFiles) configs() []*Dict {

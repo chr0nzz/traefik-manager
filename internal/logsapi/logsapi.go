@@ -1,6 +1,7 @@
 package logsapi
 
 import (
+	"encoding/json"
 	"errors"
 	"log"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/i18n"
 	"github.com/chr0nzz/traefik-manager/internal/logtail"
 	"github.com/chr0nzz/traefik-manager/internal/notify"
+	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/ratelimit"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
@@ -38,6 +40,9 @@ type API struct {
 	Notify   *notify.Store
 	Reach    *reach.Client
 	Now      func() time.Time
+	Traefik  func(c *gate.Call) string
+	counter  pqlog.Counter
+	days     pqlog.Days
 	database geoip.Database
 	updater  geoip.Updater
 }
@@ -60,6 +65,7 @@ func (a *API) GeoIP() *geoip.Updater { return a.updates() }
 func (a *API) Handlers() map[string]gate.Handler {
 	return map[string]gate.Handler{
 		"api_logs":         view(a.logs),
+		"api_logs_pq":      view(a.postQuantum),
 		"api_geoip_status": view(a.status),
 		"api_geoip_lookup": lookup{a},
 		"api_geoip_update": updater{a, a.updates()},
@@ -108,15 +114,110 @@ func lineCap(s yamlrt.Map) int64 {
 	return min(top, settings.LogLineMax)
 }
 
-func (a *API) logs(c *gate.Call) (gate.Reply, bool) {
-	lines := any(defaultLines)
+func askedLines(c *gate.Call, lines any) (any, bool) {
 	if raw, sent := c.Query("lines"); sent {
 		var err error
 		if lines, err = settings.PyIntCall(raw); err != nil {
 			lines = int64(0)
 		}
 	}
-	if settings.IntCmp(lines, 1) < 0 {
+	return lines, settings.IntCmp(lines, 1) >= 0
+}
+
+type place struct {
+	real    string
+	refused any
+}
+
+func (a *API) accessLog(c *gate.Call, s yamlrt.Map) (*place, bool) {
+	path, refused, ok := a.Paths.Configured("log", s, c.Warn())
+	if !ok {
+		return nil, false
+	}
+	configs, ok := configpaths.Current(a.Configs)
+	if !ok {
+		return nil, false
+	}
+	p := &place{real: a.Paths.Reader(configs.Paths, path).Resolve(path, c.Warn())}
+	if refused != nil {
+		p.refused = refused
+	}
+	return p, true
+}
+
+func (p *place) exists() bool {
+	_, err := os.Stat(p.real)
+	return p.real != "" && err == nil
+}
+
+func (a *API) postQuantum(c *gate.Call) (gate.Reply, bool) {
+	s, ok := a.settings()
+	if !ok {
+		return gate.Reply{}, false
+	}
+	last := int64(0)
+	if raw, sent := c.Query("lines"); sent {
+		if last, ok = pqlog.AskedLines(raw, lineCap(s)); !ok {
+			return reply(400, map[string]any{"ok": false, "code": "invalid_lines", "error": c.T().Gettext("Invalid lines parameter")})
+		}
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok {
+		return gate.Reply{}, false
+	}
+	return reply(200, a.countLog(c, p.real, last))
+}
+
+func (a *API) countLog(c *gate.Call, path string, last int64) map[string]any {
+	return a.counter.Answer(c.Request().Context(), path, last, func() string {
+		if a.Traefik == nil {
+			return ""
+		}
+		return a.Traefik(c)
+	})
+}
+
+func (a *API) PqCount(c *gate.Call) []byte {
+	s, ok := a.settings()
+	if !ok {
+		return nil
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok {
+		return nil
+	}
+	body, _ := json.Marshal(a.countLog(c, p.real, 0))
+	return body
+}
+
+func (a *API) DayCounts(c *gate.Call) (*pqlog.Daily, bool) {
+	s, ok := a.settings()
+	if !ok {
+		return nil, false
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok || p.real == "" {
+		return nil, false
+	}
+	return a.days.Ask(p.real, c.Now()), true
+}
+
+func (a *API) LastLines(c *gate.Call, n int64) ([]string, bool) {
+	s, ok := a.settings()
+	if !ok {
+		return nil, false
+	}
+	p, ok := a.accessLog(c, s)
+	if !ok || p.real == "" {
+		return nil, false
+	}
+	lines, err := readLog(p.real, n)
+	return lines, err == nil
+}
+
+func (a *API) logs(c *gate.Call) (gate.Reply, bool) {
+	lines, valid := askedLines(c, defaultLines)
+	if !valid {
 		return reply(400, map[string]any{"error": c.T().Gettext("Invalid lines parameter")})
 	}
 	s, ok := a.settings()
@@ -127,11 +228,7 @@ func (a *API) logs(c *gate.Call) (gate.Reply, bool) {
 	if settings.IntCmp(lines, limit) < 0 {
 		limit = lines.(int64)
 	}
-	path, refused, ok := a.Paths.Configured("log", s, c.Warn())
-	if !ok {
-		return gate.Reply{}, false
-	}
-	configs, ok := configpaths.Current(a.Configs)
+	p, ok := a.accessLog(c, s)
 	if !ok {
 		return gate.Reply{}, false
 	}
@@ -139,11 +236,11 @@ func (a *API) logs(c *gate.Call) (gate.Reply, bool) {
 		return reply(200, map[string]any{"error": msg, "lines": []any{}})
 	}
 	missing := c.T().Gettext("Access log not found. Set ACCESS_LOG_PATH env var or configure the path in Settings.")
-	real := a.Paths.Reader(configs.Paths, path).Resolve(path, c.Warn())
-	if _, err := os.Stat(real); real == "" || err != nil {
-		if refused != nil {
+	real := p.real
+	if !p.exists() {
+		if p.refused != nil {
 			return failed(i18n.Render(&i18n.Spec{ID: "Access log path refused: %(refused)s",
-				Params: []i18n.Param{{Key: "refused", Value: refused}}}, c.T()))
+				Params: []i18n.Param{{Key: "refused", Value: p.refused}}}, c.T()))
 		}
 		return failed(missing)
 	}

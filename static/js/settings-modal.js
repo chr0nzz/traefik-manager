@@ -2056,6 +2056,7 @@ function applyUiPrefs() {
     html.classList.toggle('tm-stats-here', !!_act && _statTabSet().has(_act.id.replace(/^tab-/, '')));
     const _pref = tmPref('layoutMode');
     html.classList.toggle('tm-fixed', _pref === 'fixed' || _pref === 'classic');
+    syncDetailDock();
     buildSideNav();
     placeStatCards();
     const statsPanelEl = document.getElementById('statsPanel');
@@ -2410,11 +2411,12 @@ async function loadAgentsList() {
                 <div class="sc-set-l">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full flex-shrink-0" id="agent-dot-${_esc(a.id)}" style="background:var(--muted)"></span>
-                        <span class="agent-name-label sc-set-n truncate">${_esc(a.name)}</span>
+                        <span class="agent-name-label sc-set-n truncate" id="agent-name-${_esc(a.id)}">${_esc(a.name)}</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <span class="agent-url-label sc-set-d truncate">${_esc(a.url)}</span>
                     </div>
+                    <div class="agent-link" id="agent-link-${_esc(a.id)}"></div>
                 </div>
                 <div class="sc-set-v">
                     <button onclick="openAgentKeys(${_jsArg(a.id)},${_jsArg(a.name)})" class="btn-icon" title="${th('API Keys')}"><i class="ph-bold ph-key text-xs"></i></button>
@@ -2422,7 +2424,7 @@ async function loadAgentsList() {
                     <button onclick="deleteAgent(${_jsArg(a.id)},${_jsArg(a.name)})" class="btn-icon" title="${thc('tooltip', 'Remove')}" style="color:var(--red)"><i class="ph-bold ph-trash text-xs"></i></button>
                 </div>
             </div>`).join('');
-        agents.forEach(a => pingAgent(a.id, a.url));
+        agents.forEach(a => { _agentLinkDraw(a, null); pingAgent(a.id, a.url, a); });
         updateServerSwitcher(agents);
     } catch(e) {
         body.innerHTML = `<div class="text-center py-6 text-xs" style="color:var(--red)">${_esc(_netErrText(e, t('Failed to load agents')))}</div>`;
@@ -2630,22 +2632,60 @@ async function deleteActiveAgentKey(keyId, keyName) {
     } catch(e) { showToast(_netErrText(e, t('Revoke failed')), 'error'); }
 }
 
-async function pingAgent(id, url) {
+function _agentLinkDraw(a, d) {
+    const box = document.getElementById('agent-link-' + a.id);
+    if (!box) return;
+    if (d && d.pq_link) a.pq_link = d.pq_link;
+    const plain = !/^https:/i.test(a.url), only = a.pq_link === 'require', link = plain ? 'none' : d && d.link || '', refused = only && link === 'classic';
+    const open = !plain && !a.pq_link && !!link && (a.linkTries || 0) < 12;
+    const [state, label] = plain ? ['unknown', t('Not TLS')] : link === 'pq' ? ['pq', t('Post-quantum')] : link === 'classic' ? ['classic', t('Classic')] : ['unknown', d ? t('Connection not known') : t('Checking…')];
+    const note = plain ? t('Traefik Manager cannot judge the network below an HTTP address, for example a VPN.')
+        : refused ? t('Its address no longer offers post-quantum encryption, so Traefik Manager does not send its key.')
+            : only ? t('Its key is only sent over post-quantum encryption.') : open ? t('Being checked…') : !link && a.pq_link !== 'allow' ? '' : link === 'classic' ? t('Its address does not offer post-quantum encryption.') : t('It also accepts older encryption.');
+    const held = box.contains(document.activeElement);
+    box.innerHTML = `<span class="pq-seen pq-seen-${_esc(state)}">${_esc(label)}${d && d.curve ? ` <span dir="ltr">${_esc(d.curve)}</span>` : ''}</span><p class="${refused ? 'pqw-warn' : ''}">${_esc(note)}</p>`
+        + (refused ? `<button type="button" class="btn-secondary text-xs" data-agent-link="allow">${th('Also accept older encryption')}</button>`
+            : plain || open || !only && link !== 'pq' ? '' : `<div class="agent-link-only"><button type="button" class="toggle-switch${only ? ' on' : ''}" role="switch" aria-checked="${only}" aria-labelledby="agent-link-name-${_esc(a.id)} agent-name-${_esc(a.id)}" data-agent-link="${only ? 'allow' : 'require'}"><span class="toggle-knob"></span></button><span id="agent-link-name-${_esc(a.id)}">${th('Post-quantum only')}</span></div>`);
+    const button = box.querySelector('[data-agent-link]');
+    if (held) button?.focus();
+    if (open) {
+        clearTimeout(a.linkTimer);
+        a.linkTimer = setTimeout(() => { if (box.isConnected && box.getClientRects().length) { a.linkTries = (a.linkTries || 0) + 1; pingAgent(a.id, a.url, a); } }, 5000);
+    }
+    if (button) button.onclick = async () => {
+        if (button.ariaBusy === 'true') return;
+        button.ariaBusy = 'true';
+        const next = button.dataset.agentLink, done = await setAgentLink(a.id, next);
+        button.ariaBusy = 'false';
+        if (done) { a.pq_link = next; _agentLinkDraw(a, d); }
+        box.querySelector('[data-agent-link]')?.focus();
+        if (done) pingAgent(a.id, a.url, a);
+    };
+}
+
+async function pingAgent(id, url, agent) {
     const dot = document.getElementById('agent-dot-' + id);
     if (!dot) return;
     try {
         const res  = await fetch('/api/agents/' + id + '/health');
         const data = await res.json();
         dot.style.background = data.ok ? 'var(--green)' : 'var(--red)';
+        if (agent) _agentLinkDraw(agent, data);
     } catch(e) { if (dot) dot.style.background = 'var(--red)'; }
 }
 
 
-async function deleteAgent(id, name) {
-    if (!await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
+async function deleteAgent(id, name, force) {
+    if (!force && !await _confirm(t('Remove agent "{name}"? This only removes it from TM settings - the agent service on the remote server is unaffected.', { name }), t('Remove Agent'), tc('button', 'Remove'))) return;
     try {
-        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders() });
+        const res  = await tmConfirmedFetch('/api/agents/' + id, { method: 'DELETE', headers: _csrfHeaders(), ...(force ? { body: JSON.stringify({ force: true }) } : {}) });
         if (!res) return;
+        if (res.status === 409) {
+            const why = await res.json().catch(() => ({}));
+            if (why.code !== 'pq_waiting' || !why.may_force || force) { showToast(why.error || t('Remove failed'), 'error'); return; }
+            if (await _confirm(why.error, t('Remove Agent'), tc('button', 'Remove anyway'))) deleteAgent(id, name, true);
+            return;
+        }
         if (!res.ok) { showToast(await _errText(res, t('Remove failed')), 'error'); return; }
         const data = await res.json();
         if (data.ok) { showToast(t('Agent removed'), 'success'); loadAgentsList(); }
@@ -2859,7 +2899,7 @@ function _agentIdentityChanged() {
     if (msg) msg.textContent = '';
 }
 
-async function saveAgentIdentity() {
+async function saveAgentIdentity(accept) {
     if (!_agentWizId) return;
     const name = document.getElementById('agEditName').value.trim();
     const url  = document.getElementById('agEditUrl').value.trim();
@@ -2867,6 +2907,7 @@ async function saveAgentIdentity() {
     const btn  = document.getElementById('agEditSaveBtn');
     const body = { name, url };
     if (_agentUrlChanged(url)) body.current_api_key = document.getElementById('agEditKey').value.trim();
+    if (accept === true) body.pq_link = 'allow';
     btn.disabled = true;
     try {
         const res = await fetch('/api/agents/' + _agentWizId, {
@@ -2876,6 +2917,14 @@ async function saveAgentIdentity() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
+            if (data.code === 'weaker_link' && !accept) {
+                if (await _confirmWith({ title: t('Also accept older encryption?'), message: data.error, okLabel: t('Also accept older encryption'), danger: true }).then(r => r.ok)) return saveAgentIdentity(true);
+                document.getElementById('agEditUrl').value = _agEditOrig.url;
+                _agentIdentityChanged();
+                msg.textContent = t('The address was not changed');
+                msg.style.color = 'var(--muted)';
+                return;
+            }
             msg.textContent = data.error || data.message || await _errText(res, t('Save failed'));
             msg.style.color = 'var(--red)';
             btn.disabled = false;
@@ -2884,7 +2933,7 @@ async function saveAgentIdentity() {
         _agEditOrig = { name, url };
         document.getElementById('agEditKey').value = '';
         _agentIdentityChanged();
-        msg.textContent = tc('label', 'Saved');
+        msg.textContent = data.link_note || tc('label', 'Saved');
         msg.style.color = 'var(--green)';
         refreshAgentRegistry();
     } catch (e) {

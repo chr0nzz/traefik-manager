@@ -32,3 +32,17 @@ func TestStateThatCannotBeReadIsNoData(t *testing.T) {
 		t.Fatalf("dir state: %v", m)
 	}
 }
+
+func TestTheRouteCheckNamesARefusedLink(t *testing.T) {
+	h := newEntityGate(t, "http: {}\n", "http: {}\n", "")
+	os.WriteFile(filepath.Join(h.dir, "agents.yml"), []byte(`{"agents": [{"id": "a1", "name": "edge", "url": "https://127.0.0.1:1", "api_key": "k"}]}`), 0o600)
+	for state, want := range map[string]bool{"weak": true, "up": false, "down": false} {
+		os.WriteFile(filepath.Join(h.api.configDir(), "monitor.json"), []byte(`{"agents": {"a1": "`+state+`"}}`), 0o600)
+		if w := h.do("GET", "/api/routes/health?agent_id=a1", "", nil); w.Code != 200 || strings.Contains(w.Body.String(), `"link":"refused"`) != want {
+			t.Errorf("%s: %d %s", state, w.Code, w.Body)
+		}
+		if w := h.do("GET", "/api/routes/health", "", nil); strings.Contains(w.Body.String(), "link") {
+			t.Errorf("the Host has no link: %s", w.Body)
+		}
+	}
+}

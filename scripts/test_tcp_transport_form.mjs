@@ -19,7 +19,7 @@ function slice(text, from, to, file) {
 const code = [
     slice(src, 'const _TCP_TP_TEXT', 'let _routeTabOpen', 'routes.js'),
     slice(src, 'function setTcpTlsMode(', 'function toggleTcpCertResolver(', 'routes.js'),
-    slice(core, 'function _atLeast38(', 'const _TP_PQ_CURVES', 'core.js'),
+    slice(core, 'function _atLeast38(', 'let _pqSupport', 'core.js'),
     slice(core, 'function _gate38(', '\n}\n', 'core.js') + '\n}\n',
 ].join('\n');
 

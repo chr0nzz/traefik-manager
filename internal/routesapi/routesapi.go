@@ -1,6 +1,7 @@
 package routesapi
 
 import (
+	"context"
 	"strings"
 	"sync"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/chr0nzz/traefik-manager/internal/configpaths"
 	"github.com/chr0nzz/traefik-manager/internal/gate"
 	"github.com/chr0nzz/traefik-manager/internal/notify"
+	"github.com/chr0nzz/traefik-manager/internal/pqlog"
 	"github.com/chr0nzz/traefik-manager/internal/pyurl"
 	"github.com/chr0nzz/traefik-manager/internal/reach"
 	"github.com/chr0nzz/traefik-manager/internal/settings"
@@ -28,6 +30,11 @@ type API struct {
 	PingClock func() float64
 	Agents    *agentstore.Store
 	Pushed    func(agentID, action string)
+	PqCount   func(c *gate.Call, server string) []byte
+	LogLines  func(c *gate.Call, n int64) ([]string, bool)
+	Days      *pqlog.Store
+	Names     func(ctx context.Context, host string) ([]string, error)
+	marks     wayMarks
 	storeOnce sync.Once
 	scans     configpaths.ScanCache
 }
@@ -42,10 +49,15 @@ func (a *API) Handlers() map[string]gate.Handler {
 		"api_routes":               decided{decide: a.routesList(false)},
 		"api_routes_all":           decided{decide: a.routesList(true)},
 		"api_route_raw_get":        rawHandler{decide: a.rawGet},
-		"api_route_raw_save":       rawHandler{decide: a.rawSave, notify: a.Notify},
+		"api_route_raw_save":       rawHandler{decide: a.rawSave, notify: a.Notify, kept: a.NoteKept},
 		"api_toggle_route":         editHandler{decide: a.toggle, a: a},
 		"delete_entry":             editHandler{decide: a.deleteRoute, a: a},
 		"save_entry":               saveHandler{a: a},
+		"api_pq_readiness":         decided{decide: a.readiness},
+		"api_way":                  decided{decide: answerWay},
+		"api_pq_only_get":          editHandler{decide: a.pqShow, a: a},
+		"api_pq_only_save":         entityHandler{editHandler{decide: a.pqSave, a: a}, "Post-quantum only save error", "The TLS profile could not be saved. See the server log for details.", ""},
+		"api_traefik_curves":       decided{decide: a.traefikCurves},
 		"save_middleware":          entityHandler{editHandler{decide: a.saveMiddleware, a: a}, "Middleware save error", "Error saving middleware", ""},
 		"delete_middleware":        entityHandler{editHandler{decide: a.deleteMiddleware, a: a}, "Middleware delete error", "Error deleting middleware", ""},
 		"api_services":             servicesView{a},
@@ -105,6 +117,12 @@ func queryArg(c *gate.Call, name string) string {
 
 func (a *API) paths() configpaths.Env {
 	return configpaths.Env{Lookup: a.Lookup, AppDir: a.AppDir, Cache: &a.scans}
+}
+
+func (a *API) pathsNow() configpaths.Env {
+	env := a.paths()
+	env.Fresh = true
+	return env
 }
 
 func (a *API) configs(c *gate.Call) (gate.Reply, bool) {

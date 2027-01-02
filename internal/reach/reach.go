@@ -44,6 +44,7 @@ type Response struct {
 	URL      string
 	Body     []byte
 	Header   http.Header
+	TLS      *tls.ConnectionState
 }
 
 type Getter interface {
@@ -328,7 +329,11 @@ func (g *HTTPGetter) Get(ctx context.Context, target string) (*Response, error) 
 		ua = version.UserAgent()
 	}
 	req.Header.Set("User-Agent", ua)
-	resp, err := g.Client.Do(g.viaProxy(req))
+	req = g.viaProxy(req)
+	resp, err := g.Client.Do(req)
+	if err == nil && resp.StatusCode == http.StatusMisdirectedRequest {
+		resp, err = onceMore(g.Client, g.clientFor(false, false, true, false, false, Timeout), req, resp)
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -1,8 +1,10 @@
 package routesapi
 
 import (
+	"context"
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/chr0nzz/traefik-manager/internal/agentcfg"
@@ -145,7 +147,64 @@ func (a *API) writeAgent(c *gate.Call, st *editState) error {
 	return a.agentClient(st.agent).WriteAll(c.Request().Context(), st.budget, st.writes, c.T())
 }
 
+func (a *API) saveLedger(was, next yamlrt.Map) error {
+	return a.Settings.MergeDicts(yamlrt.Map{{Key: "managed_middlewares", Value: was}}, yamlrt.Map{{Key: "managed_middlewares", Value: next}})
+}
+
 func (a *API) commit(c *gate.Call, st *editState) error {
+	if !st.res.LedgerFirst {
+		return a.commitFiles(c, st)
+	}
+	if err := a.saveLedger(st.ledger, st.res.LedgerAfter); err != nil {
+		return err
+	}
+	st.res.SaveLedger = false
+	err := a.commitFiles(c, st)
+	var partial *agentcfg.PartialError
+	if err != nil && !errors.As(err, &partial) && len(st.writes) > 0 {
+		switch a.arrived(c, st) {
+		case arrivedAll:
+			st.pushes = st.res.Status == 200
+			return nil
+		case arrivedSome:
+			return err
+		}
+	}
+	if err != nil && !errors.As(err, &partial) {
+		if back := a.saveLedger(st.res.LedgerAfter, st.ledger); back != nil {
+			c.Error().Printf("The record of the TLS profile could not be put back: %s", back)
+		}
+	}
+	return err
+}
+
+const (
+	arrivedNone = iota
+	arrivedSome
+	arrivedAll
+)
+
+func (a *API) arrived(c *gate.Call, st *editState) int {
+	l, ok := a.agentClient(st.agent).List(context.WithoutCancel(c.Request().Context()), st.budget)
+	if !ok {
+		return arrivedSome
+	}
+	there := 0
+	for _, w := range st.writes {
+		if slices.Contains(l.Files, [2]string{w.Name, w.Content}) {
+			there++
+		}
+	}
+	switch there {
+	case 0:
+		return arrivedNone
+	case len(st.writes):
+		return arrivedAll
+	}
+	return arrivedSome
+}
+
+func (a *API) commitFiles(c *gate.Call, st *editState) error {
 	err := st.res.Apply()
 	st.held.replay(c)
 	if err != nil {
@@ -161,8 +220,7 @@ func (a *API) commit(c *gate.Call, st *editState) error {
 		}
 	}
 	if st.res.SaveLedger {
-		if err := a.Settings.MergeDicts(yamlrt.Map{{Key: "managed_middlewares", Value: st.ledger}},
-			yamlrt.Map{{Key: "managed_middlewares", Value: st.res.LedgerAfter}}); err != nil {
+		if err := a.saveLedger(st.ledger, st.res.LedgerAfter); err != nil {
 			return err
 		}
 	}
@@ -180,6 +238,8 @@ type editInput struct {
 	agentID string
 	scope   string
 	action  string
+	curves  []string
+	way     bool
 }
 
 func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env *routes.EditEnv, ag *agentcfg.Agent, held *heldLog) (*editState, bool)) (*editState, bool) {
@@ -195,6 +255,10 @@ func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env 
 	scopes := []string{in.scope}
 	if unknownAgent {
 		scopes = []string{"config:local", in.scope}
+	}
+	version := a.versionOnce(c, in.agentID)
+	if routes.MayNeedVersion(in.curves) {
+		version()
 	}
 	held := &heldLog{}
 	answered := func(r gate.Reply) (*editState, bool) { return &editState{held: held, reply: r}, true }
@@ -253,6 +317,18 @@ func (a *API) lockedEdit(c *gate.Call, in editInput, run func(s yamlrt.Map, env 
 		st.reply = mustJSON(st.res.Status, st.res.Body)
 		st.pushes = st.res.Status == 200
 		st.res = nil
+	}
+	if st.res != nil && st.res.Status == 200 {
+		if v := judgeCurves(version, st.res.NewCurves(st.writes)); v != nil && v.Refused {
+			return answered(mustJSON(400, v.Body(c.T())))
+		} else if v != nil {
+			routes.AddWarning(st.res.Body, v.Text(c.T()))
+		}
+	}
+	if st.res != nil && st.res.Status == 200 && !in.way {
+		if no := a.guardWay(c, st, env, ag, ledger); no != nil {
+			return answered(*no)
+		}
 	}
 	target := in.agentID
 	if ag == nil {

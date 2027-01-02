@@ -193,6 +193,10 @@ func (a *API) routesHealth(c *gate.Call) (gate.Reply, bool) {
 		}
 		routes[rid] = public(c, entry)
 	}
-	return jsonReply(200, map[string]any{"enabled": settings.Truthy(get(s, "route_check_enabled", true)),
-		"interval": healthInterval(s), "checked_at": traefikapi.Plain(get(meta, "checked_at", nil)), "routes": routes})
+	out := map[string]any{"enabled": settings.Truthy(get(s, "route_check_enabled", true)),
+		"interval": healthInterval(s), "checked_at": traefikapi.Plain(get(meta, "checked_at", nil)), "routes": routes}
+	if agents, _ := get(data, "agents", nil).(yamlrt.Map); agentID != "" && get(agents, agentID, nil) == "weak" {
+		out["link"] = "refused"
+	}
+	return jsonReply(200, out)
 }

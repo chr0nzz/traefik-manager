@@ -1,0 +1,510 @@
+[
+  {
+    "name": "look anon refused",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "look badkey refused",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "look",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "counted": {
+        "bots": 0,
+        "classic": 0,
+        "days": 14,
+        "filling": false,
+        "from": "",
+        "known": false,
+        "names": false,
+        "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
+        "requests": 0
+      },
+      "defined": false,
+      "errors": [],
+      "here": false,
+      "idle": 180,
+      "late": false,
+      "left": 0,
+      "link": "",
+      "more": false,
+      "names": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "offer": true,
+      "ok": true,
+      "open": 0,
+      "profile": "compatible",
+      "profiles": false,
+      "prove": false,
+      "reasons": [],
+      "reopened": false,
+      "rows": [
+        {
+          "can": true,
+          "hosts": [
+            "api.example.com"
+          ],
+          "id": "api@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "maySignIn": false,
+          "name": "api",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": true,
+          "hosts": [
+            "app.example.com"
+          ],
+          "id": "app@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "maySignIn": false,
+          "name": "app",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": false,
+          "hosts": [
+            "whoami.example.com"
+          ],
+          "id": "whoami@docker",
+          "keep": false,
+          "label": "traefik.http.routers.whoami.tls.options=compatible@file",
+          "listed": false,
+          "maySignIn": false,
+          "name": "whoami",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": "whoami@docker does not come from a config file, so Traefik Manager cannot give it a TLS profile of its own"
+        }
+      ],
+      "state": "off",
+      "strict": 3,
+      "tm": {
+        "can": false,
+        "hosts": [],
+        "label": "",
+        "no": "You can only change this when you open Traefik Manager through this Traefik. Otherwise nobody could test that you get back in",
+        "routes": [],
+        "state": "none",
+        "strict": false,
+        "why": ""
+      },
+      "tmStays": false,
+      "undo": false,
+      "wait": false,
+      "went": ""
+    }
+  },
+  {
+    "name": "look via apikey",
+    "method": "GET",
+    "path": "/api/post-quantum-only",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "counted": {
+        "bots": 0,
+        "classic": 0,
+        "days": 14,
+        "filling": false,
+        "from": "",
+        "known": false,
+        "names": false,
+        "reason": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do",
+        "requests": 0
+      },
+      "defined": false,
+      "errors": [],
+      "here": false,
+      "idle": 180,
+      "late": false,
+      "left": 0,
+      "link": "",
+      "more": false,
+      "names": [
+        "X25519MLKEM768",
+        "SecP256r1MLKEM768",
+        "SecP384r1MLKEM1024"
+      ],
+      "offer": true,
+      "ok": true,
+      "open": 0,
+      "profile": "compatible",
+      "profiles": false,
+      "prove": false,
+      "reasons": [],
+      "reopened": false,
+      "rows": [
+        {
+          "can": true,
+          "hosts": [
+            "api.example.com"
+          ],
+          "id": "api@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "maySignIn": false,
+          "name": "api",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": true,
+          "hosts": [
+            "app.example.com"
+          ],
+          "id": "app@file",
+          "keep": false,
+          "label": "",
+          "listed": false,
+          "maySignIn": false,
+          "name": "app",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": ""
+        },
+        {
+          "can": false,
+          "hosts": [
+            "whoami.example.com"
+          ],
+          "id": "whoami@docker",
+          "keep": false,
+          "label": "traefik.http.routers.whoami.tls.options=compatible@file",
+          "listed": false,
+          "maySignIn": false,
+          "name": "whoami",
+          "profile": "default",
+          "seen": [],
+          "signIn": false,
+          "state": "default",
+          "why": "whoami@docker does not come from a config file, so Traefik Manager cannot give it a TLS profile of its own"
+        }
+      ],
+      "state": "off",
+      "strict": 3,
+      "tm": {
+        "can": false,
+        "hosts": [],
+        "label": "",
+        "no": "You can only change this when you open Traefik Manager through this Traefik. Otherwise nobody could test that you get back in",
+        "routes": [],
+        "state": "none",
+        "strict": false,
+        "why": ""
+      },
+      "tmStays": false,
+      "undo": false,
+      "wait": false,
+      "went": ""
+    }
+  },
+  {
+    "name": "look afterwards",
+    "method": "GET",
+    "path": "/api/post-quantum-only?after=1",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "after": {
+        "classic": "unknown",
+        "errors": [],
+        "known": true,
+        "pq": "unknown"
+      },
+      "ok": true
+    }
+  },
+  {
+    "name": "a mark nobody gave out",
+    "method": "GET",
+    "path": "/api/post-quantum-only?mark=0123",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "unknown mark",
+      "ok": false
+    }
+  },
+  {
+    "name": "the curve of a mark nobody used",
+    "method": "GET",
+    "path": "/api/post-quantum-only?curve=0123",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "browser": "unknown",
+      "ok": true
+    }
+  },
+  {
+    "name": "look unknown server",
+    "method": "GET",
+    "path": "/api/post-quantum-only?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch badkey refused",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "badkey",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch without csrf refused",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 403,
+    "type": "application/json",
+    "json": {
+      "message": "Session expired - please refresh the page.",
+      "ok": false
+    }
+  },
+  {
+    "name": "switch without do",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body",
+      "ok": false
+    }
+  },
+  {
+    "name": "an action nobody knows",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 400,
+    "type": "application/json",
+    "json": {
+      "error": "Invalid request body",
+      "ok": false
+    }
+  },
+  {
+    "name": "look at the change",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "changes": [
+        {
+          "file": "dynamic.yml",
+          "lines": [
+            {
+              "kind": " ",
+              "text": "tls:"
+            },
+            {
+              "kind": " ",
+              "text": "  options:"
+            },
+            {
+              "kind": "gap",
+              "text": ""
+            },
+            {
+              "kind": "+",
+              "text": "    default:"
+            },
+            {
+              "kind": "+",
+              "text": "      minVersion: VersionTLS13"
+            },
+            {
+              "kind": "+",
+              "text": "      curvePreferences:"
+            },
+            {
+              "kind": "+",
+              "text": "        - X25519MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP256r1MLKEM768"
+            },
+            {
+              "kind": "+",
+              "text": "        - SecP384r1MLKEM1024"
+            }
+          ]
+        }
+      ],
+      "closes": [
+        "api",
+        "app",
+        "whoami"
+      ],
+      "file": "dynamic.yml",
+      "folder": "{{TMP}}/config",
+      "here": false,
+      "idle": 180,
+      "instead": "",
+      "made": true,
+      "merged": [],
+      "next": true,
+      "ok": true,
+      "on": false,
+      "open": [],
+      "opens": [],
+      "profile": "compatible",
+      "reopens": false,
+      "seen": "e28bc734d59958c617b6d0b2",
+      "strict": 3,
+      "tick": false
+    }
+  },
+  {
+    "name": "confirm when nothing waits",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "code": "too_late",
+      "message": "This was answered already. The card shows how it is now",
+      "ok": false
+    }
+  },
+  {
+    "name": "go back when nothing waits",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "changed": false,
+      "did": "back",
+      "file": "",
+      "moved": false,
+      "next": false,
+      "ok": true,
+      "tmStays": false
+    }
+  },
+  {
+    "name": "switch without looking",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 409,
+    "type": "application/json",
+    "json": {
+      "code": "not_seen",
+      "error": "Look at the change first, then confirm it",
+      "message": "Look at the change first, then confirm it",
+      "ok": false
+    }
+  },
+  {
+    "name": "back when it is off",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "changed": false,
+      "did": "off",
+      "file": "",
+      "moved": false,
+      "next": false,
+      "ok": true,
+      "tmStays": false
+    }
+  },
+  {
+    "name": "switch unknown server",
+    "method": "POST",
+    "path": "/api/post-quantum-only",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "the small answer needs a token",
+    "method": "GET",
+    "path": "/api/way/0123",
+    "as": "anon",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "ok": false
+    }
+  }
+]

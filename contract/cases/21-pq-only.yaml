@@ -1,0 +1,89 @@
+v2_only: version 1 has no switch to post-quantum only
+cases:
+  - name: look anon refused
+    method: GET
+    path: /api/post-quantum-only
+    as: anon
+    status: 401
+  - name: look badkey refused
+    method: GET
+    path: /api/post-quantum-only
+    as: badkey
+    status: 401
+  - name: look
+    method: GET
+    path: /api/post-quantum-only
+  - name: look via apikey
+    method: GET
+    path: /api/post-quantum-only
+    as: apikey
+  - name: look afterwards
+    method: GET
+    path: /api/post-quantum-only?after=1
+  - name: a mark nobody gave out
+    method: GET
+    path: /api/post-quantum-only?mark=0123
+    status: 404
+  - name: the curve of a mark nobody used
+    method: GET
+    path: /api/post-quantum-only?curve=0123
+  - name: look unknown server
+    method: GET
+    path: /api/post-quantum-only?server=nope
+    status: 404
+  - name: switch badkey refused
+    method: POST
+    path: /api/post-quantum-only
+    as: badkey
+    json: { do: "on" }
+    status: 403
+  - name: switch without csrf refused
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: "on" }
+    csrf: false
+    status: 403
+  - name: switch without do
+    method: POST
+    path: /api/post-quantum-only
+    json: {}
+    status: 400
+  - name: an action nobody knows
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: keep }
+    status: 400
+  - name: look at the change
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: look, open: [] }
+    status: 200
+  - name: confirm when nothing waits
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: confirm }
+    status: 409
+  - name: go back when nothing waits
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: back }
+    status: 200
+  - name: switch without looking
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: "on" }
+    status: 409
+  - name: back when it is off
+    method: POST
+    path: /api/post-quantum-only
+    json: { do: "off" }
+  - name: switch unknown server
+    method: POST
+    path: /api/post-quantum-only
+    json: { server: nope, do: look }
+    status: 404
+  - name: the small answer needs a token
+    method: GET
+    path: /api/way/0123
+    as: anon
+    status: 404

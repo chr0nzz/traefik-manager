@@ -70,7 +70,7 @@ func (h *heldLog) replay(c *gate.Call) {
 }
 
 func (a *API) rawEnv(c *gate.Call, held *heldLog) (*routes.RawEnv, bool) {
-	list, ok := configpaths.Current(a.paths())
+	list, ok := configpaths.Current(a.pathsNow())
 	if !ok {
 		return nil, false
 	}
@@ -100,11 +100,15 @@ type rawState struct {
 	reply  gate.Reply
 	result *routes.RawSaveResult
 	pushes bool
+	warned string
+	notes  []string
+	keep   *routes.Followed
 }
 
 type rawHandler struct {
 	decide func(c *gate.Call) (*rawState, bool)
 	notify *notify.Store
+	kept   func(c *gate.Call, agentID string, now *routes.Followed)
 }
 
 func (h rawHandler) Prepare(c *gate.Call) bool         { return true }
@@ -126,11 +130,21 @@ func (h rawHandler) Serve(c *gate.Call) gate.Reply {
 		return st.reply
 	}
 	r := st.result.Commit()
-	st.pushes = r.Status == 200
+	if st.pushes = r.Status == 200; st.pushes && st.keep != nil {
+		h.kept(c, "", st.keep)
+	}
 	st.held.replay(c)
 	if r.Saved != "" && h.notify != nil {
 		h.notify.Add("success", notify.Translated(&i18n.Spec{ID: "Route '%(name)s' updated",
 			Params: []i18n.Param{{Key: "name", Value: r.Saved}}}), "config", true)
+	}
+	if st.warned != "" && st.pushes {
+		routes.AddWarning(r.Body, st.warned)
+	}
+	for _, note := range st.notes {
+		if st.pushes {
+			routes.AddWarning(r.Body, note)
+		}
 	}
 	reply, ok := jsonReply(r.Status, r.Body)
 	if !ok {
@@ -234,6 +248,10 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 	if !ok {
 		return nil, false
 	}
+	version := a.versionOnce(c, "")
+	if len(routes.NewCurves("", in.Content)) > 0 {
+		version()
+	}
 	release, err := a.editTurn(c.Request().Context(), false, "config:local")
 	if err != nil {
 		return &rawState{held: &heldLog{}, reply: Busy(c, err)}, true
@@ -274,6 +292,16 @@ func (a *API) rawSave(c *gate.Call) (st *rawState, decided bool) {
 		st.reply = reply
 		release()
 		return st, true
+	}
+	if v := judgeCurves(version, res.NewCurves()); v != nil && v.Refused {
+		release()
+		return &rawState{held: held, reply: mustJSON(400, v.Body(c.T()))}, true
+	} else if v != nil {
+		st.warned = v.Text(c.T())
+	}
+	if no := a.guardRaw(c, st, env); no != nil {
+		release()
+		return &rawState{held: held, reply: *no}, true
 	}
 	c.OnDone(func() {
 		if st.pushes {

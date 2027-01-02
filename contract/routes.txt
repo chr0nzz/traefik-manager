@@ -56,6 +56,7 @@ POST /api/geoip/lookup
 GET /api/geoip/status
 POST /api/geoip/update
 GET /api/health
+GET /api/logs/pq
 GET /api/manager/router-names
 GET /api/manager/version
 GET /api/mw/templates
@@ -78,6 +79,9 @@ POST /api/notifications/update
 GET /api/ping
 GET /api/plugins/catalog
 POST /api/plugins/install
+GET /api/post-quantum-only
+POST /api/post-quantum-only
+GET /api/readiness
 POST /api/restore/<filename>
 GET /api/routes
 GET /api/routes/<path:route_id>/raw
@@ -119,6 +123,7 @@ DELETE /api/tls-options/<name>
 POST /api/tools/digestauth
 POST /api/tools/htpasswd
 GET /api/traefik/certs
+GET /api/traefik/curves
 GET /api/traefik/entrypoints
 GET /api/traefik/logs
 GET /api/traefik/middlewares
@@ -130,6 +135,7 @@ GET /api/traefik/routers
 GET /api/traefik/runtime
 GET /api/traefik/services
 GET /api/traefik/version
+GET /api/way/<token>
 GET /auth/oidc/callback
 GET /auth/oidc/login
 POST /delete-middleware/<mw_name>

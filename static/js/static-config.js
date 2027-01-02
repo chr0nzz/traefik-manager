@@ -20,6 +20,27 @@ function _notice(title, message, notes) {
     return _confirmWith({ title, message, notes, okLabel: tc('button', 'OK'), danger: false, notice: true });
 }
 
+function _confirmTab(e, box) {
+    const list = box ? [...box.querySelectorAll('button, input, a[href]')].filter(x => !x.disabled && x.getClientRects().length) : [];
+    if (!list.length) return;
+    const at = list.indexOf(document.activeElement), next = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+    e.preventDefault();
+    list[next].focus();
+}
+
+let _confirmOpen = null;
+
+function _confirmHeld(key) {
+    const held = e => { if (e.key === key && e.repeat) { e.preventDefault(); e.stopPropagation(); } else free(e); };
+    const free = e => {
+        if (e.type === 'keyup' && e.key === key) e.preventDefault();
+        document.removeEventListener('keydown', held, true);
+        document.removeEventListener('keyup', free, true);
+    };
+    document.addEventListener('keydown', held, true);
+    document.addEventListener('keyup', free, true);
+}
+
 function _confirmWith(o) {
     const { message, title, okLabel, typeWord } = o || {};
     const notes   = (o && o.notes) || [];
@@ -28,6 +49,7 @@ function _confirmWith(o) {
     const danger  = (o && o.danger !== undefined) ? o.danger
                     : tmSources(okLabel || '').some(s => /delete|remove|revoke|reset/i.test(s));
     return new Promise(resolve => {
+        if (_confirmOpen) _confirmOpen(false);
         const overlay = document.getElementById('customConfirmOverlay');
         const msg     = document.getElementById('customConfirmMsg');
         const ttl     = document.getElementById('customConfirmTitle');
@@ -68,18 +90,37 @@ function _confirmWith(o) {
         const matches = () => !word || (input && input.value.trim().toUpperCase() === word.toUpperCase());
         const sync = () => { if (ok) ok.disabled = !matches(); };
         sync();
+        const before = document.activeElement, box = overlay && overlay.firstElementChild;
         if (overlay) overlay.style.display = 'flex';
-        if (word && input) setTimeout(() => input.focus(), 60);
+        if (box) {
+            box.setAttribute('role', 'alertdialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-labelledby', 'customConfirmTitle');
+            box.setAttribute('aria-describedby', 'customConfirmMsg');
+            box.setAttribute('tabindex', '-1');
+            box.style.outline = 'none';
+            box.focus({ preventScroll: true });
+        }
         let open = true;
+        if (word && input) setTimeout(() => { if (open) input.focus(); }, 60);
         if (later) {
             Promise.resolve(later).then(c => { if (open && c) showCheck(c); }).catch(() => {});
         }
         const onKey = e => {
-            if (e.key === 'Escape') done(false);
-            if (e.key === 'Enter' && matches()) done(true);
+            const on = document.activeElement, other = on !== ok && on?.tagName === 'BUTTON' && overlay?.contains(on);
+            const yes = e.key === 'Enter' && !other || e.key === ' ' && on === ok;
+            const no = e.key === 'Escape' || on === cancel && ['Enter', ' '].includes(e.key);
+            if (e.key === 'Tab') _confirmTab(e, box);
+            if (yes || e.repeat && ['Enter', ' '].includes(e.key) && on !== input) e.preventDefault();
+            if (e.repeat || !no && !(yes && matches())) return;
+            e.preventDefault();
+            _confirmHeld(e.key);
+            done(!no);
         };
         const done = (val) => {
+            if (!open) return;
             open = false;
+            _confirmOpen = null;
             if (overlay) overlay.style.display = 'none';
             if (ok)     { ok.onclick = null; ok.disabled = false; }
             if (cancel) cancel.onclick = null;
@@ -88,6 +129,7 @@ function _confirmWith(o) {
             document.removeEventListener('keydown', onKey);
             if (ok) ok.classList.remove('btn-red');
             if (icon) icon.style.display = 'none';
+            if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
             resolve({ ok: !!(val && matches()),
                       checked: !!(checkBox && checkBox.checked && checkWrap && checkWrap.style.display !== 'none') });
         };
@@ -96,12 +138,13 @@ function _confirmWith(o) {
             if (typeof _copyToClipboard === 'function') _copyToClipboard(word);
             const was = wordEl.textContent;
             wordEl.textContent = tc('label', 'copied');
-            setTimeout(() => { wordEl.textContent = was; }, 900);
+            setTimeout(() => { if (open) wordEl.textContent = was; }, 900);
             if (input) input.focus();
         };
         if (ok)     ok.onclick      = () => { if (matches()) done(true); };
         if (cancel) cancel.onclick  = () => done(false);
-        document.addEventListener('keydown', onKey);
+        _confirmOpen = done;
+        setTimeout(() => { if (open) document.addEventListener('keydown', onKey); }, 0);
     });
 }
 
@@ -751,6 +794,7 @@ async function saveRouteYaml() {
             const body = await res.clone().json();
             if (body.ok) {
                 closeRouteYamlEditor();
+                saveWarnings(body);
                 refreshRoutes();
                 fetchNotifications();
             } else {
@@ -1770,6 +1814,7 @@ async function _sfSyncTpTls(serversTransport, tcpServersTransport, coreData) {
     _sfFillTpTls('sfTcpSt', (tcpServersTransport && typeof tcpServersTransport === 'object') ? tcpServersTransport.tls : null);
     _setStaticToggle('strictHttpSt', (coreData || {}).strictHTTPServersTransport === true);
     _sfGateTpTls(false);
+    pqLoad();
     const parts = await _traefikVersionParts();
     if (seq === _sfTpTlsSeq) _sfGateTpTls(_hasTransportTls(parts));
 }

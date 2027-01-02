@@ -348,10 +348,18 @@ func (s *configs) saveLocked(w http.ResponseWriter, body configFile) bool {
 }
 
 func (a *App) saved(w http.ResponseWriter, path, content string) bool {
+	return a.savedWith(w, path, content, "")
+}
+
+func (a *App) savedWith(w http.ResponseWriter, path, content, warning string) bool {
 	problem := a.replace(path, filepath.Base(path), []byte(content), 0o644)
 	switch {
 	case problem == nil:
-		reply(w, map[string]any{"ok": true})
+		done := map[string]any{"ok": true}
+		if warning != "" {
+			routes.AddWarning(done, warning)
+		}
+		reply(w, done)
 		return true
 	case problem.backup:
 		a.failed("backup", "pre-write backup of %s failed: %v", path, problem.err)

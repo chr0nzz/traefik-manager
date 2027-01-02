@@ -9,7 +9,7 @@ const NAME = src.match(/CACHE_NAME = '([^']+)'/)[1];
 let fails = 0;
 const ok = (cond, what) => { if (!cond) { fails++; console.error('FAIL', what); } };
 
-function worker(base, answer, before = {}) {
+function worker(base, answer, before = {}, scope = '/static/') {
     const stores = new Map(Object.entries(before).map(([name, urls]) => [name, new Map(urls.map(u => [u, 'old ' + u]))]));
     const open = name => { if (!stores.has(name)) stores.set(name, new Map()); return stores.get(name); };
     const caches = {
@@ -24,13 +24,13 @@ function worker(base, answer, before = {}) {
     };
     const handlers = {};
     const self = {
-        registration: { scope: 'https://tm.test' + base + '/static/' }, location: new URL('https://tm.test' + base + '/static/sw.js'),
+        registration: { scope: 'https://tm.test' + base + scope }, location: new URL('https://tm.test' + base + '/static/sw.js'),
         clients: { claim: async () => {} }, skipWaiting() {}, addEventListener: (name, fn) => { handlers[name] = fn; },
     };
     new Function('self', 'caches', 'fetch', src)(self, caches, answer);
-    const ask = async (url, method = 'GET') => {
+    const ask = async (url, method = 'GET', mode = 'cors') => {
         let answered;
-        handlers.fetch({ request: { url, method }, respondWith: p => { answered = p; } });
+        handlers.fetch({ request: { url, method, mode }, respondWith: p => { answered = p; } });
         const got = answered && await answered.catch(() => 'failed');
         await new Promise(r => setTimeout(r, 0));
         return got;
@@ -58,6 +58,18 @@ for (const base of ['', '/tm', '/a/static']) {
     const offline = worker(base, async () => { throw new TypeError('offline'); }, { [NAME]: [at('/static/app.js')] });
     ok(await offline.ask(at('/static/app.js')) === 'old ' + at('/static/app.js'), 'the stored file is used without a network');
     ok(await offline.ask(at('/static/none.js')) === 'failed', 'a file that is not stored fails');
+
+    const moved = worker(base, async () => ({ status: 421 }), { [NAME]: [at('/static/app.js')] });
+    ok(await moved.ask(at('/static/app.js')) === 'old ' + at('/static/app.js') && (await moved.ask(at('/static/none.js'))).status === 421 && moved.stored().length === 1, 'the stored file is used while Traefik refuses the old connection');
+
+    for (const [answers, want, times] of [[[200], 200, 1], [[421, 200], 200, 2], [[421, 421, 200], 421, 2], [[502], 502, 1]]) {
+        const asked = [], page = worker(base, async request => { asked.push(request.method + ' ' + request.url); return { status: answers[asked.length - 1], redirected: false, clone() { return this; } }; }, {}, '/');
+        ok((await page.ask(at('/'), 'GET', 'navigate')).status === want && asked.length === times && page.stored().length === 0, `a page answered with ${answers}: asked ${asked.length} times, ${page.stored().length} stored`);
+        ok(await page.ask(at('/login'), 'POST', 'navigate') === undefined && await page.ask(at('/api/routes')) === undefined && await page.ask(at('/api/routes'), 'POST') === undefined && asked.length === times, 'a form and the requests of a page are left to the browser');
+    }
+    const down = worker(base, async () => { throw new TypeError('offline'); }, {}, '/');
+    ok(await down.ask(at('/'), 'GET', 'navigate') === 'failed', 'without a connection the browser shows its own error');
+    ok((await worker(base, good, {}, '/').ask(at('/static/app.js'))).status === 200, 'static files with the wider scope');
 
     for (const odd of [{ status: 404 }, { status: 503 }, { status: 206 }, { status: 200, redirected: true }]) {
         const bad = worker(base, async () => ({ redirected: false, clone() { return this; }, ...odd }));

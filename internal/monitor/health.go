@@ -38,6 +38,8 @@ func (c *Checks) checkAgents(ctx context.Context, s *State) ([]Alert, error) {
 				return "up"
 			case no:
 				return "badkey"
+			case refused:
+				return "weak"
 			}
 		}
 		return ""
@@ -58,6 +60,8 @@ func (c *Checks) checkAgents(ctx context.Context, s *State) ([]Alert, error) {
 		case before == status:
 		case status == "badkey":
 			out = append(out, alert("error", "agent", "", say("Agent %(name)s rejected the API key - rotate it in Settings or fix TMA_API_KEY on the agent", p("name", a.name))))
+		case status == "weak":
+			out = append(out, alert("error", "agent", "", say("The address of agent %(name)s no longer offers post-quantum encryption, so its key is not sent", p("name", a.name))))
 		case status == "down":
 			out = append(out, alert("error", "agent", "", say("Agent %(name)s is unreachable", p("name", a.name))))
 		case before != nil:

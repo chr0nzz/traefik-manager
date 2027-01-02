@@ -21,6 +21,8 @@ const (
 	mwHidden   = "The static config cannot be read, so it is not known whether an entry point uses %(name)s. Routes of such an entry point stop working without it"
 	mwOpens    = "Without it, these routes lose their sign-in or allow list: %(routes)s"
 	mwUnsure   = "This is a plugin, or a chain that uses one. If that plugin does the sign-in, these routes lose it: %(routes)s"
+	mwForeign  = "This chain uses a middleware that is not in the config files. If that one does the sign-in, these routes lose it: %(routes)s"
+	mwTwin     = "%(name)s is also defined in %(files)s. These keep the name and then use the settings from there: %(users)s. If this one is a sign-in and the other is not, their routes are open to everyone"
 	mwSection  = "middlewares"
 	markerText = "__TM_"
 )
@@ -249,7 +251,11 @@ func (er *editRun) inUse(name string, u *MiddlewareUsers, external []string) *Ed
 		body["opens"] = anyList(u.Opens)
 	}
 	if len(u.Unsure) > 0 {
-		warnings = append(warnings, er.msg(mwUnsure, p("routes", strings.Join(u.Unsure, ", "))))
+		why := mwUnsure
+		if u.Elsewhere {
+			why = mwForeign
+		}
+		warnings = append(warnings, er.msg(why, p("routes", strings.Join(u.Unsure, ", "))))
 		body["mayOpen"] = anyList(u.Unsure)
 	}
 	if len(warnings) > 0 {
@@ -261,6 +267,14 @@ func (er *editRun) inUse(name string, u *MiddlewareUsers, external []string) *Ed
 	for k, v := range body {
 		res.Body[k] = v
 	}
+	return res
+}
+
+func (er *editRun) definedTwice(name string, files []string, u *MiddlewareUsers, external []string) *EditResult {
+	keeping := sortedSet(slices.Concat(u.Routes, u.Through, u.Chains, u.Points, external))
+	res := er.refused(409, er.msg(mwTwin, p("name", name), p("files", nameList(files)), p("users", nameList(keeping))))
+	res.Body["needsConfirm"], res.Body["definedIn"], res.Body["keptBy"] = true, anyList(files), anyList(keeping)
+	res.Body["inUseBy"], res.Body["externalUsers"] = []any{}, []any{}
 	return res
 }
 

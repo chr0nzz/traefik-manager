@@ -67,6 +67,9 @@ func (f files) Decide(c *gate.Call) bool {
 	if packed != "" && reply.Status != http.StatusRequestedRangeNotSatisfiable {
 		reply.Header.Set("Content-Encoding", packed)
 	}
+	if name == "sw.js" {
+		reply.Header.Set("Service-Worker-Allowed", c.BasePath()+"/")
+	}
 	if part != nil {
 		if _, err := file.Seek(part.From, io.SeekStart); err != nil {
 			c.State = gate.NotFound()

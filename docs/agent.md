@@ -32,6 +32,30 @@ When a remote agent is active:
 - **CrowdSec** - If the agent has `CROWDSEC_LAPI_URL` plus a bouncer key, machine credentials, or both, the CrowdSec tab shows that server's attack surface: who is hitting it, from which networks, which scenarios fired, what they were going after, and the bans in force. The Host needs no access to that CrowdSec instance - every call is proxied through the agent. See [CrowdSec on an agent](#crowdsec-on-an-agent).
 - **Settings sidebar** - Authentication, Connection, Notifications and the CrowdSec credentials sub-tab are hidden while an agent is active; they only apply to the Host. An **API Keys** entry appears under Remote for the agent's own keys. CrowdSec on an agent is configured with env vars on the agent itself, not from the Host UI.
 
+## Encryption to the agent
+
+The agent itself speaks plain HTTP. For encryption, put Traefik or another proxy in front of it and use its `https://` address. That proxy decides whether the connection is post-quantum.
+
+| Settings - Agents shows | Meaning |
+|---|---|
+| Post-quantum | The connection to the address uses post-quantum encryption |
+| Classic | It is encrypted, but older |
+| Not TLS | An `http://` address. TM cannot judge the network below, for example a VPN |
+
+With the switch **Post-quantum only**, TM sends the key of this agent only over post-quantum encryption. Otherwise it refuses the connection before the key is sent.
+
+| | |
+|---|---|
+| On by itself | When a version 2 agent answers for the first time and its address already offers post-quantum encryption. TM tells you with a notification |
+| Off by itself | Every other agent, also version 1. You can switch it on when its address offers it |
+| A new address | TM looks at it when you save, before it sends the key there, and says what it found. Was **Post-quantum only** on and the new address offers less, or uses HTTP, TM asks first. Cancel keeps the old address. Does it not answer, **Post-quantum only** stays on if it was on |
+| The address no longer offers it | The card and the page say so, with the button **Also accept older encryption**. TM asks first: the key is then sent over encryption that can be recorded now and broken later. The check behind it never sends the key. The setting is on the Host, so it works while the agent is out of reach |
+| Updating the agent | Changes nothing, the proxy does the encryption |
+| `pq_link` in `agents.yml` has an unknown value | Counts as **Post-quantum only** |
+| Going back to TM 2.0.0-beta.3, 1.17.4 or older | They do not know the setting. The first time they save the agents, it is gone. After the next update TM looks at each agent again |
+
+If a proxy lost it by accident, look at the TLS profile of the agent's route, or at the version of that Traefik: [Traefik versions](post-quantum.md#traefik-versions).
+
 ## Install via installer script
 
 The fastest way is the `tm` CLI installer, which opens its wizard:

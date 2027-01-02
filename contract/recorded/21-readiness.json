@@ -1,0 +1,578 @@
+[
+  {
+    "name": "readiness anon refused",
+    "method": "GET",
+    "path": "/api/readiness",
+    "as": "anon",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "readiness badkey refused",
+    "method": "GET",
+    "path": "/api/readiness",
+    "as": "badkey",
+    "status": 401,
+    "type": "application/json",
+    "json": {
+      "auth_required": true,
+      "error": "Not authenticated",
+      "ok": false
+    }
+  },
+  {
+    "name": "readiness",
+    "method": "GET",
+    "path": "/api/readiness",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backends": [],
+      "classic": [],
+      "clients": {
+        "checked": "2026-12-30",
+        "list": [
+          {
+            "name": "Chrome and Edge on computers and Android",
+            "since": "Version 131 on computers, 133 on Android and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Firefox on computers and Android",
+            "since": "Version 132 on the desktop, 145 on Android and newer work",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. Safari on Mac",
+            "since": "iOS, iPadOS and macOS 26 and newer work",
+            "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Web pages inside Android apps (WebView)",
+            "since": "Version 133 and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Apps on Android, also the Traefik Manager app",
+            "since": "Not yet. Planned for January 2027 on Android 12 and newer",
+            "source": "developer.android.com, Securing Android's network connections for the quantum era, 2026-12-29"
+          },
+          {
+            "name": "Windows programs that use the encryption of Windows",
+            "since": "Only after it is switched on by hand",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "curl",
+            "since": "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "wget",
+            "since": "Alpine 3.22 works, Debian and Ubuntu do not",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Programs written in Go",
+            "since": "Built with Go 1.24 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Java",
+            "since": "25.0.5, 27 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Python",
+            "since": "With OpenSSL 3.5 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Node.js",
+            "since": "22.24, 24.22, 26.10 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "TVs, media players and streaming sticks",
+            "since": "Not known. Expect them to be refused",
+            "source": ""
+          },
+          {
+            "name": "Monitoring services",
+            "since": "Not known. Expect them to be refused",
+            "source": ""
+          }
+        ]
+      },
+      "conflicts": [],
+      "hidden": {
+        "passthrough": {
+          "all": 1,
+          "list": [
+            "db@file"
+          ]
+        },
+        "tcp": {
+          "all": 0,
+          "list": []
+        },
+        "unlogged": {
+          "all": 0,
+          "list": []
+        }
+      },
+      "limits": {
+        "days": 7,
+        "perRoute": 20,
+        "requests": 200
+      },
+      "notes": [],
+      "ok": true,
+      "period": {
+        "classic": 0,
+        "days": 0,
+        "from": "",
+        "pq": 0,
+        "requests": 0,
+        "source": "log",
+        "to": ""
+      },
+      "profiles": [
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "default",
+          "own": false,
+          "routes": {
+            "all": 3,
+            "list": [
+              "api@file",
+              "app@file",
+              "whoami@docker"
+            ]
+          },
+          "state": "default"
+        },
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "modern",
+          "own": true,
+          "routes": {
+            "all": 0,
+            "list": []
+          },
+          "state": "default"
+        }
+      ],
+      "quiet": {
+        "all": 3,
+        "list": [
+          "api@file",
+          "app@file",
+          "whoami@docker"
+        ]
+      },
+      "reasons": [
+        {
+          "code": "count_too_old",
+          "stops": false,
+          "text": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do"
+        }
+      ],
+      "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
+      "version": {
+        "default": true,
+        "known": true,
+        "logsCurve": false,
+        "strict": [
+          "X25519MLKEM768",
+          "SecP256r1MLKEM768",
+          "SecP384r1MLKEM1024"
+        ],
+        "version": "3.8.0"
+      }
+    }
+  },
+  {
+    "name": "readiness via apikey",
+    "method": "GET",
+    "path": "/api/readiness",
+    "as": "apikey",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backends": [],
+      "classic": [],
+      "clients": {
+        "checked": "2026-12-30",
+        "list": [
+          {
+            "name": "Chrome and Edge on computers and Android",
+            "since": "Version 131 on computers, 133 on Android and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Firefox on computers and Android",
+            "since": "Version 132 on the desktop, 145 on Android and newer work",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "Every browser and app on iPhone and iPad, also Chrome, Edge and Firefox. Safari on Mac",
+            "since": "iOS, iPadOS and macOS 26 and newer work",
+            "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Web pages inside Android apps (WebView)",
+            "since": "Version 133 and newer work",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Apps on Android, also the Traefik Manager app",
+            "since": "Not yet. Planned for January 2027 on Android 12 and newer",
+            "source": "developer.android.com, Securing Android's network connections for the quantum era, 2026-12-29"
+          },
+          {
+            "name": "Windows programs that use the encryption of Windows",
+            "since": "Only after it is switched on by hand",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "curl",
+            "since": "With OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "wget",
+            "since": "Alpine 3.22 works, Debian and Ubuntu do not",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Programs written in Go",
+            "since": "Built with Go 1.24 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Java",
+            "since": "25.0.5, 27 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Python",
+            "since": "With OpenSSL 3.5 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "Node.js",
+            "since": "22.24, 24.22, 26.10 and newer",
+            "source": "Tried by Traefik Manager in containers, 2026-12-30"
+          },
+          {
+            "name": "TVs, media players and streaming sticks",
+            "since": "Not known. Expect them to be refused",
+            "source": ""
+          },
+          {
+            "name": "Monitoring services",
+            "since": "Not known. Expect them to be refused",
+            "source": ""
+          }
+        ]
+      },
+      "conflicts": [],
+      "hidden": {
+        "passthrough": {
+          "all": 1,
+          "list": [
+            "db@file"
+          ]
+        },
+        "tcp": {
+          "all": 0,
+          "list": []
+        },
+        "unlogged": {
+          "all": 0,
+          "list": []
+        }
+      },
+      "limits": {
+        "days": 7,
+        "perRoute": 20,
+        "requests": 200
+      },
+      "notes": [],
+      "ok": true,
+      "period": {
+        "classic": 0,
+        "days": 0,
+        "from": "",
+        "pq": 0,
+        "requests": 0,
+        "source": "log",
+        "to": ""
+      },
+      "profiles": [
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "default",
+          "own": false,
+          "routes": {
+            "all": 3,
+            "list": [
+              "api@file",
+              "app@file",
+              "whoami@docker"
+            ]
+          },
+          "state": "default"
+        },
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "modern",
+          "own": true,
+          "routes": {
+            "all": 0,
+            "list": []
+          },
+          "state": "default"
+        }
+      ],
+      "quiet": {
+        "all": 3,
+        "list": [
+          "api@file",
+          "app@file",
+          "whoami@docker"
+        ]
+      },
+      "reasons": [
+        {
+          "code": "count_too_old",
+          "stops": false,
+          "text": "This Traefik does not write the key exchange to the access log. Traefik 3.7.23, 3.8.3 and newer do"
+        }
+      ],
+      "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
+      "version": {
+        "default": true,
+        "known": true,
+        "logsCurve": false,
+        "strict": [
+          "X25519MLKEM768",
+          "SecP256r1MLKEM768",
+          "SecP384r1MLKEM1024"
+        ],
+        "version": "3.8.0"
+      }
+    }
+  },
+  {
+    "name": "readiness unknown server",
+    "method": "GET",
+    "path": "/api/readiness?server=nope",
+    "as": "session",
+    "status": 404,
+    "type": "application/json",
+    "json": {
+      "error": "Agent not found",
+      "message": "Agent not found",
+      "ok": false
+    }
+  },
+  {
+    "name": "readiness in the language of the page",
+    "method": "GET",
+    "path": "/api/readiness?lang=de",
+    "as": "session",
+    "status": 200,
+    "type": "application/json",
+    "json": {
+      "backends": [],
+      "classic": [],
+      "clients": {
+        "checked": "2026-12-30",
+        "list": [
+          {
+            "name": "Chrome und Edge auf Computern und Android",
+            "since": "Version 131 auf Computern, 133 auf Android und neuer können es",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Firefox auf Computern und Android",
+            "since": "Version 132 auf dem Desktop, 145 auf Android und neuer können es",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "Jeder Browser und jede App auf iPhone und iPad, auch Chrome, Edge und Firefox. Safari auf dem Mac",
+            "since": "iOS, iPadOS und macOS 26 und neuer können es",
+            "source": "support.apple.com/en-us/122756"
+          },
+          {
+            "name": "Webseiten in Android-Apps (WebView)",
+            "since": "Version 133 und neuer können es",
+            "source": "Chromium, net/base/features.cc, 132 and 133, 2026-12-31"
+          },
+          {
+            "name": "Apps auf Android, auch die Traefik-Manager-App",
+            "since": "Noch nicht. Für Januar 2027 auf Android 12 und neuer geplant",
+            "source": "developer.android.com, Securing Android's network connections for the quantum era, 2026-12-29"
+          },
+          {
+            "name": "Windows-Programme, die die Verschlüsselung von Windows nutzen",
+            "since": "Erst nachdem es von Hand eingeschaltet wurde",
+            "source": "Microsoft Tech Community, Browsers and Post-Quantum Cryptography, 2026-12"
+          },
+          {
+            "name": "curl",
+            "since": "Mit OpenSSL 3.5: Debian 13, Ubuntu 26.04, Alpine 3.22 und neuer",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "wget",
+            "since": "Alpine 3.22 kann es, Debian und Ubuntu nicht",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "In Go geschriebene Programme",
+            "since": "Mit Go 1.24 und neuer gebaut",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "Java",
+            "since": "25.0.5, 27 und neuer",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "Python",
+            "since": "Mit OpenSSL 3.5 und neuer",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "Node.js",
+            "since": "22.24, 24.22, 26.10 und neuer",
+            "source": "Von Traefik Manager in Containern ausprobiert, 2026-12-30"
+          },
+          {
+            "name": "Fernseher, Mediaplayer und Streaming-Sticks",
+            "since": "Nicht bekannt. Rechne damit, dass sie abgewiesen werden",
+            "source": ""
+          },
+          {
+            "name": "Überwachungsdienste",
+            "since": "Nicht bekannt. Rechne damit, dass sie abgewiesen werden",
+            "source": ""
+          }
+        ]
+      },
+      "conflicts": [],
+      "hidden": {
+        "passthrough": {
+          "all": 1,
+          "list": [
+            "db@file"
+          ]
+        },
+        "tcp": {
+          "all": 0,
+          "list": []
+        },
+        "unlogged": {
+          "all": 0,
+          "list": []
+        }
+      },
+      "limits": {
+        "days": 7,
+        "perRoute": 20,
+        "requests": 200
+      },
+      "notes": [],
+      "ok": true,
+      "period": {
+        "classic": 0,
+        "days": 0,
+        "from": "",
+        "pq": 0,
+        "requests": 0,
+        "source": "log",
+        "to": ""
+      },
+      "profiles": [
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "default",
+          "own": false,
+          "routes": {
+            "all": 3,
+            "list": [
+              "api@file",
+              "app@file",
+              "whoami@docker"
+            ]
+          },
+          "state": "default"
+        },
+        {
+          "clientCerts": false,
+          "file": "",
+          "name": "modern",
+          "own": true,
+          "routes": {
+            "all": 0,
+            "list": []
+          },
+          "state": "default"
+        }
+      ],
+      "quiet": {
+        "all": 3,
+        "list": [
+          "api@file",
+          "app@file",
+          "whoami@docker"
+        ]
+      },
+      "reasons": [
+        {
+          "code": "count_too_old",
+          "stops": false,
+          "text": "Dieses Traefik schreibt den Schlüsselaustausch nicht ins Access-Log. Traefik 3.7.23, 3.8.3 und neuer tun es"
+        }
+      ],
+      "result": "cannot_tell",
+      "stray": {
+        "classic": 0,
+        "requests": 0
+      },
+      "version": {
+        "default": true,
+        "known": true,
+        "logsCurve": false,
+        "strict": [
+          "X25519MLKEM768",
+          "SecP256r1MLKEM768",
+          "SecP384r1MLKEM1024"
+        ],
+        "version": "3.8.0"
+      }
+    }
+  }
+]
