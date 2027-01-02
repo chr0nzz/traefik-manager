@@ -336,6 +336,6 @@ The record is in `manager.yml` under `managed_middlewares`. Older versions of TM
 
 **Ready is no guarantee.** Devices that were refused are not in the access log. Neither is a device that connects once a month.
 
-It reads only the current log file, in UTC days. Requests to routes with a TLS profile of their own do not decide. Below the result it lists the version, routes with older devices, hosts with two profiles, all TLS profiles, routes it cannot see, the connections to your backends, and which apps and devices can do post-quantum encryption.
+It judges the days Traefik Manager has saved, 14 at most, together with the current log file, in UTC days. So it does not matter how often the log is rotated, and there is nothing to set up. The saved days hold no entry point and no name of the key exchange: these two come from the current log only. An agent before 2.0.0-beta.4 saves no days, there only its current log counts. Requests to routes with a TLS profile of their own do not decide. Below the result it lists the version, routes with older devices, hosts with two profiles, all TLS profiles, routes it cannot see, the connections to your backends, and which apps and devices can do post-quantum encryption.
 
 Traefik documentation: [TLS Algorithms](https://doc.traefik.io/traefik/v3.8/security/tls-algorithms/)
